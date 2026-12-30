@@ -10,5 +10,6 @@ var structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view =
     [ "operator=", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a1f9e37398e6d7a977f5178150d1f2de7", null ],
     [ "operator=", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#ab8fdaa680a812a939b1b4720d855d63d", null ],
     [ "release", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a18dcd4ccdf82941770e419df70a496ab", null ],
-    [ "reset", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a7757b34781eda48c34fdb4a19cfbf30c", null ]
+    [ "reset", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a7757b34781eda48c34fdb4a19cfbf30c", null ],
+    [ "restarted", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a675b4191ca7b6878eb21c01aac279ba7", null ]
 ];

@@ -84,6 +84,7 @@ else (DOXYGEN_FOUND)
 endif (DOXYGEN_FOUND)
 
 add_library(${PROJECT_NAME} INTERFACE
+        aalbatross/utils/iterators/generators.h
         aalbatross/utils/iterators/iterator.h
         aalbatross/utils/iterators/listiterator.h
         aalbatross/utils/iterators/listiterator_view.h

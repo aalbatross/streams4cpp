@@ -5,10 +5,12 @@ var hierarchy =
     [ "aalbatross::utils::streams::CombiningAccumulator< Accumulator, Combiner >", "classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html", null ],
     [ "std::deque", null, [
       [ "aalbatross::utils::collection::SDeque< IN >", "structaalbatross_1_1utils_1_1collection_1_1_s_deque.html", null ],
+      [ "aalbatross::utils::collection::SDeque< T >", "structaalbatross_1_1utils_1_1collection_1_1_s_deque.html", null ],
       [ "aalbatross::utils::collection::SDeque< S, Allocator >", "structaalbatross_1_1utils_1_1collection_1_1_s_deque.html", null ]
     ] ],
     [ "std::false_type", null, [
-      [ "aalbatross::utils::streams::IsCombining< Accumulator >", "structaalbatross_1_1utils_1_1streams_1_1_is_combining.html", null ]
+      [ "aalbatross::utils::streams::IsCombining< Accumulator >", "structaalbatross_1_1utils_1_1streams_1_1_is_combining.html", null ],
+      [ "aalbatross::utils::streams::detail::HasFinish< Operation, E, typename >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_has_finish.html", null ]
     ] ],
     [ "aalbatross::utils::streams::GroupTable< K, State, Hash, KeyEqual, Allocator >", "classaalbatross_1_1utils_1_1streams_1_1_group_table.html", null ],
     [ "std::integral_constant", null, [
@@ -19,8 +21,10 @@ var hierarchy =
     ] ],
     [ "aalbatross::utils::iterators::Iterator< T >", "structaalbatross_1_1utils_1_1iterators_1_1_iterator.html", [
       [ "aalbatross::utils::iterators::ListIterator< typename std::vector< S >::iterator >", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html", null ],
+      [ "aalbatross::utils::iterators::GeneratorIterator< T, Function >", "structaalbatross_1_1utils_1_1iterators_1_1_generator_iterator.html", null ],
       [ "aalbatross::utils::iterators::ListIterator< Iter, T >", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html", null ],
-      [ "aalbatross::utils::iterators::ListIteratorView< Container, T >", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html", null ]
+      [ "aalbatross::utils::iterators::ListIteratorView< Container, T >", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html", null ],
+      [ "aalbatross::utils::iterators::RangeIterator< T >", "structaalbatross_1_1utils_1_1iterators_1_1_range_iterator.html", null ]
     ] ],
     [ "aalbatross::utils::iterators::Iterator< typename Container::value_type >", "structaalbatross_1_1utils_1_1iterators_1_1_iterator.html", null ],
     [ "aalbatross::utils::iterators::Iterator< typename std::iterator_traits< Iter >::value_type >", "structaalbatross_1_1utils_1_1iterators_1_1_iterator.html", null ],
@@ -42,8 +46,12 @@ var hierarchy =
       [ "aalbatross::utils::streams::SkipProcessor< IN >", "structaalbatross_1_1utils_1_1streams_1_1_skip_processor.html", null ],
       [ "aalbatross::utils::streams::SlidingWindowProcessor< IN >", "structaalbatross_1_1utils_1_1streams_1_1_sliding_window_processor.html", null ]
     ] ],
+    [ "aalbatross::utils::streams::detail::Puller< T >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_puller.html", [
+      [ "aalbatross::utils::streams::detail::SourcePuller< T >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_source_puller.html", null ]
+    ] ],
     [ "aalbatross::utils::collection::SCollection< S >", "structaalbatross_1_1utils_1_1collection_1_1_s_collection.html", [
       [ "aalbatross::utils::collection::SDeque< IN >", "structaalbatross_1_1utils_1_1collection_1_1_s_deque.html", null ],
+      [ "aalbatross::utils::collection::SDeque< T >", "structaalbatross_1_1utils_1_1collection_1_1_s_deque.html", null ],
       [ "aalbatross::utils::collection::SDeque< S, Allocator >", "structaalbatross_1_1utils_1_1collection_1_1_s_deque.html", null ],
       [ "aalbatross::utils::collection::SList< S, Allocator >", "structaalbatross_1_1utils_1_1collection_1_1_s_list.html", null ],
       [ "aalbatross::utils::collection::SVector< S, Allocator >", "structaalbatross_1_1utils_1_1collection_1_1_s_vector.html", null ]
@@ -57,13 +65,15 @@ var hierarchy =
       [ "aalbatross::utils::collection::SMap< Key, T, Compare, Allocator >", "structaalbatross_1_1utils_1_1collection_1_1_s_map.html", null ],
       [ "aalbatross::utils::collection::SUMap< Key, T, Hash, KeyEqual, Allocator >", "structaalbatross_1_1utils_1_1collection_1_1_s_u_map.html", null ]
     ] ],
+    [ "aalbatross::utils::collection::SCollection< T >", "structaalbatross_1_1utils_1_1collection_1_1_s_collection.html", null ],
     [ "std::set", null, [
       [ "aalbatross::utils::collection::SSet< Key, Compare, Allocator >", "structaalbatross_1_1utils_1_1collection_1_1_s_set.html", null ]
     ] ],
     [ "aalbatross::utils::streams::Stream< T, S >", "structaalbatross_1_1utils_1_1streams_1_1_stream.html", null ],
     [ "aalbatross::utils::streams::ThreadPool", "classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html", null ],
     [ "std::true_type", null, [
-      [ "aalbatross::utils::streams::IsCombining< CombiningAccumulator< Accumulator, Combiner > >", "structaalbatross_1_1utils_1_1streams_1_1_is_combining_3_01_combining_accumulator_3_01_accumulator_00_01_combiner_01_4_01_4.html", null ]
+      [ "aalbatross::utils::streams::IsCombining< CombiningAccumulator< Accumulator, Combiner > >", "structaalbatross_1_1utils_1_1streams_1_1_is_combining_3_01_combining_accumulator_3_01_accumulator_00_01_combiner_01_4_01_4.html", null ],
+      [ "aalbatross::utils::streams::detail::HasFinish< Operation, E, std::void_t< decltype(std::declval< Operation & >().finish(std::declval< iterators::Visitor< E > & >()))> >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_has_finish_3_01_operation_00_01_e_00_01std_1_6c1f3fe8df526f7408c16ee6d785e8d4.html", null ]
     ] ],
     [ "aalbatross::utils::streams::UBStream< T, S, BASE >", "structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html", null ],
     [ "std::unordered_map< Key, T, std::hash< Key >, std::equal_to< Key >, std::allocator< std::pair< const Key, T > > >", null, [
@@ -72,10 +82,14 @@ var hierarchy =
     [ "std::unordered_set", null, [
       [ "aalbatross::utils::collection::SUSet< Key, Hash, KeyEqual, Allocator >", "structaalbatross_1_1utils_1_1collection_1_1_s_u_set.html", null ]
     ] ],
+    [ "aalbatross::utils::streams::detail::UsedSource", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_used_source.html", null ],
     [ "std::vector", null, [
       [ "aalbatross::utils::collection::SVector< S, Allocator >", "structaalbatross_1_1utils_1_1collection_1_1_s_vector.html", null ]
     ] ],
     [ "aalbatross::utils::streams::Stream< T, S >::View", "structaalbatross_1_1utils_1_1streams_1_1_stream_1_1_view.html", null ],
-    [ "aalbatross::utils::iterators::Visitor< T >", "structaalbatross_1_1utils_1_1iterators_1_1_visitor.html", null ],
+    [ "aalbatross::utils::iterators::Visitor< T >", "structaalbatross_1_1utils_1_1iterators_1_1_visitor.html", [
+      [ "aalbatross::utils::streams::detail::PulledElements< T >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_pulled_elements.html", null ],
+      [ "aalbatross::utils::streams::detail::SourcePuller< T >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_source_puller.html", null ]
+    ] ],
     [ "aalbatross::utils::streams::detail::Workers", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_workers.html", null ]
 ];

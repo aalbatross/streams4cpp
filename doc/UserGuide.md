@@ -39,8 +39,8 @@ Comments show results, with `{...}` for containers and `key: value` for the entr
 | Meant for | Data that is complete, such as containers | Data that keeps arriving, or never ends |
 | Processes | Chunks of up to 2,048 elements | One element at a time, as soon as it is read |
 | Speed | Faster | Slower, see [the benchmarks](Benchmark.md) |
-| Both have | `map`, `filter`, `skip`, `limit`, `head`, `tail`, `find`, matches, `min`, `max`, `sum`, `count`, `reduce`, `forEach`, `toVector`, `toSet` and others, `collect` | |
-| Only here | `sorted`, `distinct`, `reverse`, `groupedBy`, `view`, `parallel` | `flatten`, `sliding`, `fixed` |
+| Both have | `map`, `filter`, `skip`, `limit`, `takeWhile`, `takeUntil`, `skipWhile`, `scan`, `distinctUntilChanged`, `peek`, `concatWith`, `startWith`, `zipWith`, `index`, `defaultIfEmpty`, `repeat`, `range`, `generate`, `head`, `tail`, `find`, matches, `min`, `max`, `sum`, `count`, `reduce`, `forEach`, `toVector`, `toSet` and others, `collect` | |
+| Only here | `sorted`, `distinct`, `reverse`, `groupedBy`, `view`, `parallel` | `flatten`, `sliding`, `fixed`, `buffer`, `bufferUntil`, `bufferWhile` |
 
 See [Comparison](Comparison.md) for how both compare with loops and C++ ranges.
 
@@ -108,6 +108,34 @@ auto words = streams::UBStream<std::string>(std::move(begin), std::move(end)).to
 // words: {"the", "cat", "and", "the", "dog"}
 ```
 
+### From a range or a function
+`range` creates ascending integers, from the first one to the one before the last, or without an end:
+
+```c++
+auto squares = streams::UBStream<int>::range(1, 6).map([](int element) { return element * element; }).toVector();
+auto large = streams::UBStream<int>::range(1000).filter([](int element) { return element % 7 == 0; }).limit(2).toVector();
+// squares: {1, 4, 9, 16, 25}
+// large: {1001, 1008}
+```
+
+`generate` calls a function for every element. The function may keep a state in variables it captures by value, and the stream
+starts with their initial values every time it is used. To end the stream, return a `std::optional` that is empty:
+
+```c++
+auto fibonacci = streams::UBStream<int>::generate([a = 0, b = 1]() mutable {
+  const int result = a;
+  a = b;
+  b += result;
+  return result;
+});
+auto first = fibonacci.limit(8).toVector();
+auto countdown = streams::UBStream<int>::generate([n = 3]() mutable { return n > 0 ? std::optional<int>(n--) : std::nullopt; }).toVector();
+// first: {0, 1, 1, 2, 3, 5, 8, 13}
+// countdown: {3, 2, 1}
+```
+`Stream` has both functions as well, but calls the function for up to 2,048 elements ahead. Prefer `UBStream` if that has side
+effects, waits for something, or calculates numbers that grow too large. Neither is divided between threads by `parallel()`.
+
 ### From your own source
 Implement `iterators::Iterator` to read from anything else. The source may be endless, as long as an operation such as
 `limit` or `find` ends the processing:
@@ -172,6 +200,115 @@ auto output = data.stream().limit(4).toVector();
 auto secondPage = data.stream().skip(3).limit(3).toVector();
 // output: {1, 2, 3, 4}
 // secondPage: {4, 5, 6}
+```
+
+### Take While, Take Until and Skip While
+`takeWhile` keeps the elements before the first one that does not fulfil a condition, and stops reading there. `skipWhile`
+leaves these out and keeps the rest. `takeUntil` ends the stream too, but includes the element that fulfils its condition:
+
+```c++
+collection::SVector temperatures{18, 21, 24, 31, 22, 19};
+auto beforeAlarm = temperatures.stream().takeWhile([](int element) { return element < 30; }).toVector();
+auto untilAlarm = temperatures.stream().takeUntil([](int element) { return element >= 30; }).toVector();
+auto sinceAlarm = temperatures.stream().skipWhile([](int element) { return element < 30; }).toVector();
+// beforeAlarm: {18, 21, 24}
+// untilAlarm: {18, 21, 24, 31}
+// sinceAlarm: {31, 22, 19}
+```
+
+### Scan
+Like [reduce](#reduce), but passes on the result so far for every element. The initial value itself is not passed on, and its
+type is the type of the results:
+
+```c++
+std::vector<int> payments{100, -30, 50, -20};
+streams::UBStream<int> stream(payments.begin(), payments.end());
+auto balances = stream.scan(1000, [](int balance, int payment) { return balance + payment; }).toVector();
+// balances: {1100, 1070, 1120, 1100}
+```
+
+### Distinct Until Changed
+Leaves out elements that are equal to the one right before them, which requires `operator==`. Unlike `distinct`, this keeps the
+order and remembers only one element, so it also suits sources without an end:
+
+```c++
+std::vector<std::string> states{"idle", "idle", "busy", "busy", "idle"};
+streams::UBStream<std::string> stream(states.begin(), states.end());
+auto changes = stream.distinctUntilChanged().toVector();
+// changes: {"idle", "busy", "idle"}
+```
+
+### Peek
+Calls a function with every element that passes, for example to log it, and passes on the same elements:
+
+```c++
+collection::SVector data{1, 2, 3, 4};
+std::vector<int> seen;
+auto even = data.stream().peek([&](int element) { seen.push_back(element); }).filter([](int element) { return element % 2 == 0; }).toVector();
+// seen: {1, 2, 3, 4}
+// even: {2, 4}
+```
+`Stream` processes chunks, so the function may see up to 2,048 elements even if a later operation such as `limit` needs fewer.
+`UBStream` passes on one element at a time.
+
+### Concat With and Start With
+`concatWith` adds the elements of another stream at the end. `startWith` adds a stream or single values at the start:
+
+```c++
+collection::SVector morning{8, 9};
+collection::SVector evening{19, 20};
+auto both = morning.stream().concatWith(evening.stream()).toVector();
+auto withStart = morning.stream().startWith(6, 7).toVector();
+// both: {8, 9, 19, 20}
+// withStart: {6, 7, 8, 9}
+```
+
+### Zip With
+Combines the first elements of two streams, then the second ones, and so on, until one of the streams ends. Without a function,
+the result consists of pairs:
+
+```c++
+std::vector<std::string> names{"disk", "memory", "network"};
+std::vector<int> percentages{80, 35, 5};
+streams::UBStream<std::string> stream(names.begin(), names.end());
+streams::UBStream<int> usage(percentages.begin(), percentages.end());
+auto texts = stream.zipWith(usage, [](const std::string &name, int percentage) { return name + " " + std::to_string(percentage) + "%"; }).toVector();
+auto changes = usage.zipWith(usage.skip(1), [](int before, int after) { return after - before; }).toVector();
+// texts: {"disk 80%", "memory 35%", "network 5%"}
+// changes: {-45, -30}
+```
+`UBStream` reads both streams one element at a time, so both may be endless. If both have the same source, it has to be possible
+to read that at two positions. This is not the case for files and for your own sources, unless they implement `restarted()`.
+`zipWith` throws `std::invalid_argument` for these. `Stream` first reads the whole second stream into memory.
+
+### Index
+Numbers the elements, starting with 0. The results are pairs of a number and an element:
+
+```c++
+collection::SVector<std::string> lines{"first", "second"};
+auto output = lines.stream().index().map([](const auto &line) { return std::to_string(line.first + 1) + ": " + line.second; }).toVector();
+// output: {"1: first", "2: second"}
+```
+
+### Default If Empty
+Returns a single value if there are no elements:
+
+```c++
+collection::SVector data{1, 2, 3};
+auto output = data.stream().filter([](int element) { return element > 5; }).defaultIfEmpty(-1).toVector();
+// output: {-1}
+```
+
+### Repeat
+Starts over when the stream ends, either without an end or for a number of additional times. The source has to support being read
+more than once, which files do not.
+
+```c++
+collection::SVector<std::string> colors{"red", "green"};
+auto rows = colors.stream().repeat().limit(5).toVector();
+auto twice = colors.stream().repeat(1).toVector();
+// rows: {"red", "green", "red", "green", "red"}
+// twice: {"red", "green", "red", "green"}
 ```
 
 ### Distinct
@@ -241,6 +378,34 @@ std::vector<int> data{1, 2, 3, 4, 5, 6, 7};
 streams::UBStream<int> stream(data.begin(), data.end());
 auto output = stream.fixed(3).toVector();
 // output: {{1, 2, 3}, {4, 5, 6}}
+```
+
+### Buffer
+Like a window, but with any distance between the first elements of two groups, and including the elements at the end that do not
+fill a group. Only for `UBStream`.
+
+```c++
+auto data = streams::UBStream<int>::range(1, 8);
+auto pages = data.buffer(3).toVector();
+auto overlapping = data.buffer(4, 3).toVector();
+auto samples = data.buffer(1, 3).toVector();
+// pages: {{1, 2, 3}, {4, 5, 6}, {7}}
+// overlapping: {{1, 2, 3, 4}, {4, 5, 6, 7}, {7}}
+// samples: {{1}, {4}, {7}}
+```
+
+### Buffer Until and Buffer While
+Group elements by a condition. With `bufferUntil`, an element that fulfils it ends a group, or starts one if the second argument
+is `true`. With `bufferWhile`, only elements that fulfil it are part of the groups, and all others separate them. Only for
+`UBStream`.
+
+```c++
+std::vector<std::string> log{"start", "read", "start", "write", "close"};
+streams::UBStream<std::string> stream(log.begin(), log.end());
+auto runs = stream.bufferUntil([](const std::string &line) { return line == "start"; }, true).toVector();
+auto between = stream.bufferWhile([](const std::string &line) { return line != "start"; }).toVector();
+// runs: {{"start", "read"}, {"start", "write", "close"}}
+// between: {{"read"}, {"write", "close"}}
 ```
 
 <a name="reductions"></a>
@@ -385,12 +550,12 @@ auto primes = streams::Stream<int>(candidates.begin(), candidates.end()).paralle
 ### What runs in parallel
 | Operation | With `parallel()` |
 |---|---|
-| `map`, `filter` | On several threads |
+| `map`, `filter`, `peek` | On several threads |
 | `reduce`, `sum`, `count`, `min`, `max`, `head`, `tail`, `find`, matches | On several threads |
 | `sorted`, `distinct`, `reverse` | Only the operations before the first of them use several threads |
 | `collect` with `Collectors`, except `toContainer` | On several threads. Partial results are combined on the calling thread, sets and small groups also on the others |
 | `collect` with `toContainer`, `forEach`, `groupedBy`, conversions such as `toVector()` | `map` and `filter` use several threads, the rest the calling thread. The mapped elements are stored in between |
-| `limit`, `skip` | Operations before them use the calling thread |
+| `limit`, `skip`, `takeWhile`, `takeUntil`, `skipWhile`, `scan`, `distinctUntilChanged`, `concatWith`, `startWith`, `zipWith`, `index`, `defaultIfEmpty`, `repeat` | Operations before them use the calling thread |
 
 Only vectors and arrays can be divided. Other sources work, but use the calling thread. To process them in parallel, copy
 the elements first:
@@ -407,7 +572,7 @@ grouping on one thread. The same goes for `toSet`: it gains with many duplicates
 million elements it was up to 2.3 times slower than without `parallel()`.
 
 ### Writing safe functions
-Functions passed to `map`, `filter`, `reduce`, `find`, the matches and `Collectors` run on several threads at the same time.
+Functions passed to `map`, `filter`, `peek`, `reduce`, `find`, the matches and `Collectors` run on several threads at the same time.
 They must not modify shared data without synchronization. Often a collector does the same without shared data:
 
 ```c++

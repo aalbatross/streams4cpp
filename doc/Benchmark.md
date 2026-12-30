@@ -136,6 +136,40 @@ comparison.
 | `UBStream`: `fixed(10)`, `map`, `toVector` | 30.91 | 5.26 | 5.9x |
 | `UBStream`: `sliding(10)`, `map`, `toVector` | 170.70 | 12.40 | 13.8x |
 
+## Operations of Stream and UBStream
+Time in milliseconds for 1 million elements, as the median of 5 runs, on the two machines above. Almost all of them end with
+`sum`, so its row shows what remains without the operation.
+
+| Operation | Mac, `Stream` | Mac, `UBStream` | Xeon, `Stream` | Xeon, `UBStream` |
+|---|---:|---:|---:|---:|
+| `sum` | 0.156 | 0.709 | 0.803 | 1.89 |
+| `count` | 0.100 | 0.699 | 0.353 | 1.67 |
+| `toSet`, 1,000 distinct values, shuffled | 25.68 | 26.42 | 43.44 | 44.84 |
+| `takeWhile`, `sum` | 0.276 | 0.969 | 1.15 | 2.55 |
+| `takeUntil`, `sum` | 0.282 | 1.22 | 1.34 | 3.08 |
+| `skipWhile` leaving out the first half, `sum` | 0.203 | 0.960 | 0.745 | 2.46 |
+| `scan`, `sum` | 1.43 | 1.65 | 2.77 | 2.57 |
+| `distinctUntilChanged`, every value 10 times, `sum` | 0.642 | 1.01 | 1.21 | 2.25 |
+| `peek`, `sum` | 0.224 | 1.14 | 1.20 | 2.74 |
+| `index`, `map`, `sum` | 1.97 | 2.21 | 3.52 | 5.43 |
+| `defaultIfEmpty`, `sum` | 0.160 | 1.35 | 0.830 | 3.83 |
+| `concatWith`, two halves, `sum` | 0.159 | 1.26 | 0.798 | 3.45 |
+| `startWith`, two halves, `sum` | 0.160 | 1.26 | 0.798 | 3.43 |
+| `zipWith` a second stream, `sum` | 0.528 | 3.71 | 2.33 | 10.82 |
+| `repeat(9)` of 100,000 elements, `sum` | 0.162 | 1.48 | 0.589 | 3.86 |
+| `range`, `sum` | 0.116 | 1.74 | 1.06 | 2.47 |
+| `generate`, `limit`, `sum` | 0.950 | 1.42 | 1.69 | 3.66 |
+| `buffer(10)`, `map`, `sum` | n/a | 2.57 | n/a | 7.14 |
+| `buffer(10, 5)`, `map`, `sum` | n/a | 3.11 | n/a | 10.86 |
+| `bufferUntil`, groups of 10, `map`, `sum` | n/a | 1.86 | n/a | 6.29 |
+| `bufferWhile`, groups of 9, `map`, `sum` | n/a | 1.73 | n/a | 5.38 |
+
+- `UBStream` passes on one element at a time. Most operations add up to 2 nanoseconds per element on the Mac and up to 4 on the
+  Xeon, and less with `Stream`. With slower functions than these, the difference hardly matters.
+- `zipWith` of `Stream` reads the second stream into memory first, which makes it fast, but needs a stream that ends.
+- The `buffer` operations only exist in `UBStream`.
+- Results of the windows and buffers vary by up to 20% with GCC, depending on what else is in the same source file.
+
 ## Parallel Streams
 Speedup of `parallel()` over the same stream without it, for 1 million elements. Times are elapsed time, as the median of
 5 runs. The slow function takes about 12 nanoseconds per element on the Mac and 70 on the Xeon. The source is

@@ -233,6 +233,99 @@ TEST(UBStreamTestFixture, ReductionsReadOnlyWhatLimitNeeds) {
   EXPECT_EQ(source->read, 6);
 }
 
+/// Runs a check with both kinds of streams, twice, as streams can be used again.
+template<typename T, typename Check>
+void withBothStreams(std::vector<T> data, const Check &check) {
+  const auto original = data;
+  auto bounded = streams::Stream<T>(data.begin(), data.end());
+  auto unbounded = streams::UBStream<T>(data.begin(), data.end());
+  for (int i = 0; i < 2; i++) {
+    check(bounded);
+    check(unbounded);
+  }
+  EXPECT_EQ(data, original);
+}
+
+TEST(UBStreamTestFixture, TakeAndSkipWhile) {
+  withBothStreams<int>({1, 2, 5, 1, 7}, [](auto &stream) {
+    const auto small = [](int element) { return element < 5; };
+    EXPECT_THAT(stream.takeWhile(small).toVector(), ::testing::ElementsAre(1, 2));
+    EXPECT_THAT(stream.skipWhile(small).toVector(), ::testing::ElementsAre(5, 1, 7));
+    EXPECT_THAT(stream.skipWhile(small).takeWhile([](int element) { return element != 7; }).toVector(), ::testing::ElementsAre(5, 1));
+    EXPECT_TRUE(stream.takeWhile([](int) { return false; }).toVector().empty());
+    EXPECT_TRUE(stream.skipWhile([](int) { return true; }).toVector().empty());
+    EXPECT_EQ(stream.takeWhile([](int) { return true; }).count(), 5);
+    EXPECT_EQ(stream.skipWhile([](int) { return false; }).count(), 5);
+  });
+  withBothStreams<int>({}, [](auto &stream) {
+    EXPECT_EQ(stream.takeWhile([](int) { return true; }).count(), 0);
+    EXPECT_EQ(stream.skipWhile([](int) { return false; }).count(), 0);
+  });
+}
+
+TEST(UBStreamTestFixture, Scan) {
+  withBothStreams<int>({1, 2, 3}, [](auto &stream) {
+    EXPECT_THAT(stream.scan(10, [](int a, int b) { return a + b; }).toVector(), ::testing::ElementsAre(11, 13, 16));
+    const auto append = [](const std::string &text, int element) { return text + std::to_string(element); };
+    EXPECT_THAT(stream.scan(std::string("n"), append).toVector(), ::testing::ElementsAre("n1", "n12", "n123"));
+    EXPECT_EQ(stream.scan(std::string("n"), append).tail(), "n123");
+    EXPECT_EQ(stream.filter([](int) { return false; }).scan(1, [](int a, int b) { return a + b; }).count(), 0);
+  });
+}
+
+TEST(UBStreamTestFixture, DistinctUntilChanged) {
+  withBothStreams<std::string>({"a", "a", "b", "b", "b", "a"}, [](auto &stream) {
+    EXPECT_THAT(stream.distinctUntilChanged().toVector(), ::testing::ElementsAre("a", "b", "a"));
+  });
+  withBothStreams<int>({}, [](auto &stream) { EXPECT_EQ(stream.distinctUntilChanged().count(), 0); });
+  withBothStreams<int>({4}, [](auto &stream) { EXPECT_THAT(stream.distinctUntilChanged().toVector(), ::testing::ElementsAre(4)); });
+}
+
+TEST(UBStreamTestFixture, Peek) {
+  withBothStreams<std::string>({"a", "bb", "c"}, [](auto &stream) {
+    std::vector<std::string> seen;
+    auto short_ = stream.peek([&](const std::string &element) { seen.push_back(element); }).filter([](const std::string &element) { return element.size() == 1; });
+    EXPECT_TRUE(seen.empty());// nothing happens before the result is needed
+    EXPECT_THAT(short_.toVector(), ::testing::ElementsAre("a", "c"));
+    EXPECT_THAT(seen, ::testing::ElementsAre("a", "bb", "c"));
+  });
+}
+
+TEST(UBStreamTestFixture, NewOperationsAcrossChunks) {
+  // Stream processes chunks of 2048 numbers, so cover changes right at, before and after their borders
+  std::vector<int> data(6000);
+  for (int i = 0; i < 6000; i++) {
+    data[i] = i;
+  }
+  for (const int border : {0, 1, 2047, 2048, 2049, 4096, 5999, 6000}) {
+    withBothStreams<int>(data, [border](auto &stream) {
+      const auto before = [border](int element) { return element < border; };
+      EXPECT_EQ(stream.takeWhile(before).count(), border);
+      EXPECT_EQ(stream.skipWhile(before).count(), 6000 - border);
+      EXPECT_EQ(stream.skipWhile(before).head().value_or(6000), border);
+      EXPECT_EQ(stream.map(before).distinctUntilChanged().count(), border == 0 || border == 6000 ? 1 : 2);
+    });
+  }
+  withBothStreams<int>(data, [](auto &stream) {
+    EXPECT_EQ(stream.scan(0L, [](long a, int b) { return a + b; }).tail(), 17997000);
+    EXPECT_EQ(stream.map([](int) { return 1; }).distinctUntilChanged().count(), 1);
+  });
+}
+
+TEST(UBStreamTestFixture, NewOperationsOnEndlessSource) {
+  auto source = std::make_shared<CountingSource>();
+  streams::UBStream<int> stream{std::shared_ptr<iterators::Iterator<int>>(source)};
+  EXPECT_THAT(stream.takeWhile([](int element) { return element < 4; }).toVector(), ::testing::ElementsAre(1, 2, 3));
+  EXPECT_EQ(source->read, 4);// including the one that ends the stream
+  EXPECT_THAT(stream.skipWhile([](int element) { return element < 4; }).limit(2).toVector(), ::testing::ElementsAre(4, 5));
+  EXPECT_EQ(source->read, 5);
+  EXPECT_THAT(stream.scan(0, [](int a, int b) { return a + b; }).takeWhile([](int total) { return total < 11; }).toVector(), ::testing::ElementsAre(1, 3, 6, 10));
+  EXPECT_THAT(stream.map([](int element) { return element / 3; }).distinctUntilChanged().limit(3).toVector(), ::testing::ElementsAre(0, 1, 2));
+  int seen = 0;
+  EXPECT_EQ(stream.peek([&](int) { ++seen; }).limit(3).count(), 3);
+  EXPECT_EQ(seen, 3);
+}
+
 struct RepeatProcessor final : public streams::Processor {
   void reset() override {}
 

@@ -146,6 +146,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a9f88ca627af6a3573b94578ac520cd73"><td class="memItemLeft" align="right" valign="top">std::pair&lt; const T *, std::size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a9f88ca627af6a3573b94578ac520cd73">remainingSpan</a> () override</td></tr>
 <tr class="memdesc:a9f88ca627af6a3573b94578ac520cd73"><td class="mdescLeft">&#160;</td><td class="mdescRight">view the remaining elements in place when iterating over an array or vector.  <br /></td></tr>
 <tr class="separator:a9f88ca627af6a3573b94578ac520cd73"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1fb6ce51fcf75d9b36630d2d8071fe54"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">Iterator</a>&lt; T &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a1fb6ce51fcf75d9b36630d2d8071fe54">restarted</a> () const override</td></tr>
+<tr class="separator:a1fb6ce51fcf75d9b36630d2d8071fe54"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator"><td colspan="2" onclick="javascript:toggleInherit('pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">aalbatross::utils::iterators::Iterator&lt; T &gt;</a></td></tr>
 <tr class="memitem:a32792f05f90621d3397df319ab0f3927 inherit pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a32792f05f90621d3397df319ab0f3927">~Iterator</a> ()=default</td></tr>
 <tr class="separator:a32792f05f90621d3397df319ab0f3927 inherit pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -173,6 +175,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a308b9498e0d06d2a8f0ecbf9306361b3 inherit pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator"><td class="memItemLeft" align="right" valign="top">virtual std::vector&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a308b9498e0d06d2a8f0ecbf9306361b3">release</a> ()</td></tr>
 <tr class="memdesc:a308b9498e0d06d2a8f0ecbf9306361b3 inherit pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator"><td class="mdescLeft">&#160;</td><td class="mdescRight">consume the remaining elements, moving them out if the iterator owns them. The iterator must not be used afterwards.  <br /></td></tr>
 <tr class="separator:a308b9498e0d06d2a8f0ecbf9306361b3 inherit pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae7d4c06a517525d031efe1f4614a364e inherit pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator"><td class="memItemLeft" align="right" valign="top">virtual std::unique_ptr&lt; <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">Iterator</a>&lt; T &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#ae7d4c06a517525d031efe1f4614a364e">restarted</a> () const</td></tr>
+<tr class="separator:ae7d4c06a517525d031efe1f4614a364e inherit pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeb2502856689e439595b564f1d4f5e75 inherit pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#aeb2502856689e439595b564f1d4f5e75">forEachRemaining</a> (std::function&lt; void(T)&gt; consumer)</td></tr>
 <tr class="memdesc:aeb2502856689e439595b564f1d4f5e75 inherit pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator"><td class="mdescLeft">&#160;</td><td class="mdescRight">iterate over each remaining element and apply consumer on them.  <br /></td></tr>
 <tr class="separator:aeb2502856689e439595b564f1d4f5e75 inherit pub_methods_structaalbatross_1_1utils_1_1iterators_1_1_iterator"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -565,6 +569,35 @@ template&lt;typename Iter , typename T  = typename std::iterator_traits&lt;Iter&
 <p>reset the source to start from beginning again. </p>
 
 <p>Implements <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a4a531f8da968de6781189c0729424aa3">aalbatross::utils::iterators::Iterator&lt; T &gt;</a>.</p>
+
+</div>
+</div>
+<a id="a1fb6ce51fcf75d9b36630d2d8071fe54" name="a1fb6ce51fcf75d9b36630d2d8071fe54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1fb6ce51fcf75d9b36630d2d8071fe54">&#9670;&#160;</a></span>restarted()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Iter , typename T  = typename std::iterator_traits&lt;Iter&gt;::value_type&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unique_ptr&lt; <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">Iterator</a>&lt; T &gt; &gt; <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html">aalbatross::utils::iterators::ListIterator</a>&lt; Iter, T &gt;::restarted </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#ae7d4c06a517525d031efe1f4614a364e">aalbatross::utils::iterators::Iterator&lt; T &gt;</a>.</p>
 
 </div>
 </div>

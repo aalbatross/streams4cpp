@@ -585,3 +585,52 @@ TEST(ThreadPool, forgetsFinishedJobsWhileItsThreadsAreBusy) {
   }
   EXPECT_LT(token.use_count(), 2000);
 }
+
+TEST_P(ParallelStreamTest, prefixesScansAndChanges) {
+  compare([](auto stream) { return stream.map([](int x) { return x * 2; }).takeWhile([](int x) { return x < 9000; }).toVector(); });
+  compare([](auto stream) { return stream.map([](int x) { return x * 2; }).skipWhile([](int x) { return x < 9000; }).toVector(); });
+  compare([](auto stream) { return stream.map([](int x) { return x * 2; }).scan(5L, [](long a, int b) { return (a * 31 + b) % 1009; }).toVector(); });
+  compare([](auto stream) { return stream.map([](int x) { return x / 3000; }).distinctUntilChanged().toVector(); });
+  compare([](auto stream) { return stream.peek([](int) {}).filter([](int x) { return x % 2 == 0; }).toVector(); });
+}
+
+TEST(ParallelStream, peekRunsOnSeveralThreads) {
+  auto input = numbers(1000);
+  Meeting meeting(3);
+  std::atomic<int> seen{0};
+  const auto count = Stream<int>(input.begin(), input.end()).parallel(3).peek([&](int) {
+                                                                          meeting.meet();
+                                                                          ++seen;
+                                                                        })
+                         .count();
+  EXPECT_EQ(count, 1000);
+  EXPECT_EQ(seen, 1000);
+  EXPECT_EQ(meeting.threads(), 3);
+}
+
+TEST_P(ParallelStreamTest, combinedStreams) {
+  const auto twice = [](int x) { return x * 2; };
+  const auto odd = [](int x) { return x % 2 == 1; };
+  std::vector<int> others = numbers(3000);
+  const auto other = Stream<int>(others.begin(), others.end()).filter(odd);
+  compare([&](auto stream) { return stream.map(twice).takeUntil([](int x) { return x >= 9000; }).toVector(); });
+  compare([&](auto stream) { return stream.map(twice).concatWith(other).filter([](int x) { return x % 3 == 0; }).toVector(); });
+  compare([&](auto stream) { return stream.map(twice).startWith(other).startWith(1, 2).toVector(); });
+  compare([&](auto stream) { return stream.map(twice).zipWith(other).toVector(); });
+  compare([&](auto stream) { return stream.zipWith(stream.map(twice).sorted(std::greater<>()), [](int a, int b) { return a - b; }).toVector(); });
+  compare([&](auto stream) { return stream.concatWith(stream.sorted(std::greater<>())).map(twice).toVector(); });
+  compare([&](auto stream) { return stream.filter(odd).index().toVector(); });
+  compare([&](auto stream) { return stream.filter(odd).defaultIfEmpty(-1).sum(); });
+  compare([&](auto stream) { return stream.map(twice).repeat(2).collect(Collectors::counting()); });
+}
+
+TEST(ParallelStream, otherStreamsMayBeParallelToo) {
+  auto input = numbers(20000);
+  auto stream = Stream<int>(input.begin(), input.end());
+  const auto parallel = stream.parallel(4).map([](int x) { return x + 1; });
+  EXPECT_EQ(stream.concatWith(parallel).count(), 40000);
+  EXPECT_TRUE(stream.zipWith(parallel).allMatch([](const auto &x) { return x.second == x.first + 1; }));
+  EXPECT_TRUE(stream.parallel(4).zipWith(parallel).allMatch([](const auto &x) { return x.second == x.first + 1; }));
+  // sources that are calculated stay on the calling thread
+  EXPECT_EQ(Stream<int>::range(0, 20000).parallel(4).map([](int x) { return x % 2; }).sum(), 10000);
+}

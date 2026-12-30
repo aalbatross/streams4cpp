@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <iterator>
+#include <memory>
 #include <optional>
 #include <type_traits>
 #include <utility>
@@ -99,6 +100,17 @@ struct ListIteratorView : public Iterator<T> {
       }
     }
     return this->remaining();
+  }
+
+  /**
+   * \fn std::unique_ptr<Iterator<T>> restarted()
+   * \brief another iterator with its own copy of the elements.
+   * @return new iterator
+   */
+  std::unique_ptr<Iterator<T>> restarted() const override {
+    auto result = std::make_unique<ListIteratorView>(*this);
+    result->reset();
+    return result;
   }
 
  private:

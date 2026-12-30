@@ -122,6 +122,19 @@ struct ListIterator : public Iterator<T> {
     return {nullptr, 0};
   }
 
+  /**
+   * \fn std::unique_ptr<Iterator<T>> restarted()
+   * \brief another iterator over the same container.
+   * @return new iterator, or a null pointer if the elements can only be read once, as with std::istream_iterator
+   */
+  std::unique_ptr<Iterator<T>> restarted() const override {
+    if constexpr (std::is_base_of_v<std::forward_iterator_tag, typename std::iterator_traits<Iter>::iterator_category>) {
+      return std::make_unique<ListIterator>(Iter(dBegin_), Iter(dEnd_));
+    } else {
+      return nullptr;
+    }
+  }
+
  private:
   // vector<bool> packs its elements, so there is no bool to point to
   static constexpr bool IS_CONTIGUOUS = std::is_same_v<Iter, T *> || std::is_same_v<Iter, const T *>
