@@ -267,9 +267,7 @@ struct Stream {
         [*this](iterators::Iterator<S> &source) {
           auto input = elementsOf(source);
           std::set<T> result;
-          for (auto &&element : input) {
-            result.emplace(std::move(element));
-          }
+          insertAll(result, input);
           return std::make_unique<iterators::ListIteratorView<std::set<T>>>(std::move(result));
         };
     return Stream<T, S>(dSource_, newMapper);
@@ -426,6 +424,25 @@ struct Stream {
   std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> dMapper_;
   std::shared_ptr<iterators::Iterator<S>> dSource_;
 
+  /// Move elements into the set. Expecting each one right after the previous makes ascending runs cheap,
+  /// but slows down unordered input, so stop doing that once wrong guesses outnumber the right ones.
+  static void insertAll(std::set<T> &result, std::vector<T> &elements) {
+    constexpr int MAX_CREDIT = 64;
+    int credit = MAX_CREDIT;
+    auto hint = result.end();
+    for (auto &&element : elements) {
+      if (credit == 0) {
+        result.insert(T(std::move(element)));
+        continue;
+      }
+      const auto position = result.insert(hint, T(std::move(element)));
+      const auto next = std::next(position);
+      const bool guessedRight = position == hint || next == hint;
+      credit = guessedRight ? std::min(credit + 1, MAX_CREDIT) : credit - 1;
+      hint = next;
+    }
+  }
+
   /// Run the pipeline. dMapper_ is empty when the stream has no intermediate operation.
   std::vector<T> elementsOf(iterators::Iterator<S> &source) const {
     if constexpr (std::is_same_v<T, S>) {
@@ -452,8 +469,12 @@ struct Stream {
     dSource_->reset();
     auto elements = elementsOf(*dSource_);
     Container result;
-    for (auto &&element : elements) {
-      result.emplace(std::move(element));
+    if constexpr (std::is_same_v<Container, std::set<T>>) {
+      insertAll(result, elements);
+    } else {
+      for (auto &&element : elements) {
+        result.emplace(std::move(element));
+      }
     }
     return result;
   }

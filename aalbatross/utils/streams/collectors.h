@@ -1,6 +1,7 @@
 #ifndef INCLUDED_STREAMS4CPP_COLLECTORS_H_
 #define INCLUDED_STREAMS4CPP_COLLECTORS_H_
 #include "collector.h"
+#include "grouptable.h"
 
 #include <algorithm>
 #include <array>
@@ -212,12 +213,18 @@ struct Collectors final {
            class KeyEqual = std::equal_to<K>,
            class Allocator = std::allocator<std::pair<const K, std::vector<T>>>>
   static auto groupingBy(Classifier &&mapper, const Hash &hash = Hash(), const KeyEqual &keyEqual = KeyEqual(), const Allocator &allocator = Allocator()) {
-    using Groups = std::unordered_map<K, std::vector<T>, Hash, KeyEqual, Allocator>;
-    return streams::Collector{[hash, keyEqual, allocator] { return Groups(1, hash, keyEqual, allocator); },
+    using Groups = GroupTable<K, std::vector<T>, Hash, KeyEqual, Allocator>;
+    return streams::Collector{[hash, keyEqual, allocator] { return Groups(hash, keyEqual, allocator); },
                               [mapper](Groups &groups, const T &element) {
-                                groups.try_emplace(mapper(element)).first->second.emplace_back(element);
+                                groups.stateFor(mapper(element), [] { return std::vector<T>(); }).emplace_back(element);
                               },
-                              [](Groups &groups) { return std::move(groups); }};
+                              [hash, keyEqual, allocator](Groups &groups) {
+                                std::unordered_map<K, std::vector<T>, Hash, KeyEqual, Allocator> result(groups.size(), hash, keyEqual, allocator);
+                                for (auto &group : groups) {
+                                  result.emplace(std::move(group.first), std::move(group.second));
+                                }
+                                return result;
+                              }};
   }
 
   /**
@@ -293,17 +300,16 @@ struct Collectors final {
            class Allocator = std::allocator<std::pair<const K, std::vector<T>>>>
   static auto groupingBy(Classifier &&mapper, Collector<Supplier, Accumulator, Finisher> &&collector, const Hash &hash = Hash(), const KeyEqual &keyEqual = KeyEqual(), const Allocator &allocator = Allocator()) {
     using State = StateOf<Supplier>;
-    using GroupAllocator = Rebind<Allocator, std::pair<const K, State>>;
-    using Groups = std::unordered_map<K, State, Hash, KeyEqual, GroupAllocator>;
-    return streams::Collector{[hash, keyEqual, allocator] { return Groups(1, hash, keyEqual, GroupAllocator(allocator)); },
+    using Groups = GroupTable<K, State, Hash, KeyEqual, Allocator>;
+    return streams::Collector{[hash, keyEqual, allocator] { return Groups(hash, keyEqual, allocator); },
                               [mapper, supply = collector.supplier(), accumulate = collector.accumulator()](Groups &groups, const T &element) {
-                                accumulate(stateFor(groups, mapper(element), supply), element);
+                                accumulate(groups.stateFor(mapper(element), supply), element);
                               },
                               [hash, keyEqual, finish = collector.finisher()](Groups &groups) {
                                 using X = std::decay_t<decltype(finish(std::declval<State &>()))>;
                                 std::unordered_map<K, X, Hash, KeyEqual> result(groups.size(), hash, keyEqual);
                                 for (auto &group : groups) {
-                                  result.emplace(group.first, finish(group.second));
+                                  result.emplace(std::move(group.first), finish(group.second));
                                 }
                                 return result;
                               }};

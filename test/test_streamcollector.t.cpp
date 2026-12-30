@@ -8,8 +8,10 @@
 #include <cmath>
 #include <deque>
 #include <list>
+#include <set>
 #include <ostream>
 #include <string>
+#include <unordered_map>
 #include <vector>
 namespace aalbatross::utils::test {
 enum BlogPostType {
@@ -248,6 +250,52 @@ TEST(StreamCollectFixture, CollectFromAnySource) {
 
   std::vector<bool> flags{true, false, true};
   EXPECT_EQ(streams::Stream<bool>(flags.begin(), flags.end()).collect(streams::Collectors::counting()), 3);
+}
+
+struct CollidingHash {
+  std::size_t operator()(int) const { return 7; }
+};
+
+TEST(StreamCollectFixture, GroupingManyKeys) {
+  std::vector<int> data;
+  for (int i = 0; i < 3000; i++) {
+    data.emplace_back((i * 7919) % 1000 - 500);
+  }
+  std::unordered_map<int, std::vector<int>> expected;
+  std::unordered_map<int, size_t> expectedCounts;
+  std::unordered_map<std::string, size_t> expectedNames;
+  for (int element : data) {
+    expected[element].emplace_back(element);
+    expectedCounts[element]++;
+    expectedNames[std::to_string(element)]++;
+  }
+  streams::Stream<int> stream(data.begin(), data.end());
+  auto identity = [](int element) { return element; };
+
+  EXPECT_EQ(stream.collect(streams::Collectors::groupingBy<int>(identity)), expected);
+  EXPECT_EQ(stream.collect(streams::Collectors::groupingBy<int>(identity, streams::Collectors::counting())), expectedCounts);
+  EXPECT_EQ(stream.collect(streams::Collectors::groupingBy<int>([](int element) { return std::to_string(element); }, streams::Collectors::counting())), expectedNames);
+
+  auto colliding = stream.collect(streams::Collectors::groupingBy<int>(identity, streams::Collectors::counting(), CollidingHash()));
+  EXPECT_EQ(colliding.size(), expectedCounts.size());
+  for (const auto &[key, count] : expectedCounts) {
+    EXPECT_EQ(colliding.at(key), count);
+  }
+}
+
+TEST(StreamCollectFixture, SetsFromAnyOrder) {
+  // long enough to give up on ascending input, which then follows
+  std::vector<int> mixed;
+  for (int i = 0; i < 2000; i++) {
+    mixed.emplace_back(i < 1000 ? (i * 7919) % 1000 : i - 500);
+  }
+  EXPECT_EQ(streams::Stream<int>(mixed.begin(), mixed.end()).toSet(), std::set<int>(mixed.begin(), mixed.end()));
+
+  for (auto data : {std::vector{1, 2, 3, 4}, std::vector{4, 3, 2, 1}, std::vector{3, 1, 4, 1, 2, 3, 2, 4}}) {
+    streams::Stream<int> stream(data.begin(), data.end());
+    EXPECT_THAT(stream.toSet(), ::testing::ElementsAre(1, 2, 3, 4));
+    EXPECT_THAT(stream.distinct().toVector(), ::testing::ElementsAre(1, 2, 3, 4));
+  }
 }
 
 }// namespace aalbatross::utils::test

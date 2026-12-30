@@ -1,9 +1,11 @@
 #include <aalbatross/utils/streams/collectors.h>
 #include <aalbatross/utils/streams/stream.h>
+#include <algorithm>
 #include <benchmark/benchmark.h>
 #include <cstdlib>
 #include <memory>
 #include <new>
+#include <random>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -46,6 +48,16 @@ class TestMemoryManager : public benchmark::MemoryManager {
   }
 };
 
+// MAX elements with the given number of distinct values, in the same random order on every run
+static std::vector<size_t> shuffled(size_t distinct) {
+  std::vector<size_t> data;
+  for (size_t i = 0; i < MAX; i++) {
+    data.emplace_back(i % distinct);
+  }
+  std::shuffle(data.begin(), data.end(), std::mt19937_64(42));
+  return data;
+}
+
 static void BM_StreamGroupByOnSingleColumn(benchmark::State &state) {
   std::vector<size_t> data;
   for (size_t i = 0; i < MAX; i++) {
@@ -74,6 +86,14 @@ static void BM_StreamGroupByCascadingWithNoDuplicates(benchmark::State &state) {
   for (size_t i = 0; i < MAX; i++) {
     data.emplace_back(i);
   }
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.collect(Collectors::groupingBy<size_t>([](auto element) { return element; }, Collectors::averaging())));
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamGroupByCascadingWithNoDuplicatesShuffled(benchmark::State &state) {
+  auto data = shuffled(MAX);
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state)
     benchmark::DoNotOptimize(stream.collect(Collectors::groupingBy<size_t>([](auto element) { return element; }, Collectors::averaging())));
@@ -170,6 +190,14 @@ static void BM_StreamToSet(benchmark::State &state) {
   state.SetItemsProcessed(state.iterations() * MAX);
 }
 
+static void BM_StreamToSetShuffled(benchmark::State &state) {
+  auto data = shuffled(1000);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.toSet());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
 static void BM_StreamToList(benchmark::State &state) {
   std::vector<size_t> data;
   for (size_t i = 0; i < MAX; i++) {
@@ -185,6 +213,7 @@ static void BM_StreamToList(benchmark::State &state) {
 BENCHMARK(BM_StreamGroupByOnSingleColumn);
 BENCHMARK(BM_StreamGroupByCascadingWithDuplicates);
 BENCHMARK(BM_StreamGroupByCascadingWithNoDuplicates);
+BENCHMARK(BM_StreamGroupByCascadingWithNoDuplicatesShuffled);
 BENCHMARK(BM_StreamPartitionByCascadingWithDuplicates);
 BENCHMARK(BM_StreamPartitionByCascadingWithNoDuplicates);
 BENCHMARK(BM_StreamJoiningString);
@@ -193,6 +222,7 @@ BENCHMARK(BM_StreamSumming);
 BENCHMARK(BM_StreamAveraging);
 BENCHMARK(BM_StreamToVector);
 BENCHMARK(BM_StreamToSet);
+BENCHMARK(BM_StreamToSetShuffled);
 BENCHMARK(BM_StreamToList);
 
 int main(int argc, char *argv[]) {
