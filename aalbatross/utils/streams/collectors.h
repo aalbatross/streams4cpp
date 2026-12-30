@@ -114,7 +114,7 @@ struct Collectors final {
  public:
   /**
   * \fn auto averaging(TypeToDouble &&mapper)
-  * \brief Returns a Collector that produces the arithmetic mean of a double-valued function applied to the input elements. If no elements are present, the result is 0.
+  * \brief Returns a Collector that produces the arithmetic mean of a double-valued function applied to the input elements. If no elements are present, the result is not a number (NaN).
   * @tparam TypeToDouble a function extracting the property to be averaged
   * @param mapper
   * @return a Collector that produces the arithmetic mean of a derived property
@@ -138,7 +138,7 @@ struct Collectors final {
 
   /**
   * \fn auto averaging()
-  * \brief Returns a Collector that produces the arithmetic mean of the input elements. If no elements are present, the result is 0.
+  * \brief Returns a Collector that produces the arithmetic mean of the input elements. If no elements are present, the result is not a number (NaN).
   * @return a Collector that produces the arithmetic mean of a derived property
   */
   static auto averaging() {

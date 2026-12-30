@@ -1,190 +1,387 @@
 # User Guide
 ## Introduction
-stream4cpp library facilitates 2 types of processing. 
-1. **Batch Processing**: Batch Processing runs the computation/transformation/reduction/operation on the entire dataset one by one in parallel. This is memory intensive processing and keeps the copy of data and its intermediate states in memory for processing.
-This type of streams can be useful when we want to do reductions/aggregation on the entire dataset where dataset size fits in system memory. Use _streams::Stream_ class to perform Batch processing.
-2. **Stream Processing**:
-Stream Processing runs the computation/transformation/reduction/operation one by one on each row/event of the dataset. This type of Stream is useful when we want to work on continuos stream of infinite data where aggregation on all data is difficult or impossible, However working on small windows of data for reduction and aggregations will be useful. Use _streams::UBStream_ class to perform Stream processing.
+streams4cpp processes the elements of containers, files and other sources with a chain of operations:
 
-stream4cpp incorporates [lazy evaluation](https://en.wikipedia.org/wiki/Lazy_evaluation) to the entire stream, such that evaluation takes place only on terminal operations.
+```c++
+std::vector<int> data{12, 2, 13, 4, 5};
+auto output = streams::Stream<int>(data.begin(), data.end())
+                  .filter([](int element) { return element > 3; })
+                  .map([](int element) { return element * 2; })
+                  .toVector();
+// output: {24, 26, 8, 10}
+```
 
-Each of the above implementations provide some common set of operations categorised as:
-1. **Transformation**: These operation transforms the incoming data. This step where the source input can be enriched with variety of common transforms like, map, flatmap, filter, skip, limit, sorted, distinct, sliding, fixed etc.
-2. **Reduction**: These operation reduces data to results, they are also terminal operations which concludes processing by yielding aggregate of data, some common operations are toVector, groupingByOrdered, reduce, collect, joining, partitioningBy etc.
+There are two kinds of operations:
+1. **[Transformations](#transformations)** such as `map` and `filter` return a new stream. They are
+   [lazy](https://en.wikipedia.org/wiki/Lazy_evaluation): nothing is processed yet.
+2. **[Reductions](#reductions)** such as `toVector`, `reduce` and `collect` start the processing and return a result.
+
+### Setup
+The library is header only and needs C++17. The examples in this guide assume:
+
+```c++
+#include "aalbatross/utils/collection/streamablevector.h"
+#include "aalbatross/utils/streams/collectors.h"
+#include "aalbatross/utils/streams/stream.h"
+#include "aalbatross/utils/streams/ub_stream.h"
+
+using namespace aalbatross::utils;
+using streams::Collectors;
+```
+
+Comments show results, with `{...}` for containers and `key: value` for the entries of maps.
+
+### Stream or UBStream
+| | `streams::Stream` | `streams::UBStream` |
+|---|---|---|
+| Meant for | Data that is complete, such as containers | Data that keeps arriving, or never ends |
+| Processes | Chunks of up to 2,048 elements | One element at a time, as soon as it is read |
+| Speed | Faster | Slower, see [the benchmarks](Benchmark.md) |
+| Both have | `map`, `filter`, `skip`, `limit`, `head`, `tail`, `find`, matches, `min`, `max`, `forEach`, `toVector`, `collect` | |
+| Only here | `sorted`, `distinct`, `reverse`, `reduce`, `sum`, `count`, `groupedBy`, `toSet`, `toList` and others, `view`, `parallel` | `flatten`, `sliding`, `fixed` |
+
+See [Comparison](Comparison.md) for how both compare with loops and C++ ranges.
+
+## Creating Streams
+### From iterators
+```c++
+std::list<std::string> words{"apple", "boy", "cat"};
+auto stream = streams::Stream<std::string>(words.begin(), words.end());
+auto size = stream.count();
+// size: 3
+
+const int array[] = {1, 2, 3};
+auto total = streams::Stream<int>(std::begin(array), std::end(array)).sum();
+// total: 6
+```
+A stream refers to its source and does not copy it. The container must exist as long as the stream is used.
+
+### From streamable collections
+`SVector`, `SList`, `SDeque`, `SSet`, `SUSet`, `SMap` and `SUMap` in the namespace `collection` are the standard
+containers with an additional function `stream()`:
+
+```c++
+collection::SVector data{1, 2, 3, 4, 5};
+data.push_back(6);
+auto even = data.stream().filter([](int element) { return element % 2 == 0; }).toVector();
+// even: {2, 4, 6}
+```
+
+### Using a stream several times
+Every reduction starts again from the first element, so streams can be reused and extended in different ways:
+
+```c++
+collection::SVector prices{10.0, 25.0, 40.0};
+auto withTax = prices.stream().map([](double price) { return price * 1.2; });
+auto sum = withTax.sum();
+auto highest = withTax.max();
+auto cheap = withTax.filter([](double price) { return price < 35; }).count();
+// sum: 90
+// highest: 48
+// cheap: 2
+```
+This does not work for sources that can only be read once, such as `std::istream_iterator`.
+
+<a name="keeping-a-copy-with-view"></a>
+
+### Keeping a copy with view
+A view has its own copy of the source, so it can be used after the source has changed or is gone:
+
+```c++
+auto makeView = [] {
+  std::vector<int> temporary{1, 2, 3};
+  return streams::Stream<int>(temporary.begin(), temporary.end()).view();
+};
+auto view = makeView();
+auto output = view.stream().map([](int element) { return element * 10; }).toVector();
+// output: {10, 20, 30}
+```
+
+### From a file
+```c++
+std::istringstream file("the cat and the dog");// or std::ifstream file("story.txt");
+std::istream_iterator<std::string> begin(file);
+std::istream_iterator<std::string> end;
+auto words = streams::UBStream<std::string>(std::move(begin), std::move(end)).toVector();
+// words: {"the", "cat", "and", "the", "dog"}
+```
+
+### From your own source
+Implement `iterators::Iterator` to read from anything else. The source may be endless, as long as an operation such as
+`limit` or `find` ends the processing:
+
+```c++
+struct Counter : iterators::Iterator<int> {
+  bool hasNext() override { return true; }
+  std::optional<int> next() override { return ++current; }
+  void reset() override { current = 0; }
+  int current = 0;
+};
+
+streams::UBStream<int> numbers(std::make_shared<Counter>());
+auto squares = numbers.map([](int element) { return element * element; }).limit(5).toVector();
+// squares: {1, 4, 9, 16, 25}
+auto divisible = numbers.find([](int element) { return element % 7 == 0 && element % 9 == 0; });
+// divisible: 63
+```
+
+<a name="transformations"></a>
 
 ## Transformations
-Transformation are the operations which transform the incoming data.
+Transformations return a new stream, and leave the source and the stream they are called on unchanged.
+
 ### Map
-Map is a transform which works on copy of data to transform it into another type/ or structure. For example:
+Replaces every element by the result of a function, which may have another type:
 
 ```c++
-const auto doubler = [](const auto element) { return element * 2.0; };
-const auto plusHunderead = [](const auto element) { return element + 100; };
-const auto addTimes = [](const auto element) { return std::to_string(element) + " times"; };
-auto output = stream.map(doubler).map(plusHunderead).map(addTimes).toVector();
-
-// input: 1,2,3,4,5
-// output: 102 times, 104 times, 106 times ...
+collection::SVector data{1, 2, 3};
+auto output = data.stream()
+                  .map([](int element) { return element * 2; })
+                  .map([](int element) { return element + 100; })
+                  .map([](int element) { return std::to_string(element) + " times"; })
+                  .toVector();
+// output: {"102 times", "104 times", "106 times"}
 ```
-Consider the above example, here the input stream is first mapped to double its value then to the doubled value add hunderead, and then to that value add times as suffix.
-In this entire flow the input element is first converted to double, than add hunderead operation is performed and then the results is converted to string.
-
-### Flatten
-Flatten function flattens the incoming iterator and applies the provided map function to the flattened iterator. For example:
-
-```c++
-auto output = stream.flatten([](auto element){return element;}).toVector();
-
-//input: {1, 2, 3, 4, 5}, {6, 7, 8, 9, 10}, {20, 30, 40, 50}
-//output: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50
-```
-Consider the above example here input stream has vector of vectors, then the flatten function above returns the vector with all ints.
 
 ### Filter
-Filter function filter all the elements from input stream which follows the predicate. For example:
+Keeps the elements for which a function returns true:
 
 ```c++
-auto output = stream.filter([](auto element){return element >= 100;}).toVector();
-// input: 70, 80, 90, 100, 110, 120
-// output: 100, 110, 120
+collection::SVector data{70, 80, 90, 100, 110, 120};
+auto output = data.stream().filter([](int element) { return element >= 100; }).toVector();
+// output: {100, 110, 120}
 ```
-Consider the above example here, where the input stream contains series of ints, and the operation above filters out all elements which is greater than equal to 100 as output.
 
 ### Skip
-Skip function skips provided number of element in the stream, and sends the remaining elements in the stream. For example:
+Leaves out a number of elements at the start:
 
 ```c++
-auto output = stream.skip(4).toVector();
-//input: 1, 2, 3, 4, 5, 6, 7, 8
-//output: 5, 6, 7, 8
+collection::SVector data{1, 2, 3, 4, 5, 6, 7, 8};
+auto output = data.stream().skip(4).toVector();
+// output: {5, 6, 7, 8}
 ```
-Consider the above example here, where the input stream contains series of ints, and the operation above skips the first 4 elements and returns remaining as output.
 
 ### Limit
-Limit function limits provided number of element in the stream, and skips all the remaining elements from the stream. For example:
+Keeps a number of elements at the start, and stops reading the source after them:
 
 ```c++
-auto output = stream.limit(4).toVector();
-//input: 1, 2, 3, 4, 5, 6, 7, 8
-//output: 1, 2, 3, 4
+collection::SVector data{1, 2, 3, 4, 5, 6, 7, 8};
+auto output = data.stream().limit(4).toVector();
+auto secondPage = data.stream().skip(3).limit(3).toVector();
+// output: {1, 2, 3, 4}
+// secondPage: {4, 5, 6}
 ```
-Consider the above example here, where the input stream contains series of ints, and the operation above prints the first 4 elements from the input stream as output.
 
 ### Distinct
-Distinct function transform the input stream to a stream with non-repeating input elements in an ordered way, For example:
+Removes duplicates. The remaining elements are sorted, which requires `operator<`. Only for `Stream`.
+
 ```c++
-auto output = stream.distinct().toVector();
-//input: 1, 2, 3, 3, 4, 4, 5, 4, 4, 5
-//output: 1, 2, 3, 4, 5
+collection::SVector data{5, 3, 3, 1, 4, 4, 5};
+auto output = data.stream().distinct().toVector();
+// output: {1, 3, 4, 5}
 ```
 
 ### Sorted
-Sorted function transform the input stream to a stream with sorted order of input elements, For example:
+Sorts the elements with a function telling whether the first of two elements comes first. Only for `Stream`.
+
 ```c++
-auto greaterOutput = stream.sorted(std::greater<>()).toVector();
-auto lesserOutput = stream.sorted(std::less<>()).toVector();
-//input: 121, 12, 123, 41, 59
-//greaterOutput: 123, 121, 59, 41, 12;
-//lesserOutput: 12, 41, 59, 121, 123
+collection::SVector data{121, 12, 123, 41, 59};
+auto descending = data.stream().sorted(std::greater<>()).toVector();
+auto ascending = data.stream().sorted(std::less<>()).toVector();
+auto byLastDigit = data.stream().sorted([](int a, int b) { return a % 10 < b % 10; }).toVector();
+// descending: {123, 121, 59, 41, 12}
+// ascending: {12, 41, 59, 121, 123}
 ```
+Elements that compare as equal, such as 121 and 41 by their last digit, may end up in any order.
 
 ### Reverse
-Reverse function transform the input stream to a stream in a opposite direction, For example:
+Reverses the order. Only for `Stream`.
+
 ```c++
-auto output = stream.reverse().toVector();
-//input: 1, 2, 3, 4, 5 
-//output: 5, 4, 3, 2, 1
+collection::SVector data{1, 2, 3, 4, 5};
+auto output = data.stream().reverse().toVector();
+// output: {5, 4, 3, 2, 1}
+```
+
+### Flatten
+Replaces every container by its elements, after applying a function to them. Only for `UBStream`.
+
+```c++
+std::vector<std::vector<int>> data{{1, 2, 3}, {4, 5}, {}, {6}};
+streams::UBStream<std::vector<int>> stream(data.begin(), data.end());
+auto output = stream.flatten([](int element) { return element * 10; }).toVector();
+// output: {10, 20, 30, 40, 50, 60}
 ```
 
 ### Sliding Window
- Sliding window function creates a sliding window of defined size on incoming stream. For example:
+Passes on the last elements together, for every new element. Only for `UBStream`.
 
 ```c++
-auto output = stream.sliding(4).toVector();
-//input: 1, 2, 3, 4, 5, 6, 7, 8 ....
-//output: [1, 2, 3, 4], [2 ,3, 4, 5], [3, 4, 5, 6], [4, 5, 6, 7], [5, 6, 7, 8]
+std::vector<int> data{1, 2, 3, 4, 5};
+streams::UBStream<int> stream(data.begin(), data.end());
+auto output = stream.sliding(3).toVector();
+// output: {{1, 2, 3}, {2, 3, 4}, {3, 4, 5}}
 ```
+A window is a streamable collection. This calculates a moving average:
 
-Consider the above example here, where the input stream contains series of ints, and the operation above create sliding window of defined elements from the incoming stream as output.
+```c++
+std::vector<double> prices{110, 214, 312, 412};
+streams::UBStream<double> stream(prices.begin(), prices.end());
+auto movingAverage = stream.sliding(2).map([](auto window) { return window.stream().collect(Collectors::averaging()); }).toVector();
+// movingAverage: {162, 263, 362}
+```
 
 ### Fixed Window
-Fixed window function creates a non overlapping window of defined size on incoming stream. For example:
+Passes on every group of elements once. Elements at the end that do not fill a window are left out. Only for `UBStream`.
 
 ```c++
-auto output = stream.fixed(4).toVector();
-//input: 1, 2, 3, 4, 5, 6, 7, 8 ....
-//output: [1, 2, 3, 4], [5 ,6, 7, 8] ...
+std::vector<int> data{1, 2, 3, 4, 5, 6, 7};
+streams::UBStream<int> stream(data.begin(), data.end());
+auto output = stream.fixed(3).toVector();
+// output: {{1, 2, 3}, {4, 5, 6}}
 ```
 
-Consider the above example here, where the input stream contains series of ints, and the operation above create fixed non overlapping window of defined size from the incoming stream as output.
+<a name="reductions"></a>
 
 ## Reductions
-These operations reduce the stream of data to results. These are terminal operations. 
+Reductions process the stream and return a result.
+
+<a name="reduce"></a>
 
 ### Reduce
-Reduce operation takes 2 inputs one seed value of result and other as binary operation on input to yield reduction on result. For example:
-```c++
-const auto sumAccumulator = [](auto x_1, auto y_1) { return x_1 + y_1; };
-auto sum = newStream.reduce(0, sumAccumulator);
-
-//input: 1, 2, 3, 4, 5
-//sum: 15
-```
-Example above shows sum of input stream as reduce operation. Here the 0 in the reduce is seed value, and sumAccumulator is binary operation which is applied on input data from left to right to yield sum of the stream. 
-
-### For Each
-For Each Operation is applied on the input stream of elements, and the function is provided with consumer which accept the element from the input stream. For example:
+Combines all elements with a function, starting with an initial value. Only for `Stream`.
 
 ```c++
-const auto print = [](const auto &element) { std::cout << element << std::endl; };
-const auto doubler = [](const auto element) { return element * 2.0; };
-const auto plusHunderead = [](const auto element) { return element + 100; };
-const auto addTimes = [](const auto element) { return std::to_string(element) + " times"; };
-stream.map(doubler).map(plusHunderead).map(addTimes).forEach(print);
-//input: 1,2,3,4,5
-//output:
-102 times
-104 times
-106 times
-108 times
-110 times
+collection::SVector data{1, 2, 3, 4, 5};
+auto product = data.stream().reduce(1, [](int a, int b) { return a * b; });
+// product: 120
 ```
-In the above example we demonstrate an example of printing underlying stream of data.
+
+### Sum and Count
+Only for `Stream`. With `UBStream`, use [the collectors](#summing).
+
+```c++
+collection::SVector data{12, 2, 13, 4, 5};
+auto sum = data.stream().sum();
+auto count = data.stream().filter([](int element) { return element > 4; }).count();
+// sum: 36
+// count: 3
+```
+
+### Min and Max
+The result is empty if there are no elements. Elements are compared with `operator<`, see
+[Smallest and largest](#smallest-and-largest) for other ways.
+
+```c++
+collection::SVector data{12, 2, 13, 4, 5};
+auto smallest = data.stream().min();
+auto largest = data.stream().max();
+auto nothing = data.stream().filter([](int element) { return element > 100; }).max();
+// smallest: 2
+// largest: 13
+// nothing: empty
+```
 
 ### Match
-Match function checks the entire stream for a given predicate and return true/false if match predicate succeeds. Examples of different type of matches are given below:
+Checks whether all, any or none of the elements fulfil a condition. This stops as soon as the result is known.
 
 ```c++
-EXPECT_TRUE(stream.allMatch([](auto num) { return num >= 10; }));
-EXPECT_FALSE(stream.allMatch([](auto num) { return num >= 20; }));
-EXPECT_TRUE(stream.anyMatch([](auto num) { return num >= 20; }));
-EXPECT_FALSE(stream.anyMatch([](auto num) { return num <= 0; }));
-EXPECT_TRUE(stream.noneMatch([](auto num) { return num <= 0; }));
-EXPECT_FALSE(stream.noneMatch([](auto num) { return num >= 0; }));
-//input: 21, 20, 10, 16, 40, 50
+collection::SVector data{21, 20, 10, 16, 40, 50};
+auto all = data.stream().allMatch([](int element) { return element >= 10; });
+auto any = data.stream().anyMatch([](int element) { return element > 50; });
+auto none = data.stream().noneMatch([](int element) { return element < 0; });
+// all: true
+// any: false
+// none: true
 ```
 
 ### Head, Tail and Find
-Head, Tail and Find function provides first, last and finds an element in the input stream respectively. Example of Head, tail and find is as follows:
+Return the first element, the last one, and the first one that fulfils a condition. The result is empty if there is none.
 
 ```c++
-EXPECT_EQ(stream.head().value(), 21);
-EXPECT_EQ(stream.tail().value(), 50);
-EXPECT_EQ(stream.find([](auto num) { return num % 25 == 0; }).value(), 50);
-//input: 21, 20, 10, 16, 40, 50
+collection::SVector data{21, 20, 10, 16, 40, 50};
+auto first = data.stream().head();
+auto last = data.stream().tail();
+auto found = data.stream().find([](int element) { return element % 8 == 0; });
+auto missing = data.stream().find([](int element) { return element > 50; }).value_or(-1);
+// first: 21
+// last: 50
+// found: 16
+// missing: -1
 ```
+
+### For Each
+Calls a function with every element, in order:
+
+```c++
+collection::SVector data{1, 2, 3};
+std::ostringstream out;// or std::cout
+data.stream().map([](int element) { return element * 2; }).forEach([&](int element) { out << element << ";"; });
+auto text = out.str();
+// text: "2;4;6;"
+```
+
+### Containers
+`Stream` has `toVector`, `toList`, `toDeque`, `toSet` and `toUnorderedSet`. `UBStream` has `toVector`. For other containers
+see [Collect as containers](#collect-as-containers).
+
+```c++
+collection::SVector data{3, 1, 2, 3, 1};
+auto list = data.stream().toList();
+auto set = data.stream().toSet();
+// list: {3, 1, 2, 3, 1}
+// set: {1, 2, 3}
+```
+
+### Grouped By
+Groups elements into a `std::unordered_map`. Only for `Stream`. [The collectors](#group-by) can also process the groups.
+
+```c++
+collection::SVector data{1, 2, 3, 4, 5};
+auto groups = data.stream().groupedBy([](int element) { return element % 2 == 0 ? "even" : "odd"; });
+auto even = groups["even"];
+auto odd = groups["odd"];
+// even: {2, 4}
+// odd: {1, 3, 5}
+```
+
+<a name="parallel-streams"></a>
+
 ## Parallel Streams
 `parallel()` returns a stream that processes its elements on several threads. It applies to all operations, wherever it
-is called, and results keep their order.
-```c++
-collection::SVector data{12, 2, 13, 4, 5};
-auto roots = data.stream().parallel().map([](auto element) { return std::sqrt(element); }).toVector();
-// at most 4 threads, including the calling one
-double sum = data.stream().parallel(4).map([](auto element) { return std::sqrt(element); }).sum();
-```
-It helps with slow functions or many elements. Handing work to threads takes about 30 to 200 microseconds, so anything
-shorter gets slower.
+is called, and results keep their order. Only for `Stream`.
 
+```c++
+collection::SVector data{1, 4, 9, 16, 25};
+auto roots = data.stream().parallel().map([](int element) { return std::sqrt(element); }).toVector();
+// at most 4 threads, including the calling one
+auto sum = data.stream().parallel(4).map([](int element) { return std::sqrt(element); }).sum();
+// roots: {1, 2, 3, 4, 5}
+// sum: 15
+```
+
+### When to use it
+Handing work to threads takes about 30 to 200 microseconds, so anything shorter gets slower. It helps with slow functions
+or many elements. [The benchmarks](Benchmark.md) show what to expect.
+
+This counts the prime numbers up to 20,000, which is slow enough to benefit:
+
+```c++
+std::vector<int> candidates(20000);
+std::iota(candidates.begin(), candidates.end(), 1);
+const auto isPrime = [](int number) {
+  for (int divisor = 2; divisor * divisor <= number; divisor++) {
+    if (number % divisor == 0) {
+      return false;
+    }
+  }
+  return number > 1;
+};
+auto primes = streams::Stream<int>(candidates.begin(), candidates.end()).parallel().filter(isPrime).count();
+// primes: 2262
+```
+
+### What runs in parallel
 | Operation | With `parallel()` |
 |---|---|
 | `map`, `filter` | On several threads |
@@ -194,203 +391,348 @@ shorter gets slower.
 | `collect` with `toContainer`, `forEach`, `groupedBy`, conversions such as `toVector()` | `map` and `filter` use several threads, the rest the calling thread. The mapped elements are stored in between |
 | `limit`, `skip` | Operations before them use the calling thread |
 
-- Only vectors and arrays can be divided. Other sources work, but use the calling thread. `UBStream` has no `parallel()`.
-- Functions passed to `map`, `filter`, `reduce`, `find`, the matches and `Collectors` run on several threads at the same time. They must
-  not modify shared data without synchronization.
-- The functions passed to `reduce` and `Collectors::reducing` must be associative. Sums of floating point numbers may differ in the last digits.
-- Grouping gains the most when there are few groups. With about as many groups as elements, combining them takes as long as
-  grouping on one thread.
-- If functions throw, the calling thread receives the exception from the earliest part of the source that failed.
-- Programs may have to be linked with the thread library, for example with `-pthread`. The CMake target does this.
+Only vectors and arrays can be divided. Other sources work, but use the calling thread. To process them in parallel, copy
+the elements first:
 
-A custom `Collector` runs on the calling thread, unless it has a fourth function that adds the result of later elements to
-that of earlier ones:
 ```c++
-collection::SVector data{12, 2, 13, 4, 5};
-long total = data.stream().parallel().collect(streams::Collector{[] { return long{0}; },
-                                                                 [](long &sum, int element) { sum += element; },
-                                                                 [](long &sum) { return sum; },
-                                                                 [](long &sum, long &&later) { sum += later; }});
-// 36
+collection::SSet<int> numbers{1, 2, 3, 4, 5};
+auto copy = numbers.stream().view();
+auto sum = copy.stream().parallel().map([](int element) { return element * element; }).sum();
+// sum: 55
 ```
 
-## Collectors
-Collectors are special set of reducers which provide some common pattern of reductions on stream.
-This section we provide examples of Collectors on Blogpost type.
-Let's define BlogPost as a structure to show examples on this type.
+Grouping gains the most when there are few groups. With about as many groups as elements, combining them takes as long as
+grouping on one thread.
+
+### Writing safe functions
+Functions passed to `map`, `filter`, `reduce`, `find`, the matches and `Collectors` run on several threads at the same time.
+They must not modify shared data without synchronization. Often a collector does the same without shared data:
+
 ```c++
-enum BlogPostType {
-  NEWS,
-  REVIEW,
-  GUIDE
-};
- 
+collection::SVector words{"apple", "boy", "avocado", "cat", "banana"};
+
+// wrong: several threads modify the map at the same time
+// std::map<char, int> counts;
+// words.stream().parallel().map([&](std::string word) { return ++counts[word[0]]; }).count();
+
+auto counts = words.stream().parallel().collect(
+    Collectors::groupingByOrdered<std::string>([](const std::string &word) { return word[0]; }, Collectors::counting()));
+// counts: {'a': 2, 'b': 2, 'c': 1}
+```
+
+A `std::atomic` is enough for simple cases:
+
+```c++
+collection::SVector<std::string> inputs{"1", "2", "x", "4"};
+std::atomic<int> invalid{0};
+auto sum = inputs.stream().parallel().map([&](const std::string &input) {
+  if (std::isdigit(static_cast<unsigned char>(input[0])) == 0) {
+    ++invalid;
+    return 0;
+  }
+  return std::stoi(input);
+}).sum();
+auto failures = invalid.load();
+// sum: 7
+// failures: 1
+```
+
+The function passed to `forEach` runs on the calling thread and in order, so it may modify anything:
+
+```c++
+collection::SVector data{1, 2, 3};
+std::vector<int> collected;
+data.stream().parallel().map([](int element) { return element * 2; }).forEach([&](int element) { collected.push_back(element); });
+// collected: {2, 4, 6}
+```
+
+The functions passed to `reduce` and `Collectors::reducing` must be associative: `(a + b) + c` has to equal `a + (b + c)`. This
+is true for sums, products, minimum, maximum and joining strings, but not for differences or averages. Sums of floating
+point numbers may differ in the last digits.
+
+### Exceptions
+If functions throw, the calling thread receives the exception from the earliest part of the source that failed:
+
+```c++
+collection::SVector<std::string> inputs{"1", "two", "3"};
+std::string message;
+try {
+  inputs.stream().parallel().map([](const std::string &input) {
+    if (std::isdigit(static_cast<unsigned char>(input[0])) == 0) {
+      throw std::invalid_argument("not a number: " + input);
+    }
+    return std::stoi(input);
+  }).sum();
+} catch (const std::invalid_argument &error) {
+  message = error.what();
+}
+// message: "not a number: two"
+```
+
+### Linking
+Programs using streams may have to be linked with the thread library, for example with `-pthread`. The CMake target
+`streams4cpp` does this.
+
+## Collectors
+Collectors are reductions for common tasks. They can be combined with each other, and work with `Stream` and `UBStream`.
+Some of the examples use these blog posts:
+
+```c++
+enum BlogPostType { NEWS, REVIEW, GUIDE };
+
 struct BlogPost {
   std::string title;
   std::string author;
   BlogPostType type;
   int likes;
 };
+
+collection::SVector<BlogPost> posts{
+    {"Release 2", "Ada", NEWS, 10},
+    {"Fast loops", "Bob", GUIDE, 40},
+    {"New laptop", "Ada", REVIEW, 25},
+    {"First steps", "Ada", GUIDE, 30},
+    {"Conference", "Bob", NEWS, 6}};
 ```
+
+<a name="group-by"></a>
 
 ### Group by
+`groupingByOrdered` returns a `std::map`, and `groupingBy` a `std::unordered_map`, which is faster if the order of the keys
+does not matter. The type of the elements has to be given.
+
 #### Group by on Single Column
-Get all blog posts grouped by post type
 ```c++
-map<BlogPostType, vector<BlogPost>> groupedBy = dataset.stream().collect(streams::Collectors::groupingByOrdered<BlogPost>([](auto post) { return post.type; }));
+std::map<BlogPostType, std::vector<BlogPost>> byType = posts.stream().collect(
+    Collectors::groupingByOrdered<BlogPost>([](const BlogPost &post) { return post.type; }));
+auto guides = byType[GUIDE].size();
+auto firstGuide = byType[GUIDE][0].title;
+// guides: 2
+// firstGuide: "Fast loops"
 ```
 
-#### Group by on Single Column with modified key type
-- Get all blog posts grouped by blog author and blog post type.
+#### Group by on Several Columns
 ```c++
-map<pair<BlogPostType, string>, vector<BlogPost>> groupedBy = dataset.stream().collect(
-      streams::Collectors::groupingByOrdered<BlogPost>([](auto post) { return std::pair{post.type, post.author}; }));
+auto byTypeAndAuthor = posts.stream().collect(
+    Collectors::groupingByOrdered<BlogPost>([](const BlogPost &post) { return std::pair{post.type, post.author}; }));
+auto newsByAda = byTypeAndAuthor[{NEWS, "Ada"}][0].title;
+// newsByAda: "Release 2"
 ```
-- Get all blog posts grouped by blog author ,blog post type and number of likes.
-```c++
-map<tuple<BlogPostType, string, int>, vector<BlogPost>> groupedBy = dataset.stream().collect(
-      streams::Collectors::groupingByOrdered<BlogPost>([](auto post) { return std::tuple{post.type, post.author, post.likes}; }));
-```
+With `groupingBy`, such a key needs a hash function, which can be passed after the other arguments.
 
-#### Group by on Single Column with modified value type
-- Get set of blog posts grouped by post type
+#### Process the groups
+A second collector processes the elements of every group:
+
 ```c++
-auto comparator = [](auto a1, auto a2) {
-  return a1.likes < a2.likes;
-};
-auto groupedBy = dataset.stream().collect(
-    streams::Collectors::groupingByOrdered<BlogPost>([](auto post) { return post.type; },
-                                              streams::Collectors::toSet<BlogPost, decltype(comparator)>(comparator)));
+auto likesByType = posts.stream().collect(
+    Collectors::groupingByOrdered<BlogPost>([](const BlogPost &post) { return post.type; },
+                                            Collectors::summingLong([](const BlogPost &post) { return post.likes; })));
+// likesByType: {0: 16, 1: 25, 2: 70}
+
+auto averageByAuthor = posts.stream().collect(
+    Collectors::groupingByOrdered<BlogPost>([](const BlogPost &post) { return post.author; },
+                                            Collectors::averaging([](const BlogPost &post) { return post.likes; })));
+// averageByAuthor: {"Ada": 21.6667, "Bob": 23}
+
+auto titlesByAuthor = posts.stream().collect(
+    Collectors::groupingByOrdered<BlogPost>([](const BlogPost &post) { return post.author; },
+                                            Collectors::mapping([](const BlogPost &post) { return post.title; }, Collectors::joining(", "))));
+// titlesByAuthor: {"Ada": "Release 2, New laptop, First steps", "Bob": "Fast loops, Conference"}
 ```
 
 #### Cascading Group by
-Get all blog posts group by author and then blogpost type
-```c++
-map<string, map<BlogPostType, vector<BlogPost>>> groupedBy = dataset.stream().collect(
-      streams::Collectors::groupingByOrdered<BlogPost>([](auto post) { return post.author; },
-                                                streams::Collectors::groupingByOrdered<BlogPost>([](auto post) { return post.type; })));
+The second collector may group again:
 
-```
-
-#### Aggregate results
-- Get sum of all likes per post type
 ```c++
-map<BlogPostType, long> groupedBy = dataset.stream().collect(
-                                          streams::Collectors::groupingByOrdered<BlogPost>([](auto post) { return post.type; },
-                                                                                    streams::Collectors::summingLong([](auto post) { return post.likes; })));
-
-```
-- Get average likes per post type
-```c++
-map<BlogPostType, double> groupedBy = dataset.stream().collect(
-                                          streams::Collectors::groupingByOrdered<BlogPost>([](auto post) { return post.type; },
-                                                                                    streams::Collectors::averaging([](auto post) { return post.likes; })));
-
-```
-- Get number of posts and there titles for each author
-```c++
-struct PostCountTitles {
-  long postCount;
-  std::string titles;
-}; 
-map<string, PostCountTitles> groupedBy = dataset.stream().collect(
-                                               streams::Collectors::groupingByOrdered<BlogPost>([](auto post) { return post.author; },
-                                                                                         streams::Collectors::collectingAndThen(streams::Collectors::toVector<BlogPost>(), [](auto posts) {
-                                                                                           iterators::ListIterator iterator(posts.begin(), posts.end());
-                                                                                           streams::Stream<BlogPost> postStream(iterator);
-                                                                                           auto count = postStream.collect(streams::Collectors::counting());
-                                                                                           auto titles = postStream.map([](auto post) { return post.title; })
-                                                                                                                    .collect(streams::Collectors::joining(" : "));
-                                                                                           return PostCountTitles{count, titles};
-                                                                                         })));
-```
-
-### Collect as containers
-
-#### Collect as vector
-```c++
-auto vector = data.stream().collect(streams::Collectors::toVector<int>());
-```
-#### Collect as set
-```c++
-auto set = data.stream().collect(streams::Collectors::toSet<int>());
-```
-#### Collect as any container
-```c++
-  std::unordered_set<int> unorderedSet;
-  auto outSet = data.stream().collect(streams::Collectors::toContainer(unorderedSet));
-  std::list<int> list;
-  auto outList = data.stream().collect(streams::Collectors::toContainer(list));
-  std::deque<int> dq;
-  auto outDq = data.stream().collect(streams::Collectors::toContainer(dq));
-```
-
-#### Collect as map
-```c++
-struct AType {
-  int a;
-  char b;
-  std::string c;
-};
-
-map<int, string> result1= dataset.stream().collect(streams::Collectors::toMap<AType>([](auto pod) { return pod.a; }, [](auto pod) { return pod.c; }));
-  
-map<char,string> result2 = dataset.stream().collect(streams::Collectors::toMap<AType>([](auto pod) { return pod.b; }, [](auto pod) { return pod.c; }, [](auto a1, auto a2) { return a1 + ", " + a2; }));
-```
-
-### Counting and Then
-```c++
-collection::Svector vector{12, 2, 13, 4, 5};
-vector.stream().collect(streams::Collectors::collectingAndThen(streams::Collectors::counting(), [](auto count) { std::cout << count << std::endl; }));
-```
-
-### Joining string
-```c++
-collection::Svector vector{"apple", "boy", "cat", "dog", "elephant", "fish", "girl"};
-string joined1 = vector.stream().collect(streams::Collectors::joining());
-// apple boy cat dog elephant fish girl
-string joined2 = vector.stream().collect(streams::Collectors::joining(","));
-// apple,boy,cat,dog,elephant,fish,girl
-string joined3 = vector.stream().collect(streams::Collectors::joining(", ", "[", "]"));
-// [apple, boy, cat, dog, elephant, fish, girl]
+auto countByAuthorAndType = posts.stream().collect(
+    Collectors::groupingByOrdered<BlogPost>([](const BlogPost &post) { return post.author; },
+                                            Collectors::groupingByOrdered<BlogPost>([](const BlogPost &post) { return post.type; }, Collectors::counting())));
+// countByAuthorAndType: {"Ada": {0: 1, 1: 1, 2: 1}, "Bob": {0: 1, 2: 1}}
 ```
 
 ### Partitioning by
+Groups by a condition, into a `std::unordered_map<bool, ...>`:
+
 ```c++
 collection::SVector data{21, 20, 29, 10, 17, 16, 40, 50};
+auto parts = data.stream().collect(Collectors::partitioningBy<int>([](int element) { return element % 2 == 0; }));
+auto even = parts[true];
+auto odd = parts[false];
+// even: {20, 10, 16, 40, 50}
+// odd: {21, 29, 17}
 
-map<bool, vector<int>> result1 = data.stream().collect(streams::Collectors::partitioningBy<int>([](auto element) { return element % 2 == 0; }));
-EXPECT_EQ(2, result1.size());
-EXPECT_THAT(result1[true], ::testing::ElementsAre(20, 10, 16, 40, 50));
-EXPECT_THAT(result1[false], ::testing::ElementsAre(21, 29, 17));
+auto counts = data.stream().collect(Collectors::partitioningBy<int>([](int element) { return element > 100; }, Collectors::counting()));
+auto sides = counts.size();
+// sides: 1
+```
+A side without elements is missing in the result, as in the second example, where no element is above 100.
 
-map<bool, long> result2 = data.stream().collect(streams::Collectors::partitioningBy<int>([](auto element) { return element % 2 == 0; }, streams::Collectors::counting()));
-EXPECT_EQ(2, result2.size());
-EXPECT_EQ(result2[true], 5);
-EXPECT_EQ(result2[false], 3);
+### Mapping
+Applies a function before another collector, which is most useful inside of `groupingBy`:
 
+```c++
+auto authors = posts.stream().collect(Collectors::mapping([](const BlogPost &post) { return post.author; }, Collectors::toSet<std::string>()));
+// authors: {"Ada", "Bob"}
+```
+
+### Collecting and Then
+Applies a function to the result of another collector:
+
+```c++
+struct Summary {
+  size_t count;
+  std::string best;
+};
+auto summaries = posts.stream().collect(Collectors::groupingByOrdered<BlogPost>(
+    [](const BlogPost &post) { return post.author; },
+    Collectors::collectingAndThen(Collectors::toVector<BlogPost>(), [](std::vector<BlogPost> group) {
+      const auto best = std::max_element(group.begin(), group.end(), [](const auto &a, const auto &b) { return a.likes < b.likes; });
+      return Summary{group.size(), best->title};
+    })));
+auto adaCount = summaries["Ada"].count;
+auto adaBest = summaries["Ada"].best;
+// adaCount: 3
+// adaBest: "First steps"
+```
+
+### Joining string
+The parameters are the delimiter, a space by default, a prefix and a suffix:
+
+```c++
+collection::SVector words{"apple", "boy", "cat"};
+auto joined1 = words.stream().collect(Collectors::joining());
+auto joined2 = words.stream().collect(Collectors::joining(","));
+auto joined3 = words.stream().collect(Collectors::joining(", ", "[", "]"));
+// joined1: "apple boy cat"
+// joined2: "apple,boy,cat"
+// joined3: "[apple, boy, cat]"
+```
+
+### Counting
+```c++
+auto count = posts.stream().collect(Collectors::counting());
+// count: 5
+```
+
+<a name="summing"></a>
+
+### Summing
+`summingLong` converts every value to `long`, and `summingDouble` to `double`:
+
+```c++
+collection::SVector data{1.5, 2.5, 3.5};
+auto sum1 = data.stream().collect(Collectors::summingDouble([](double element) { return element; }));
+auto sum2 = data.stream().collect(Collectors::summingLong([](double element) { return element; }));
+// sum1: 7.5
+// sum2: 6
 ```
 
 ### Averaging
 ```c++
 collection::SVector data{12, 2, 13, 4, 5};
-double avg = data.stream().collect(streams::Collectors::::averaging([](auto element) { return element * 1.0; });
-// 7.2
+auto average = data.stream().collect(Collectors::averaging([](int element) { return element; }));
+// average: 7.2
 ```
+The average of no elements is not a number, which `std::isnan` can check.
 
-### Counting
+<a name="smallest-and-largest"></a>
+
+### Smallest and largest
+`minBy` and `maxBy` compare elements with a function. The result is empty if there are no elements, and the first one if
+several are equal.
+
 ```c++
-collection::SVector data{12, 2, 13, 4, 5};
-size_t count = data.stream().collect(streams::Collectors::::counting());
-// 5
+const auto byLikes = [](const BlogPost &a, const BlogPost &b) { return a.likes < b.likes; };
+auto most = posts.stream().collect(Collectors::maxBy<BlogPost>(byLikes))->title;
+auto fewest = posts.stream().collect(Collectors::minBy<BlogPost>(byLikes))->title;
+// most: "Fast loops"
+// fewest: "Conference"
 ```
 
-### Summing
+### Reducing
+Like [reduce](#reduce), but can be combined with other collectors, and used with `UBStream`:
+
 ```c++
-collection::SVector data{12, 2, 13, 4, 5};
-long sum1 = data.stream().collect(streams::Collectors::::summingLong([](auto element) { return element; });
-// 36
-double sum2 = data.stream().collect(streams::Collectors::::summingLong([](auto element) { return element * 1.0; });
-// 36.0
+collection::SVector data{1, 2, 3, 4, 5, 6};
+auto products = data.stream().collect(Collectors::groupingByOrdered<int>(
+    [](int element) { return element % 2 == 0; }, Collectors::reducing<int>(1, [](int a, int b) { return a * b; })));
+// products: {false: 15, true: 48}
 ```
 
+<a name="collect-as-containers"></a>
+
+### Collect as containers
+```c++
+collection::SVector data{3, 1, 2, 3};
+auto vector = data.stream().collect(Collectors::toVector<int>());
+auto set = data.stream().collect(Collectors::toSet<int>());
+auto descending = data.stream().collect(Collectors::toSet<int>(std::greater<int>()));
+// vector: {3, 1, 2, 3}
+// set: {1, 2, 3}
+// descending: {3, 2, 1}
+```
+
+#### Collect as any container
+`toContainer` adds the elements to a copy of the given container:
+
+```c++
+collection::SVector data{3, 1, 2, 3};
+auto list = data.stream().collect(Collectors::toContainer(std::list<int>()));
+auto extended = data.stream().collect(Collectors::toContainer(std::deque<int>{0, 0}));
+// list: {3, 1, 2, 3}
+// extended: {0, 0, 3, 1, 2, 3}
+```
+
+#### Collect as map
+The parameters are functions returning the key and the value. If a key occurs several times, the last value is used, unless
+a third function combines them. It starts with a default value, such as 0:
+
+```c++
+auto lastTitle = posts.stream().collect(Collectors::toMap<BlogPost>([](const BlogPost &post) { return post.author; },
+                                                                    [](const BlogPost &post) { return post.title; }));
+auto likes = posts.stream().collect(Collectors::toMap<BlogPost>([](const BlogPost &post) { return post.author; },
+                                                                [](const BlogPost &post) { return post.likes; },
+                                                                [](int a, int b) { return a + b; }));
+// lastTitle: {"Ada": "First steps", "Bob": "Conference"}
+// likes: {"Ada": 65, "Bob": 46}
+```
+
+### Write your own Collector
+A `streams::Collector` consists of three functions: one creating a container, one adding an element to it, and one turning
+it into the result. An optional fourth function adds a container with later elements to one with earlier elements. With it,
+[parallel streams](#parallel-streams) fill several containers at the same time. Without it, collecting takes place on the
+calling thread.
+
+This finds the smallest and largest element at once:
+
+```c++
+struct Range {
+  int smallest = std::numeric_limits<int>::max();
+  int largest = std::numeric_limits<int>::min();
+};
+const auto toRange = [] {
+  return streams::Collector{[] { return Range(); },
+                            [](Range &range, int element) {
+                              range.smallest = std::min(range.smallest, element);
+                              range.largest = std::max(range.largest, element);
+                            },
+                            [](Range &range) { return std::pair{range.smallest, range.largest}; },
+                            [](Range &range, Range &&later) {
+                              range.smallest = std::min(range.smallest, later.smallest);
+                              range.largest = std::max(range.largest, later.largest);
+                            }};
+};
+collection::SVector data{12, 2, 13, 4, 5};
+auto range = data.stream().parallel().collect(toRange());
+// range: (2, 13)
+```
+The first function must return an empty container, as it is called once for every part of the source.
+
+## Common Mistakes
+- **The source is gone.** A stream refers to its container. Do not create streams of temporary containers, and do not add
+  or remove elements while a stream uses them. Use [view](#keeping-a-copy-with-view) if the source may change.
+- **Nothing happens.** Transformations alone do not process anything. End the chain with a reduction such as `forEach`.
+- **The result is not used.** `parallel()` and the transformations return a new stream, and do not change the existing one.
+- **Side effects in `map` or `filter`.** `Stream` processes elements in chunks, so do not depend on the order in which
+  different operations are called, or on every element being processed when `limit` or `find` ends early.
+- **An empty result is read.** `head`, `tail`, `find`, `min` and `max` return a `std::optional`. Check it or use `value_or`.

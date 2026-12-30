@@ -117,6 +117,16 @@ auto broken() {
 }
 ```
 
+### Several Threads
+| | `for` loop | C++20 ranges | streams4cpp |
+|---|---|---|---|
+| How | Start threads, divide the data and combine the results yourself | Not supported. The parallel algorithms of C++17 are separate, and missing in the library of Apple clang | `parallel()`, for vectors and arrays |
+| Order of the results | Up to you | n/a | The same as without `parallel()` |
+| Exceptions | Terminate the program unless caught in every thread | n/a | Passed on to the calling thread |
+| Your functions | Must not modify shared data without synchronization | n/a | The same, except for `forEach`, which runs on the calling thread |
+
+See [the benchmarks](Benchmark.md) for the speedup. The timings above use a single thread.
+
 ### Fixed Issues
 Versions up to commit `4477ec2` have these problems:
 
@@ -136,7 +146,7 @@ Versions up to commit `4477ec2` have these problems:
 |---|---|---|
 | `for` loop | Fastest for simple work, no setup cost, easy to debug, full control over early exit | Steps get entangled, grouping and joining need boilerplate |
 | C++20 ranges | Standard, lazy, no setup allocation, stops exactly when needed | Needs C++20, no grouping, `filter` can repeat work, slower than a loop in some chains, long error messages |
-| streams4cpp | Works with C++17, collectors for grouping, partitioning and joining, windows, a stream can be run repeatedly, simple type to return or store | Extra dependency, setup cost per stream, does not vectorize across operations, `Stream` is not suited to interactive sources, holds iterators to the source |
+| streams4cpp | Works with C++17, collectors for grouping, partitioning and joining, windows, several threads with `parallel()`, a stream can be run repeatedly, simple type to return or store | Extra dependency, setup cost per stream, does not vectorize across operations, `Stream` is not suited to interactive sources, holds iterators to the source |
 
 ## Running the Comparison
 ```commandline

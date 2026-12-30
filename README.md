@@ -19,6 +19,8 @@ Streams differ from collections in several ways:
 - **Collectors**: Implementations of Collector that implement various useful common reduction operations.
 
 ## Documentation
+See [the user guide](doc/UserGuide.md) for all operations with examples.
+
 Refer [documentation](https://aalbatross.github.io/streams4cpp/doc/html/index.html) for detailed API review.
 
 See [the comparison with loops and C++ ranges](doc/Comparison.md) for when to use streams4cpp, and [the benchmarks](doc/Benchmark.md) for its performance.
@@ -45,12 +47,29 @@ streams::UBStream<std::string> newStream(std::move(begin_it), std::move(end_it))
 ### Moving average on stream
 Calculating moving average from prices in sliding window of 2.
 ```c++
-std::vector prices{110.0, 213.90, 311.69, 412.23, 512.1, 610.03, 1000.0, 2102.12};
-streams::UBStream<double> stream(data.begin(), data.end());
+std::vector<double> prices{110.0, 213.90, 311.69, 412.23, 512.1, 610.03, 1000.0, 2102.12};
+streams::UBStream<double> stream(prices.begin(), prices.end());
 auto movingAverageStream = stream
                               .sliding(2)
                               .map([](auto window) { return window.stream().collect(Collectors::averaging()); });
 auto movingAverage = movingAverageStream.toVector();
+```
+
+### Using several threads
+Counting the prime numbers up to 1 million. `parallel()` is all it takes to use every core.
+```c++
+std::vector<int> candidates(1000000);
+std::iota(candidates.begin(), candidates.end(), 1);
+const auto isPrime = [](int number) {
+  for (int divisor = 2; divisor * divisor <= number; divisor++) {
+    if (number % divisor == 0) {
+      return false;
+    }
+  }
+  return number > 1;
+};
+size_t primes = streams::Stream<int>(candidates.begin(), candidates.end()).parallel().filter(isPrime).count();
+// 78498
 ```
 
 ### Reading CSV file line by line to POD(Plain Old data)
@@ -97,6 +116,7 @@ auto employees = newStream.skip(1).map([](auto line) {
                                         words.emplace_back(token);
                                         line.erase(0, pos + delimiter.length());
                                       }
+                                      words.emplace_back(line);// the last column has no delimiter after it
 
                                       return Employee{
                                           std::strtol(words[0].c_str(), nullptr, 10),
