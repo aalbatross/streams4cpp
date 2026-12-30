@@ -54,44 +54,6 @@ Times are CPU time per iteration, as the median of 5 runs. Lower is better.
 `counting` and `tail` have no meaningful throughput: for a `std::vector` source they do not have to visit the elements. The
 operations that stop reading the source early have none either.
 
-## Improvement Over the Previous Implementation
-The previous implementation is the library as of commit `e604b8e`. Both versions were run alternately on the
-machine above.
-
-| Operation | Before (ms) | After (ms) | Speedup |
-|---|---:|---:|---:|
-| `groupingBy`, 10 keys | 10.08 | 2.21 | 4.6x |
-| `groupingBy` + `averaging`, 10 keys | 10.97 | 1.07 | 10.3x |
-| `groupingBy` + `averaging`, 1M unique keys | 65.24 | 15.97 | 4.1x |
-| `groupingBy` + `averaging`, 1M unique keys, shuffled | 190.34 | 24.28 | 7.8x |
-| `partitioningBy` + `averaging`, 10 distinct values | 10.12 | 0.509 | 19.9x |
-| `partitioningBy` + `averaging`, 1M distinct values | 10.16 | 0.512 | 19.9x |
-| `joining` | 23.97 | 5.88 | 4.1x |
-| `counting` | 5.61 | < 0.001 | n/a |
-| `summingLong` | 5.34 | 0.066 | 81.3x |
-| `averaging` | 6.21 | 0.501 | 12.4x |
-| `toVector` | 4.88 | 0.086 | 56.5x |
-| `toSet`, 1,000 distinct values | 8.93 | 2.36 | 3.8x |
-| `toSet`, 1,000 distinct values, shuffled | 29.38 | 25.28 | 1.2x |
-| `toList` | 13.19 | 9.37 | 1.4x |
-| `map`, `filter`, `map`, `summingLong` | 14.01 | 0.435 | 32.2x |
-| `map`, `filter`, `toVector` | 12.54 | 0.487 | 25.7x |
-| `filter` keeping a random half, `counting` | 9.76 | 0.230 | 42.4x |
-| `map` to string, `filter`, `joining` | 35.49 | 11.27 | 3.1x |
-| `map`, `limit(10)`, `toVector` | 6.43 | < 0.001 | n/a |
-| `map`, `filter`, `head` | 10.54 | 0.001 | 12583.7x |
-| `find`, match halfway | 5.25 | 0.058 | 89.9x |
-| `anyMatch`, no match | 5.64 | 0.105 | 53.6x |
-| `allMatch`, first element fails | 4.92 | < 0.001 | n/a |
-| `tail` | 4.86 | < 0.001 | n/a |
-| `max` | 5.44 | 0.116 | 46.7x |
-| `min` | 5.39 | 0.117 | 46.2x |
-| `UBStream`: `toVector` | 3.59 | 1.75 | 2.0x |
-| `UBStream`: `map`, `filter`, `map`, `summingLong` | 13.08 | 2.90 | 4.5x |
-| `UBStream`: `map`, `limit(10)`, `toVector` | 5.90 | < 0.001 | n/a |
-| `UBStream`: `fixed(10)`, `map`, `toVector` | 15.31 | 1.13 | 13.5x |
-| `UBStream`: `sliding(10)`, `map`, `toVector` | 114.12 | 4.64 | 24.6x |
-
 All sources here are vectors, which `Stream` reads in place. `map` and `filter` pass small chunks of elements down the chain,
 while `sorted`, `distinct` and `reverse` need all elements first. `UBStream` is meant for sources without an end, so it
 passes on every element as soon as it is read instead of waiting for a chunk to fill. The operations are part of the type of
@@ -100,43 +62,41 @@ a stream, so the compiler can optimize a chain as a whole. Storing a chain as `S
 [User Guide](UserGuide.md).
 
 ## Results on Linux With GCC
-The same comparison on an Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 3 runs. The
-previous implementation does not compile there without adding a missing `#include <optional>`, which was done for this
-comparison.
+The same benchmarks on an Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 3 runs.
 
-| Operation | Before (ms) | After (ms) | Speedup |
-|---|---:|---:|---:|
-| `groupingBy`, 10 keys | 74.97 | 5.07 | 14.8x |
-| `groupingBy` + `averaging`, 10 keys | 62.37 | 3.69 | 16.9x |
-| `groupingBy` + `averaging`, 1M unique keys | 323.19 | 84.84 | 3.8x |
-| `groupingBy` + `averaging`, 1M unique keys, shuffled | 477.15 | 116.89 | 4.1x |
-| `partitioningBy` + `averaging`, 10 distinct values | 43.90 | 2.12 | 20.7x |
-| `partitioningBy` + `averaging`, 1M distinct values | 40.06 | 2.24 | 17.9x |
-| `joining` | 86.67 | 13.54 | 6.4x |
-| `counting` | 16.65 | < 0.001 | n/a |
-| `summingLong` | 17.92 | 0.349 | 51.3x |
-| `averaging` | 19.27 | 1.25 | 15.4x |
-| `toVector` | 16.03 | 0.622 | 25.8x |
-| `toSet`, 1,000 distinct values | 44.07 | 6.88 | 6.4x |
-| `toSet`, 1,000 distinct values, shuffled | 66.63 | 44.72 | 1.5x |
-| `toList` | 51.95 | 39.71 | 1.3x |
-| `map`, `filter`, `map`, `summingLong` | 38.95 | 1.47 | 26.5x |
-| `map`, `filter`, `toVector` | 32.93 | 1.64 | 20.1x |
-| `filter` keeping a random half, `counting` | 24.76 | 0.931 | 26.6x |
-| `map` to string, `filter`, `joining` | 232.98 | 33.07 | 7.0x |
-| `map`, `limit(10)`, `toVector` | 20.03 | 0.001 | 20372.2x |
-| `map`, `filter`, `head` | 35.48 | 0.003 | 14176.8x |
-| `find`, match halfway | 16.89 | 0.225 | 75.2x |
-| `anyMatch`, no match | 18.34 | 0.474 | 38.7x |
-| `allMatch`, first element fails | 16.21 | < 0.001 | n/a |
-| `tail` | 15.81 | 0.002 | 10284.9x |
-| `max` | 16.72 | 0.631 | 26.5x |
-| `min` | 16.63 | 0.945 | 17.6x |
-| `UBStream`: `toVector` | 14.29 | 2.39 | 6.0x |
-| `UBStream`: `map`, `filter`, `map`, `summingLong` | 34.66 | 4.34 | 8.0x |
-| `UBStream`: `map`, `limit(10)`, `toVector` | 19.29 | < 0.001 | n/a |
-| `UBStream`: `fixed(10)`, `map`, `toVector` | 30.91 | 5.34 | 5.8x |
-| `UBStream`: `sliding(10)`, `map`, `toVector` | 170.70 | 10.46 | 16.3x |
+| Operation | Time (ms) |
+|---|---:|
+| `groupingBy`, 10 keys | 5.07 |
+| `groupingBy` + `averaging`, 10 keys | 3.69 |
+| `groupingBy` + `averaging`, 1M unique keys | 84.84 |
+| `groupingBy` + `averaging`, 1M unique keys, shuffled | 116.89 |
+| `partitioningBy` + `averaging`, 10 distinct values | 2.12 |
+| `partitioningBy` + `averaging`, 1M distinct values | 2.24 |
+| `joining` | 13.54 |
+| `counting` | < 0.001 |
+| `summingLong` | 0.349 |
+| `averaging` | 1.25 |
+| `toVector` | 0.622 |
+| `toSet`, 1,000 distinct values | 6.88 |
+| `toSet`, 1,000 distinct values, shuffled | 44.72 |
+| `toList` | 39.71 |
+| `map`, `filter`, `map`, `summingLong` | 1.47 |
+| `map`, `filter`, `toVector` | 1.64 |
+| `filter` keeping a random half, `counting` | 0.931 |
+| `map` to string, `filter`, `joining` | 33.07 |
+| `map`, `limit(10)`, `toVector` | 0.001 |
+| `map`, `filter`, `head` | 0.003 |
+| `find`, match halfway | 0.225 |
+| `anyMatch`, no match | 0.474 |
+| `allMatch`, first element fails | < 0.001 |
+| `tail` | 0.002 |
+| `max` | 0.631 |
+| `min` | 0.945 |
+| `UBStream`: `toVector` | 2.39 |
+| `UBStream`: `map`, `filter`, `map`, `summingLong` | 4.34 |
+| `UBStream`: `map`, `limit(10)`, `toVector` | < 0.001 |
+| `UBStream`: `fixed(10)`, `map`, `toVector` | 5.34 |
+| `UBStream`: `sliding(10)`, `map`, `toVector` | 10.46 |
 
 ## Operations of Stream and UBStream
 Time in milliseconds for 1 million elements, as the median of 5 runs, on the two machines above. Almost all of them end with
