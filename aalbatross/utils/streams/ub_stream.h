@@ -1,9 +1,12 @@
 #ifndef INCLUDED_STREAMS4CPP_UB_STREAM_H_
 #define INCLUDED_STREAMS4CPP_UB_STREAM_H_
+#include "aalbatross/utils/iterators/generators.h"
 #include "aalbatross/utils/iterators/listiterator.h"
+#include "aalbatross/utils/iterators/listiterator_view.h"
 #include "collector.h"
 #include "processor.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <deque>
 #include <functional>
@@ -11,12 +14,89 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <stdexcept>
 #include <type_traits>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
 namespace aalbatross::utils::streams {
+namespace detail {
+/// Gives access to the elements of a stream one at a time.
+template<typename T>
+struct Puller {
+  virtual ~Puller() = default;
+
+  /// Replace result by the next element. Returns false if there is none.
+  virtual bool pull(std::optional<T> &result) = 0;
+};
+
+/// Reads the source of a stream.
+template<typename T>
+struct SourcePuller final : public Puller<T>, private iterators::Visitor<T> {
+  explicit SourcePuller(std::shared_ptr<iterators::Iterator<T>> source) : dSource_(std::move(source)) {}
+
+  bool pull(std::optional<T> &result) override {
+    result.reset();
+    dResult_ = &result;
+    dSource_->visitRemaining(*this);
+    return result.has_value();
+  }
+
+ private:
+  // false, to stop after a single element
+  bool accept(const T &element) override {
+    dResult_->emplace(element);
+    return false;
+  }
+  bool accept(T &&element) override {
+    dResult_->emplace(std::move(element));
+    return false;
+  }
+
+  std::shared_ptr<iterators::Iterator<T>> dSource_;
+  std::optional<T> *dResult_ = nullptr;
+};
+
+/// Keeps elements until they are pulled.
+template<typename T>
+struct PulledElements final : public iterators::Visitor<T> {
+  bool accept(const T &element) override {
+    dElements_.emplace_back(element);
+    return true;
+  }
+  bool accept(T &&element) override {
+    dElements_.emplace_back(std::move(element));
+    return true;
+  }
+
+  bool pull(std::optional<T> &result) {
+    result.reset();
+    if (dElements_.empty()) {
+      return false;
+    }
+    result.emplace(std::move(dElements_.front()));
+    dElements_.pop_front();
+    return true;
+  }
+
+ private:
+  std::deque<T> dElements_;
+};
+
+/// Whether an operation has to do something after the last element.
+template<typename Operation, typename E, typename = void>
+struct HasFinish : std::false_type {};
+template<typename Operation, typename E>
+struct HasFinish<Operation, E, std::void_t<decltype(std::declval<Operation &>().finish(std::declval<iterators::Visitor<E> &>()))>> : std::true_type {};
+
+/// Identifies a source that a stream reads, and tells whether it can be read at two positions at the same time.
+struct UsedSource {
+  const void *source;
+  std::function<bool()> isRestartable;
+};
+}// namespace detail
+
 /**
  * \class UBStream
  * \brief A sequence of elements supporting sequential and parallel aggregate operations on unbounded stream.
@@ -37,7 +117,34 @@ struct UBStream {
     static_assert(std::is_same_v<T, BASE>, "a stream without operations yields the elements of its source");
   }
 
-  UBStream(std::vector<std::shared_ptr<Processor>> processorsList, std::shared_ptr<iterators::Iterator<BASE>> sourceData) : dStage_(stageOf(std::move(processorsList))), dSourceData_(std::move(sourceData)) {}
+  UBStream(std::vector<std::shared_ptr<Processor>> processorsList, std::shared_ptr<iterators::Iterator<BASE>> sourceData) : dStage_(std::make_shared<ProcessorStage>(std::move(processorsList))), dSourceData_(std::move(sourceData)) {}
+
+  /**
+   * \fn UBStream<T> generate(Function function)
+   * \brief Creates a stream of the results of calling a function again and again.
+   * The function returns either a T, which makes the stream endless, or a std::optional<T>, which ends the stream when empty.
+   * Every use of the stream starts with a new copy of the function, and so with the initial values of what it captured by value.
+   * @param function function without arguments, which may be mutable
+   * @return new stream
+   */
+  template<typename Function>
+  static UBStream<T> generate(Function function) {
+    return UBStream<T>(std::shared_ptr<iterators::Iterator<T>>(std::make_shared<iterators::GeneratorIterator<T, Function>>(std::move(function))));
+  }
+
+  /**
+   * \fn UBStream<T> range(T first, T last)
+   * \brief Creates a stream of the integers from first to the one before last. It is empty if last is not larger than first.
+   * @return new stream
+   */
+  static UBStream<T> range(T first, T last) { return UBStream<T>(std::shared_ptr<iterators::Iterator<T>>(std::make_shared<iterators::RangeIterator<T>>(first, last))); }
+
+  /**
+   * \fn UBStream<T> range(T first)
+   * \brief Creates a stream of ascending integers. It only ends after the largest one of the type.
+   * @return new stream
+   */
+  static UBStream<T> range(T first) { return UBStream<T>(std::shared_ptr<iterators::Iterator<T>>(std::make_shared<iterators::RangeIterator<T>>(first))); }
 
   /**
    * \fn UBStream<E, S> map(Fun &&mapper)
@@ -49,12 +156,13 @@ struct UBStream {
   template<typename Mapper, typename E = typename std::invoke_result<Mapper, T>::type>
   UBStream<E, T, BASE> map(Mapper &&mapper) {
     auto function = std::make_shared<std::decay_t<Mapper>>(std::forward<Mapper>(mapper));
-    return UBStream<E, T, BASE>(typename UBStream<E, T, BASE>::FromStage{}, dSourceData_, [*this, function](Source &source, iterators::Visitor<typename UBStream<E, T, BASE>::Element> &next) {
-      visit(source, [&next, &mapper = *function](auto &&element) {
+    return then<E>([function] {
+      return [&mapper = *function](auto &next, auto &&element) {
         return next.accept(E(mapper(std::as_const(element))));
-      });
+      };
     });
   }
+
   /**
    * \fn auto flatten(Mapper &&mapper)
    * \brief Returns a stream consisting of the results of replacing each element of this stream with the contents of a mapped stream produced by applying the provided mapping function to each element. Each mapped stream is closed after its contents have been placed into this stream. (If a mapped stream is null an empty stream is used, instead.)
@@ -66,15 +174,15 @@ struct UBStream {
   auto flatten(Mapper &&mapper) {
     using E = typename std::invoke_result<Mapper, typename T::value_type>::type;
     auto function = std::make_shared<std::decay_t<Mapper>>(std::forward<Mapper>(mapper));
-    return UBStream<E, T, BASE>(typename UBStream<E, T, BASE>::FromStage{}, dSourceData_, [*this, function](Source &source, iterators::Visitor<E> &next) {
-      visit(source, [&next, &mapper = *function](auto &&elements) {
+    return then<E>([function] {
+      return [&mapper = *function](auto &next, auto &&elements) {
         for (const auto &element : elements) {
           if (!next.accept(E(mapper(element)))) {
             return false;
           }
         }
         return true;
-      });
+      };
     });
   }
 
@@ -87,12 +195,13 @@ struct UBStream {
   template<typename Predicate>
   UBStream<T, T, BASE> filter(Predicate &&predicate) {
     auto function = std::make_shared<std::decay_t<Predicate>>(std::forward<Predicate>(predicate));
-    return UBStream<T, T, BASE>(typename UBStream<T, T, BASE>::FromStage{}, dSourceData_, [*this, function](Source &source, iterators::Visitor<typename UBStream<T, T, BASE>::Element> &next) {
-      visit(source, [&next, &predicate = *function](auto &&element) {
+    return then<T>([function] {
+      return [&predicate = *function](auto &next, auto &&element) {
         return !predicate(std::as_const(element)) || next.accept(std::forward<decltype(element)>(element));
-      });
+      };
     });
   }
+
   /**
    * \fn UBStream<T, T, BASE> limit(size_t limit)
    * \brief Returns a stream consisting of the elements of this stream, truncated to be no longer than maxSize in length.
@@ -100,16 +209,17 @@ struct UBStream {
    * @return the new stream
    */
   UBStream<T, T, BASE> limit(size_t limit) {
-    return UBStream<T, T, BASE>(typename UBStream<T, T, BASE>::FromStage{}, dSourceData_, [*this, limit](Source &source, iterators::Visitor<typename UBStream<T, T, BASE>::Element> &next) {
-      if (limit == 0) {
-        return;
-      }
-      visit(source, [&next, missing = limit](auto &&element) mutable {
+    if (limit == 0) {
+      return UBStream<T, T, BASE>(dSourceData_, std::make_shared<typename UBStream<T, T, BASE>::EmptyStage>(), dOtherSources_);
+    }
+    return then<T>([limit] {
+      return [missing = limit](auto &next, auto &&element) mutable {
         // checked right away, so that no element is read beyond the last one needed
         return next.accept(std::forward<decltype(element)>(element)) && --missing > 0;
-      });
+      };
     });
   }
+
   /**
    * \fn UBStream<T, T, BASE> skip(size_t skipCount)
    * \brief Returns a stream consisting of the remaining elements of this stream after discarding the first n elements of the stream. If this stream contains fewer than n elements then an empty stream will be returned.
@@ -117,16 +227,17 @@ struct UBStream {
    * @return a new stream
    */
   UBStream<T, T, BASE> skip(size_t skipCount) {
-    return UBStream<T, T, BASE>(typename UBStream<T, T, BASE>::FromStage{}, dSourceData_, [*this, skipCount](Source &source, iterators::Visitor<typename UBStream<T, T, BASE>::Element> &next) {
-      visit(source, [&next, excess = skipCount](auto &&element) mutable {
+    return then<T>([skipCount] {
+      return [excess = skipCount](auto &next, auto &&element) mutable {
         if (excess > 0) {
           --excess;
           return true;
         }
         return next.accept(std::forward<decltype(element)>(element));
-      });
+      };
     });
   }
+
   /**
    * \fn UBStream<T, T, BASE> takeWhile(Predicate &&predicate)
    * \brief Returns the elements before the first one that does not satisfy the predicate, and stops reading there.
@@ -136,10 +247,27 @@ struct UBStream {
   template<typename Predicate>
   UBStream<T, T, BASE> takeWhile(Predicate &&predicate) {
     auto function = std::make_shared<std::decay_t<Predicate>>(std::forward<Predicate>(predicate));
-    return UBStream<T, T, BASE>(typename UBStream<T, T, BASE>::FromStage{}, dSourceData_, [*this, function](Source &source, iterators::Visitor<typename UBStream<T, T, BASE>::Element> &next) {
-      visit(source, [&next, &predicate = *function](auto &&element) {
+    return then<T>([function] {
+      return [&predicate = *function](auto &next, auto &&element) {
         return predicate(std::as_const(element)) && next.accept(std::forward<decltype(element)>(element));
-      });
+      };
+    });
+  }
+
+  /**
+   * \fn UBStream<T, T, BASE> takeUntil(Predicate &&predicate)
+   * \brief Returns the elements up to and including the first one that satisfies the predicate, and stops reading there.
+   * @param predicate stateless predicate to apply to the elements
+   * @return new stream
+   */
+  template<typename Predicate>
+  UBStream<T, T, BASE> takeUntil(Predicate &&predicate) {
+    auto function = std::make_shared<std::decay_t<Predicate>>(std::forward<Predicate>(predicate));
+    return then<T>([function] {
+      return [&predicate = *function](auto &next, auto &&element) {
+        const bool isLast = static_cast<bool>(predicate(std::as_const(element)));
+        return next.accept(std::forward<decltype(element)>(element)) && !isLast;
+      };
     });
   }
 
@@ -152,11 +280,11 @@ struct UBStream {
   template<typename Predicate>
   UBStream<T, T, BASE> skipWhile(Predicate &&predicate) {
     auto function = std::make_shared<std::decay_t<Predicate>>(std::forward<Predicate>(predicate));
-    return UBStream<T, T, BASE>(typename UBStream<T, T, BASE>::FromStage{}, dSourceData_, [*this, function](Source &source, iterators::Visitor<typename UBStream<T, T, BASE>::Element> &next) {
-      visit(source, [&next, &predicate = *function, skipping = true](auto &&element) mutable {
+    return then<T>([function] {
+      return [&predicate = *function, skipping = true](auto &next, auto &&element) mutable {
         skipping = skipping && predicate(std::as_const(element));
         return skipping || next.accept(std::forward<decltype(element)>(element));
-      });
+      };
     });
   }
 
@@ -170,13 +298,12 @@ struct UBStream {
   template<typename Result, typename Accumulator>
   UBStream<Result, T, BASE> scan(Result initial, Accumulator &&accumulator) {
     auto function = std::make_shared<std::decay_t<Accumulator>>(std::forward<Accumulator>(accumulator));
-    return UBStream<Result, T, BASE>(typename UBStream<Result, T, BASE>::FromStage{}, dSourceData_, [*this, function, initial = std::move(initial)](Source &source, iterators::Visitor<typename UBStream<Result, T, BASE>::Element> &next) {
-      Result current = initial;
-      visit(source, [&next, &current, &accumulator = *function](auto &&element) {
+    return then<Result>([function, initial = std::move(initial)] {
+      return [&accumulator = *function, current = initial](auto &next, auto &&element) mutable {
         current = accumulator(current, std::forward<decltype(element)>(element));
         // lent, not copied: operations that keep the result make their own copy
         return next.accept(std::as_const(current));
-      });
+      };
     });
   }
 
@@ -186,15 +313,14 @@ struct UBStream {
    * @return new stream
    */
   UBStream<T, T, BASE> distinctUntilChanged() {
-    return UBStream<T, T, BASE>(typename UBStream<T, T, BASE>::FromStage{}, dSourceData_, [*this](Source &source, iterators::Visitor<typename UBStream<T, T, BASE>::Element> &next) {
-      std::optional<T> last;
-      visit(source, [&next, &last](auto &&element) {
+    return then<T>([] {
+      return [last = std::optional<T>()](auto &next, auto &&element) mutable {
         if (last.has_value() && *last == element) {
           return true;
         }
         last.emplace(std::forward<decltype(element)>(element));
         return next.accept(std::as_const(*last));
-      });
+      };
     });
   }
 
@@ -207,11 +333,11 @@ struct UBStream {
   template<typename Consumer>
   UBStream<T, T, BASE> peek(Consumer &&consumer) {
     auto function = std::make_shared<std::decay_t<Consumer>>(std::forward<Consumer>(consumer));
-    return UBStream<T, T, BASE>(typename UBStream<T, T, BASE>::FromStage{}, dSourceData_, [*this, function](Source &source, iterators::Visitor<typename UBStream<T, T, BASE>::Element> &next) {
-      visit(source, [&next, &consumer = *function](auto &&element) {
+    return then<T>([function] {
+      return [&consumer = *function](auto &next, auto &&element) {
         consumer(std::as_const(element));
         return next.accept(std::forward<decltype(element)>(element));
-      });
+      };
     });
   }
 
@@ -222,9 +348,8 @@ struct UBStream {
    * @return a new stream of containers
    */
   UBStream<collection::SDeque<T>, T, BASE> sliding(size_t windowSize) {
-    return UBStream<collection::SDeque<T>, T, BASE>(typename UBStream<collection::SDeque<T>, T, BASE>::FromStage{}, dSourceData_, [*this, windowSize](Source &source, iterators::Visitor<typename UBStream<collection::SDeque<T>, T, BASE>::Element> &next) {
-      collection::SDeque<T> window;
-      visit(source, [&next, &window, windowSize](auto &&element) {
+    return then<collection::SDeque<T>>([windowSize] {
+      return [windowSize, window = collection::SDeque<T>()](auto &next, auto &&element) mutable {
         window.emplace_back(std::forward<decltype(element)>(element));
         if (window.size() != windowSize) {
           return true;
@@ -233,9 +358,10 @@ struct UBStream {
         const bool more = next.accept(std::as_const(window));
         window.pop_front();
         return more;
-      });
+      };
     });
   }
+
   /**
    * \fn UBStream<std::deque<T>, T, BASE> fixed(size_t windowSize)
    * \brief Groups elements in fixed size blocks by passing a "tumbling window" over them (as opposed to partitioning them, as is done in grouped.) The "tumbling window" step is set to one.
@@ -243,9 +369,8 @@ struct UBStream {
    * @return a new stream of containers
    */
   UBStream<collection::SDeque<T>, T, BASE> fixed(size_t windowSize) {
-    return UBStream<collection::SDeque<T>, T, BASE>(typename UBStream<collection::SDeque<T>, T, BASE>::FromStage{}, dSourceData_, [*this, windowSize](Source &source, iterators::Visitor<typename UBStream<collection::SDeque<T>, T, BASE>::Element> &next) {
-      collection::SDeque<T> window;
-      visit(source, [&next, &window, windowSize](auto &&element) {
+    return then<collection::SDeque<T>>([windowSize] {
+      return [windowSize, window = collection::SDeque<T>()](auto &next, auto &&element) mutable {
         window.emplace_back(std::forward<decltype(element)>(element));
         if (window.size() != windowSize) {
           return true;
@@ -254,9 +379,185 @@ struct UBStream {
         const bool more = next.accept(std::as_const(window));
         window.clear();
         return more;
+      };
+    });
+  }
+
+  /**
+   * \fn UBStream<collection::SDeque<T>, T, BASE> buffer(size_t size)
+   * \brief Groups elements in blocks of the given size. Unlike fixed, this also returns the elements at the end that do not fill a block.
+   * @param size number of elements per block, at least 1
+   * @return a new stream of containers
+   */
+  UBStream<collection::SDeque<T>, T, BASE> buffer(size_t size) { return buffer(size, size); }
+
+  /**
+   * \fn UBStream<collection::SDeque<T>, T, BASE> buffer(size_t size, size_t step)
+   * \brief Starts a block of the given size at every step-th element. Blocks overlap if step is smaller than size, and leave out elements if it is larger.
+   * Blocks started near the end contain fewer elements.
+   * @param size number of elements per block, at least 1
+   * @param step distance between the first elements of two blocks, at least 1
+   * @return a new stream of containers
+   * @throws std::invalid_argument if size or step is 0
+   */
+  UBStream<collection::SDeque<T>, T, BASE> buffer(size_t size, size_t step) {
+    if (size == 0 || step == 0) {
+      throw std::invalid_argument("size and step of a buffer must not be 0");
+    }
+    return then<collection::SDeque<T>>([size, step] { return Blocks{size, step}; });
+  }
+
+  /**
+   * \fn UBStream<collection::SDeque<T>, T, BASE> bufferUntil(Predicate &&predicate, bool cutBefore)
+   * \brief Groups elements in blocks that end with an element satisfying the predicate. The last block may end without one. There are no empty blocks.
+   * @param predicate stateless predicate to apply to the elements
+   * @param cutBefore whether elements satisfying the predicate start a block instead
+   * @return a new stream of containers
+   */
+  template<typename Predicate>
+  UBStream<collection::SDeque<T>, T, BASE> bufferUntil(Predicate &&predicate, bool cutBefore = false) {
+    auto function = std::make_shared<std::decay_t<Predicate>>(std::forward<Predicate>(predicate));
+    return then<collection::SDeque<T>>([function, cutBefore] {
+      return grouping([&predicate = *function, cutBefore](auto &group, auto &next, auto &&element) {
+        const bool isBorder = static_cast<bool>(predicate(std::as_const(element)));
+        if (isBorder && cutBefore && !group.pass(next)) {
+          return false;
+        }
+        group.elements.emplace_back(std::forward<decltype(element)>(element));
+        return !isBorder || cutBefore || group.pass(next);
       });
     });
   }
+
+  /**
+   * \fn UBStream<collection::SDeque<T>, T, BASE> bufferWhile(Predicate &&predicate)
+   * \brief Groups neighbouring elements that satisfy the predicate. The others separate the blocks and are left out. There are no empty blocks.
+   * @param predicate stateless predicate to apply to the elements
+   * @return a new stream of containers
+   */
+  template<typename Predicate>
+  UBStream<collection::SDeque<T>, T, BASE> bufferWhile(Predicate &&predicate) {
+    auto function = std::make_shared<std::decay_t<Predicate>>(std::forward<Predicate>(predicate));
+    return then<collection::SDeque<T>>([function] {
+      return grouping([&predicate = *function](auto &group, auto &next, auto &&element) {
+        if (!predicate(std::as_const(element))) {
+          return group.pass(next);
+        }
+        group.elements.emplace_back(std::forward<decltype(element)>(element));
+        return true;
+      });
+    });
+  }
+
+  /**
+   * \fn UBStream<std::pair<size_t, T>, T, BASE> index()
+   * \brief Numbers the elements, starting with 0.
+   * @return stream of pairs of the number and the element
+   */
+  UBStream<std::pair<size_t, T>, T, BASE> index() {
+    return then<std::pair<size_t, T>>([] {
+      return [position = size_t{0}](auto &next, auto &&element) mutable {
+        return next.accept(std::pair<size_t, T>(position++, std::forward<decltype(element)>(element)));
+      };
+    });
+  }
+
+  /**
+   * \fn UBStream<T, T, BASE> defaultIfEmpty(T value)
+   * \brief Returns the same elements, or a single value if there are none.
+   * @param value the element of the new stream if this one is empty
+   * @return new stream
+   */
+  UBStream<T, T, BASE> defaultIfEmpty(T value) {
+    return then<T>([value = std::move(value)] { return Default{value}; });
+  }
+
+  /**
+   * \fn UBStream<T, T, BASE> concatWith(UBStream<T, S2, BASE2> other)
+   * \brief Returns the elements of this stream, followed by those of the other one, which is not read before this one has ended.
+   * @param other stream with elements of the same type. It may be this stream or use the same source, if that can be read more than once.
+   * @return new stream
+   */
+  template<typename S2, typename BASE2>
+  UBStream<T, T, BASE> concatWith(UBStream<T, S2, BASE2> other) {
+    auto sources = usedSourcesWith(other);
+    return UBStream<T, T, BASE>(dSourceData_, std::make_shared<typename UBStream<T, T, BASE>::template ConcatStage<UBStream, UBStream<T, S2, BASE2>>>(*this, std::move(other), false), std::move(sources));
+  }
+
+  /**
+   * \fn UBStream<T, T, BASE> startWith(UBStream<T, S2, BASE2> other)
+   * \brief Returns the elements of the other stream, followed by those of this one, which is not read before the other one has ended.
+   * @param other stream with elements of the same type. It may be this stream or use the same source, if that can be read more than once.
+   * @return new stream
+   */
+  template<typename S2, typename BASE2>
+  UBStream<T, T, BASE> startWith(UBStream<T, S2, BASE2> other) {
+    auto sources = usedSourcesWith(other);
+    return UBStream<T, T, BASE>(dSourceData_, std::make_shared<typename UBStream<T, T, BASE>::template ConcatStage<UBStream, UBStream<T, S2, BASE2>>>(*this, std::move(other), true), std::move(sources));
+  }
+
+  /**
+   * \fn UBStream<T, T, BASE> startWith(Values &&...values)
+   * \brief Returns the given values, followed by the elements of this stream.
+   * @param values one or more values
+   * @return new stream
+   */
+  template<typename... Values, typename = std::enable_if_t<(sizeof...(Values) > 0) && (std::is_convertible_v<Values, T> && ...)>>
+  UBStream<T, T, BASE> startWith(Values &&...values) {
+    std::vector<T> elements;
+    (elements.emplace_back(static_cast<T>(std::forward<Values>(values))), ...);
+    return startWith(UBStream<T>(std::shared_ptr<iterators::Iterator<T>>(std::make_shared<iterators::ListIteratorView<std::vector<T>>>(std::move(elements)))));
+  }
+
+  /**
+   * \fn UBStream<std::pair<T, U>, T, BASE> zipWith(UBStream<U, S2, BASE2> other)
+   * \brief Pairs the first elements of both streams, then the second ones, and so on. Ends with the shorter stream.
+   * @param other stream to take the second element of each pair from
+   * @return stream of pairs
+   * @throws std::invalid_argument if both streams read the same source, and that cannot be read at two positions at the same time
+   */
+  template<typename U, typename S2, typename BASE2>
+  UBStream<std::pair<T, U>, T, BASE> zipWith(UBStream<U, S2, BASE2> other) {
+    return zipWith(std::move(other), [](const T &first, const U &second) { return std::pair<T, U>(first, second); });
+  }
+
+  /**
+   * \fn UBStream<E, T, BASE> zipWith(UBStream<U, S2, BASE2> other, Combiner &&combiner)
+   * \brief Combines the first elements of both streams, then the second ones, and so on. Ends with the shorter stream.
+   * For every result one element of this stream is read, then one of the other. If the other one is shorter, one more element of this stream is read.
+   * The other stream must not be made of processors: using the result throws std::logic_error then.
+   * @param other stream to take the second argument of the function from
+   * @param combiner function combining an element of this stream with one of the other
+   * @return stream of the results
+   * @throws std::invalid_argument if both streams read the same source, and that cannot be read at two positions at the same time
+   */
+  template<typename U, typename S2, typename BASE2, typename Combiner, typename E = std::decay_t<std::invoke_result_t<Combiner &, const T &, const U &>>>
+  UBStream<E, T, BASE> zipWith(UBStream<U, S2, BASE2> other, Combiner &&combiner) {
+    for (const auto &mine : usedSources()) {
+      for (const auto &theirs : other.usedSources()) {
+        if (mine.source == theirs.source && !mine.isRestartable()) {
+          throw std::invalid_argument("zipWith needs two streams with different sources, or a source that several iterators can read");
+        }
+      }
+    }
+    auto sources = usedSourcesWith(other);
+    return UBStream<E, T, BASE>(dSourceData_, std::make_shared<typename UBStream<E, T, BASE>::template ZipStage<UBStream, UBStream<U, S2, BASE2>, std::decay_t<Combiner>>>(*this, std::move(other), std::forward<Combiner>(combiner)), std::move(sources));
+  }
+
+  /**
+   * \fn UBStream<T, T, BASE> repeat()
+   * \brief Returns the elements of this stream again and again, which requires a source that can be read more than once. Only ends if this stream is empty, or an operation such as limit needs no more elements.
+   * @return new stream
+   */
+  UBStream<T, T, BASE> repeat() { return UBStream<T, T, BASE>(dSourceData_, std::make_shared<typename UBStream<T, T, BASE>::template RepeatStage<UBStream>>(*this, std::nullopt), dOtherSources_); }
+
+  /**
+   * \fn UBStream<T, T, BASE> repeat(size_t times)
+   * \brief Returns the elements of this stream, and then repeats them the given number of times, which requires a source that can be read more than once.
+   * @param times number of repetitions after the first time, so 1 returns every element twice
+   * @return new stream
+   */
+  UBStream<T, T, BASE> repeat(size_t times) { return UBStream<T, T, BASE>(dSourceData_, std::make_shared<typename UBStream<T, T, BASE>::template RepeatStage<UBStream>>(*this, times), dOtherSources_); }
 
   /**
    * \fn bool allMatch(std::function<bool(T)> predicate)
@@ -482,11 +783,20 @@ struct UBStream {
   template<typename, typename, typename>
   friend struct UBStream;
 
-  using Element = T;
   using Source = iterators::Iterator<BASE>;
-  /// Pushes the elements of the source, one at a time, through the operations into the visitor.
-  using Stage = std::function<void(Source &, iterators::Visitor<T> &)>;
-  struct FromStage {};
+  using Next = iterators::Visitor<T>;
+  using Puller = detail::Puller<T>;
+
+  /// The operations of a stream. Has no state, so that a stream can be used again.
+  struct Stage {
+    virtual ~Stage() = default;
+
+    /// Push the elements of the source, one at a time, through the operations into the visitor.
+    virtual void run(Source &source, Next &next) const = 0;
+
+    /// Start over and hand out the elements one at a time. Reads independently of others wherever the sources allow it.
+    virtual std::unique_ptr<Puller> pull() const = 0;
+  };
 
   template<typename Function>
   struct FunctionVisitor final : public iterators::Visitor<T> {
@@ -498,7 +808,370 @@ struct UBStream {
     Function dFunction_;
   };
 
-  UBStream(FromStage, std::shared_ptr<Source> source, Stage stage) : dStage_(std::move(stage)), dSourceData_(std::move(source)) {}
+  /**
+   * Passes the elements of another stream through an operation.
+   * @tparam MakeOperation creates an operation in its initial state. That is called with the next visitor and an element,
+   * and returns false if it needs no more of them. It may have a function finish(next), called after the last element.
+   */
+  template<typename Previous, typename MakeOperation>
+  struct OperationStage final : public Stage {
+    using Operation = std::invoke_result_t<const MakeOperation &>;
+
+    OperationStage(Previous previous, MakeOperation makeOperation) : dPrevious_(std::move(previous)), dMakeOperation_(std::move(makeOperation)) {}
+
+    void run(Source &source, Next &next) const override {
+      if constexpr (detail::HasFinish<Operation, T>::value) {
+        Operation operation = dMakeOperation_();
+        bool more = true;
+        dPrevious_.visit(source, [&](auto &&element) {
+          more = operation(next, std::forward<decltype(element)>(element));
+          return more;
+        });
+        if (more) {
+          operation.finish(next);
+        }
+      } else {
+        dPrevious_.visit(source, [&next, operation = dMakeOperation_()](auto &&element) mutable {
+          return operation(next, std::forward<decltype(element)>(element));
+        });
+      }
+    }
+
+    std::unique_ptr<Puller> pull() const override { return std::make_unique<Pulled>(dPrevious_.pull(), dMakeOperation_()); }
+
+   private:
+    struct Pulled final : public Puller {
+      Pulled(std::unique_ptr<typename Previous::Puller> previous, Operation operation) : dPrevious_(std::move(previous)), dOperation_(std::move(operation)) {}
+
+      bool pull(std::optional<T> &result) override {
+        while (!dReady_.pull(result)) {
+          if (dEnded_) {
+            return false;
+          }
+          Next &next = dReady_;
+          if (dPrevious_->pull(dElement_)) {
+            dEnded_ = !dOperation_(next, std::move(*dElement_));
+          } else {
+            dEnded_ = true;
+            if constexpr (detail::HasFinish<Operation, T>::value) {
+              dOperation_.finish(next);
+            }
+          }
+        }
+        return true;
+      }
+
+     private:
+      std::unique_ptr<typename Previous::Puller> dPrevious_;
+      Operation dOperation_;
+      typename Previous::PulledElement dElement_;
+      detail::PulledElements<T> dReady_;
+      bool dEnded_ = false;
+    };
+
+    Previous dPrevious_;
+    MakeOperation dMakeOperation_;
+  };
+
+  struct EmptyStage final : public Stage {
+    void run(Source &, Next &) const override {}
+    std::unique_ptr<Puller> pull() const override { return std::make_unique<Pulled>(); }
+
+   private:
+    struct Pulled final : public Puller {
+      bool pull(std::optional<T> &result) override {
+        result.reset();
+        return false;
+      }
+    };
+  };
+
+  /// One stream after another. Each of them starts over right before it is needed, as both may read the same source.
+  template<typename Previous, typename Other>
+  struct ConcatStage final : public Stage {
+    ConcatStage(Previous stream, Other other, bool isOtherFirst) : dStream_(std::move(stream)), dOther_(std::move(other)), dIsOtherFirst_(isOtherFirst) {}
+
+    void run(Source &source, Next &next) const override {
+      bool more = true;
+      const auto pass = [&next, &more](auto &&element) {
+        more = next.accept(std::forward<decltype(element)>(element));
+        return more;
+      };
+      if (dIsOtherFirst_) {
+        dOther_.start(pass);
+        if (more) {
+          source.reset();
+          dStream_.visit(source, pass);
+        }
+      } else {
+        dStream_.visit(source, pass);
+        if (more) {
+          dOther_.start(pass);
+        }
+      }
+    }
+
+    std::unique_ptr<Puller> pull() const override { return std::make_unique<Pulled>(*this); }
+
+   private:
+    struct Pulled final : public Puller {
+      explicit Pulled(const ConcatStage &stage) : dStage_(stage), dCurrent_(open(true)) {}
+
+      bool pull(std::optional<T> &result) override {
+        if (dCurrent_->pull(result)) {
+          return true;
+        }
+        if (dIsSecond_) {
+          return false;
+        }
+        dIsSecond_ = true;
+        dCurrent_ = open(false);
+        return dCurrent_->pull(result);
+      }
+
+     private:
+      std::unique_ptr<Puller> open(bool isFirst) const { return isFirst == dStage_.dIsOtherFirst_ ? dStage_.dOther_.pull() : dStage_.dStream_.pull(); }
+
+      const ConcatStage &dStage_;
+      std::unique_ptr<Puller> dCurrent_;
+      bool dIsSecond_ = false;
+    };
+
+    Previous dStream_;
+    Other dOther_;
+    bool dIsOtherFirst_;
+  };
+
+  /// Pushes the elements of one stream, and pulls those of the other.
+  template<typename Previous, typename Other, typename Combiner>
+  struct ZipStage final : public Stage {
+    ZipStage(Previous previous, Other other, Combiner combiner) : dPrevious_(std::move(previous)), dOther_(std::move(other)), dCombiner_(std::move(combiner)) {}
+
+    void run(Source &source, Next &next) const override {
+      const auto others = dOther_.pull();
+      typename Other::PulledElement other;
+      dPrevious_.visit(source, [&](auto &&element) {
+        return others->pull(other) && next.accept(T(dCombiner_(std::as_const(element), std::as_const(*other))));
+      });
+    }
+
+    std::unique_ptr<Puller> pull() const override { return std::make_unique<Pulled>(*this); }
+
+   private:
+    struct Pulled final : public Puller {
+      explicit Pulled(const ZipStage &stage) : dStage_(stage), dElements_(stage.dPrevious_.pull()), dOthers_(stage.dOther_.pull()) {}
+
+      bool pull(std::optional<T> &result) override {
+        result.reset();
+        if (!dEnded_ && dElements_->pull(dElement_) && dOthers_->pull(dOther_)) {
+          result.emplace(dStage_.dCombiner_(std::as_const(*dElement_), std::as_const(*dOther_)));
+        }
+        dEnded_ = !result.has_value();
+        return !dEnded_;
+      }
+
+     private:
+      const ZipStage &dStage_;
+      std::unique_ptr<typename Previous::Puller> dElements_;
+      std::unique_ptr<typename Other::Puller> dOthers_;
+      typename Previous::PulledElement dElement_;
+      typename Other::PulledElement dOther_;
+      bool dEnded_ = false;
+    };
+
+    Previous dPrevious_;
+    Other dOther_;
+    mutable Combiner dCombiner_;
+  };
+
+  template<typename Previous>
+  struct RepeatStage final : public Stage {
+    RepeatStage(Previous stream, std::optional<size_t> times) : dStream_(std::move(stream)), dTimes_(times) {}
+
+    void run(Source &source, Next &next) const override {
+      bool more = true;
+      for (size_t i = 0; more && (!dTimes_.has_value() || i <= *dTimes_); i++) {
+        if (i > 0) {
+          source.reset();
+        }
+        bool isEmpty = true;
+        dStream_.visit(source, [&](auto &&element) {
+          isEmpty = false;
+          more = next.accept(std::forward<decltype(element)>(element));
+          return more;
+        });
+        more = more && !isEmpty;
+      }
+    }
+
+    std::unique_ptr<Puller> pull() const override { return std::make_unique<Pulled>(*this); }
+
+   private:
+    struct Pulled final : public Puller {
+      explicit Pulled(const RepeatStage &stage) : dStage_(stage), dCurrent_(stage.dStream_.pull()) {}
+
+      bool pull(std::optional<T> &result) override {
+        if (dCurrent_->pull(result)) {
+          return true;
+        }
+        if (dIsFinished_ || (dStage_.dTimes_.has_value() && dRepetitions_ == *dStage_.dTimes_)) {
+          return false;
+        }
+        ++dRepetitions_;
+        dCurrent_ = dStage_.dStream_.pull();
+        dIsFinished_ = !dCurrent_->pull(result);
+        return !dIsFinished_;
+      }
+
+     private:
+      const RepeatStage &dStage_;
+      std::unique_ptr<Puller> dCurrent_;
+      size_t dRepetitions_ = 0;
+      bool dIsFinished_ = false;
+    };
+
+    Previous dStream_;
+    std::optional<size_t> dTimes_;
+  };
+
+  /// Runs a list of processors, which exchange type erased elements and cannot stop the source themselves.
+  struct ProcessorStage final : public Stage {
+    explicit ProcessorStage(std::vector<std::shared_ptr<Processor>> processors) : dProcessors_(std::move(processors)) {}
+
+    void run(Source &source, Next &next) const override {
+      bool more = true;
+      auto forward = [&next, &more](const T &element) { more = more && next.accept(element); };
+      const auto chain = connect(forward);
+      while (more && source.hasNext()) {
+        chain.front()->process(source.next().value());
+      }
+      disconnect();
+    }
+
+    std::unique_ptr<Puller> pull() const override {
+      // the processors belong to all streams using them, so they cannot be left in the middle of their work
+      throw std::logic_error("a stream made of processors cannot be the second one of zipWith");
+    }
+
+   private:
+    template<typename Forward>
+    std::vector<std::shared_ptr<Processor>> connect(const Forward &forward) const {
+      auto chain = dProcessors_;
+      chain.emplace_back(std::make_shared<ConsumerProcessor<Forward, T>>(Forward(forward)));
+      for (size_t i = 0; i < chain.size(); i++) {
+        if (i + 1 < chain.size()) {
+          chain[i]->setListener(chain[i + 1]);
+        }
+        chain[i]->reset();
+      }
+      return chain;
+    }
+
+    void disconnect() const {
+      if (!dProcessors_.empty()) {
+        dProcessors_.back()->setListener(nullptr);
+      }
+    }
+
+    std::vector<std::shared_ptr<Processor>> dProcessors_;
+  };
+
+  /// Operation of buffer.
+  struct Blocks {
+    Blocks(size_t size, size_t step) : dSize_(size), dStep_(step) {}
+
+    template<typename NextBlock, typename Element>
+    bool operator()(NextBlock &next, Element &&element) {
+      if (dGap_ > 0) {
+        --dGap_;
+        return true;
+      }
+      dBlock_.emplace_back(std::forward<Element>(element));
+      return dBlock_.size() < dSize_ || pass(next);
+    }
+
+    void finish(iterators::Visitor<collection::SDeque<T>> &next) {
+      while (!dBlock_.empty() && pass(next)) {}
+    }
+
+   private:
+    template<typename NextBlock>
+    bool pass(NextBlock &next) {
+      // lent, not copied: operations that keep the block make their own copy
+      const bool more = next.accept(std::as_const(dBlock_));
+      dBlock_.erase(dBlock_.begin(), std::next(dBlock_.begin(), std::min(dStep_, dBlock_.size())));
+      dGap_ = dStep_ > dSize_ ? dStep_ - dSize_ : 0;
+      return more;
+    }
+
+    size_t dSize_;
+    size_t dStep_;
+    size_t dGap_ = 0;// elements to leave out before the next block
+    collection::SDeque<T> dBlock_;
+  };
+
+  /// Operation of bufferUntil and bufferWhile.
+  template<typename Function>
+  struct Group {
+    explicit Group(Function function) : dFunction_(std::move(function)) {}
+
+    template<typename NextGroup, typename Element>
+    bool operator()(NextGroup &next, Element &&element) { return dFunction_(*this, next, std::forward<Element>(element)); }
+
+    void finish(iterators::Visitor<collection::SDeque<T>> &next) { pass(next); }
+
+    template<typename NextGroup>
+    bool pass(NextGroup &next) {
+      if (elements.empty()) {
+        return true;
+      }
+      // lent, not copied: operations that keep the group make their own copy
+      const bool more = next.accept(std::as_const(elements));
+      elements.clear();
+      return more;
+    }
+
+    collection::SDeque<T> elements;
+
+   private:
+    Function dFunction_;
+  };
+
+  template<typename Function>
+  static Group<Function> grouping(Function function) { return Group<Function>(std::move(function)); }
+
+  /// Operation of defaultIfEmpty.
+  struct Default {
+    explicit Default(const T &value) : dValue_(value) {}
+
+    template<typename Element>
+    bool operator()(Next &next, Element &&element) {
+      dIsEmpty_ = false;
+      return next.accept(std::forward<Element>(element));
+    }
+
+    void finish(Next &next) {
+      if (dIsEmpty_) {
+        next.accept(std::as_const(dValue_));
+      }
+    }
+
+   private:
+    const T &dValue_;
+    bool dIsEmpty_ = true;
+  };
+
+  using PulledElement = std::optional<T>;
+
+  UBStream(std::shared_ptr<Source> source, std::shared_ptr<const Stage> stage, std::vector<detail::UsedSource> otherSources)
+      : dStage_(std::move(stage)), dSourceData_(std::move(source)), dOtherSources_(std::move(otherSources)) {}
+
+  /// Stream that passes the elements of this one through an operation, see OperationStage.
+  template<typename E, typename MakeOperation>
+  UBStream<E, T, BASE> then(MakeOperation makeOperation) const {
+    using Result = UBStream<E, T, BASE>;
+    return Result(dSourceData_, std::make_shared<typename Result::template OperationStage<UBStream, MakeOperation>>(*this, std::move(makeOperation)), dOtherSources_);
+  }
 
   /// Pass the elements of this stream to a function until it returns false.
   template<typename Function>
@@ -510,13 +1183,44 @@ struct UBStream {
         return;
       }
     }
-    dStage_(source, visitor);
+    dStage_->run(source, visitor);
   }
 
   template<typename Function>
-  void start(Function &&function) {
+  void start(Function &&function) const {
     dSourceData_->reset();
     visit(*dSourceData_, std::forward<Function>(function));
+  }
+
+  /// Start over and hand out the elements one at a time. This stream has to exist as long as the result is used.
+  std::unique_ptr<Puller> pull() const {
+    if constexpr (std::is_same_v<T, BASE>) {
+      if (!dStage_) {
+        std::shared_ptr<Source> source = dSourceData_->restarted();
+        if (source == nullptr) {
+          source = dSourceData_;
+          source->reset();
+        }
+        return std::make_unique<detail::SourcePuller<T>>(std::move(source));
+      }
+    }
+    return dStage_->pull();
+  }
+
+  /// Everything that has to be read to get the elements of this stream.
+  std::vector<detail::UsedSource> usedSources() const {
+    auto result = dOtherSources_;
+    result.push_back({dSourceData_.get(), [source = dSourceData_] { return source->restarted() != nullptr; }});
+    return result;
+  }
+
+  /// The sources of this and another stream, except the one of this stream itself.
+  template<typename Other>
+  std::vector<detail::UsedSource> usedSourcesWith(const Other &other) const {
+    auto result = dOtherSources_;
+    const auto others = other.usedSources();
+    result.insert(result.end(), others.begin(), others.end());
+    return result;
   }
 
   template<typename Container>
@@ -539,30 +1243,9 @@ struct UBStream {
     return result;
   }
 
-  /// Run a list of processors, which exchange type erased elements and cannot stop the source themselves.
-  static Stage stageOf(std::vector<std::shared_ptr<Processor>> processors) {
-    return [processors = std::move(processors)](Source &source, iterators::Visitor<T> &next) {
-      bool more = true;
-      auto forward = [&next, &more](const T &element) { more = more && next.accept(element); };
-      auto chain = processors;
-      chain.emplace_back(std::make_shared<ConsumerProcessor<decltype(forward), T>>(std::move(forward)));
-      for (size_t i = 0; i < chain.size(); i++) {
-        if (i + 1 < chain.size()) {
-          chain[i]->setListener(chain[i + 1]);
-        }
-        chain[i]->reset();
-      }
-      while (more && source.hasNext()) {
-        chain.front()->process(source.next().value());
-      }
-      if (!processors.empty()) {
-        processors.back()->setListener(nullptr);
-      }
-    };
-  }
-
-  Stage dStage_;// empty if there is no operation
+  std::shared_ptr<const Stage> dStage_;// empty if there is no operation
   std::shared_ptr<iterators::Iterator<BASE>> dSourceData_;
+  std::vector<detail::UsedSource> dOtherSources_;// of streams that were combined with this one
 };
 }// namespace aalbatross::utils::streams
 

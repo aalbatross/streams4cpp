@@ -1,5 +1,6 @@
 #ifndef INCLUDED_STREAMS4CPP_STREAM_H_
 #define INCLUDED_STREAMS4CPP_STREAM_H_
+#include "aalbatross/utils/iterators/generators.h"
 #include "aalbatross/utils/iterators/iterator.h"
 #include "aalbatross/utils/iterators/listiterator.h"
 #include "aalbatross/utils/iterators/listiterator_view.h"
@@ -96,10 +97,38 @@ struct Stream {
   }
 
   /**
+   * \fn Stream<T> generate(Function function)
+   * \brief Creates a stream of the results of calling a function again and again.
+   * The function returns either a T, which makes the stream endless, or a std::optional<T>, which ends the stream when empty.
+   * Every use of the stream starts with a new copy of the function, and so with the initial values of what it captured by value.
+   * Elements are processed in chunks, so the function may be called more often than needed. UBStream calls it only as often as needed.
+   * @param function function without arguments, which may be mutable
+   * @return new stream
+   */
+  template<typename Function>
+  static Stream<T> generate(Function function) {
+    return Stream<T>(std::shared_ptr<iterators::Iterator<T>>(std::make_shared<iterators::GeneratorIterator<T, Function>>(std::move(function))));
+  }
+
+  /**
+   * \fn Stream<T> range(T first, T last)
+   * \brief Creates a stream of the integers from first to the one before last. It is empty if last is not larger than first.
+   * @return new stream
+   */
+  static Stream<T> range(T first, T last) { return Stream<T>(std::shared_ptr<iterators::Iterator<T>>(std::make_shared<iterators::RangeIterator<T>>(first, last))); }
+
+  /**
+   * \fn Stream<T> range(T first)
+   * \brief Creates a stream of ascending integers. It only ends after the largest one of the type.
+   * @return new stream
+   */
+  static Stream<T> range(T first) { return Stream<T>(std::shared_ptr<iterators::Iterator<T>>(std::make_shared<iterators::RangeIterator<T>>(first))); }
+
+  /**
    * \fn Stream<T, S> parallel(size_t threads)
    * \brief Returns a stream with the same elements that may process them on several threads. This applies to all operations of the stream, including the ones before this call.
    *
-   * Results have the same order as without this call. The source must be a vector or an array, others are processed sequentially, as are streams using limit, skip, takeWhile, skipWhile, scan or distinctUntilChanged.
+   * Results have the same order as without this call. The source must be a vector or an array, others are processed sequentially, as are streams using operations that depend on the order, such as limit, skip, scan or concatWith.
    * With sorted, distinct and reverse only the operations before the first of them run in parallel.
    *
    * Functions passed to map, filter, peek, reduce, find and the match operations are called from several threads at the same time, so they must not modify shared data without synchronization.
@@ -377,6 +406,26 @@ struct Stream {
   }
 
   /**
+   * \fn Stream<T, S> takeUntil(Predicate &&predicate)
+   * \brief Returns the elements up to and including the first one that satisfies the predicate, and stops reading there.
+   * @param predicate stateless predicate to apply to the elements
+   * @return new stream
+   */
+  template<typename Predicate>
+  Stream<T, S> takeUntil(Predicate &&predicate) {
+    return Stream<T, S>(FromStage{}, dSource_, dWorkers_, false, [*this, predicate](iterators::Iterator<S> &source, const Sink &sink, const Workers &workers) {
+      run(source, workers, [&](std::vector<T> &chunk) {
+        const size_t before = countLeading(chunk, [&predicate](const T &element) { return !static_cast<bool>(predicate(element)); });
+        const bool more = before == chunk.size();
+        while (chunk.size() > before + 1) {
+          chunk.pop_back();
+        }
+        return (chunk.empty() || sink(chunk)) && more;
+      });
+    });
+  }
+
+  /**
    * \fn Stream<T, S> skipWhile(Predicate &&predicate)
    * \brief Returns the first element that does not satisfy the predicate and all elements after it.
    * @param predicate stateless predicate to apply to the elements until it is not satisfied for the first time
@@ -474,6 +523,168 @@ struct Stream {
       });
     });
   }
+
+  /**
+   * \fn Stream<std::pair<size_t, T>, S> index()
+   * \brief Numbers the elements, starting with 0.
+   * @return stream of pairs of the number and the element
+   */
+  Stream<std::pair<size_t, T>, S> index() {
+    using Result = Stream<std::pair<size_t, T>, S>;
+    return Result(typename Result::FromStage{}, dSource_, dWorkers_, false, [*this](iterators::Iterator<S> &source, const typename Result::Sink &sink, const Workers &workers) {
+      size_t position = 0;
+      std::vector<std::pair<size_t, T>> results;
+      run(source, workers, [&](std::vector<T> &chunk) {
+        results.clear();
+        results.reserve(chunk.size());
+        for (auto &&element : chunk) {
+          results.emplace_back(position++, T(std::move(element)));
+        }
+        return sink(results);
+      });
+    });
+  }
+
+  /**
+   * \fn Stream<T, S> defaultIfEmpty(T value)
+   * \brief Returns the same elements, or a single value if there are none.
+   * @param value the element of the new stream if this one is empty
+   * @return new stream
+   */
+  Stream<T, S> defaultIfEmpty(T value) {
+    return Stream<T, S>(FromStage{}, dSource_, dWorkers_, false, [*this, value = std::move(value)](iterators::Iterator<S> &source, const Sink &sink, const Workers &workers) {
+      bool isEmpty = true;
+      run(source, workers, [&](std::vector<T> &chunk) {
+        isEmpty = isEmpty && chunk.empty();
+        return chunk.empty() || sink(chunk);
+      });
+      if (isEmpty) {
+        std::vector<T> chunk;
+        chunk.emplace_back(value);
+        sink(chunk);
+      }
+    });
+  }
+
+  /**
+   * \fn Stream<T, S> concatWith(Stream<T, S2> other)
+   * \brief Returns the elements of this stream, followed by those of the other one, which is not read before this one has ended.
+   * @param other stream with elements of the same type. It may be this stream or use the same source, if that can be read more than once. Its setting for parallel is not used.
+   * @return new stream
+   */
+  template<typename S2>
+  Stream<T, S> concatWith(Stream<T, S2> other) {
+    return Stream<T, S>(FromStage{}, dSource_, dWorkers_, false, [*this, other = std::move(other)](iterators::Iterator<S> &source, const Sink &sink, const Workers &workers) {
+      bool more = true;
+      run(source, workers, [&](std::vector<T> &chunk) {
+        more = sink(chunk);
+        return more;
+      });
+      if (more) {
+        other.dSource_->reset();
+        other.run(*other.dSource_, workers, sink);
+      }
+    });
+  }
+
+  /**
+   * \fn Stream<T, S> startWith(Stream<T, S2> other)
+   * \brief Returns the elements of the other stream, followed by those of this one, which is not read before the other one has ended.
+   * @param other stream with elements of the same type. It may be this stream or use the same source, if that can be read more than once. Its setting for parallel is not used.
+   * @return new stream
+   */
+  template<typename S2>
+  Stream<T, S> startWith(Stream<T, S2> other) {
+    return Stream<T, S>(FromStage{}, dSource_, dWorkers_, false, [*this, other = std::move(other)](iterators::Iterator<S> &source, const Sink &sink, const Workers &workers) {
+      bool more = true;
+      other.dSource_->reset();
+      other.run(*other.dSource_, workers, [&](std::vector<T> &chunk) {
+        more = sink(chunk);
+        return more;
+      });
+      if (more) {
+        source.reset();// the other stream may have read the same source
+        run(source, workers, sink);
+      }
+    });
+  }
+
+  /**
+   * \fn Stream<T, S> startWith(Values &&...values)
+   * \brief Returns the given values, followed by the elements of this stream.
+   * @param values one or more values
+   * @return new stream
+   */
+  template<typename... Values, typename = std::enable_if_t<(sizeof...(Values) > 0) && (std::is_convertible_v<Values, T> && ...)>>
+  Stream<T, S> startWith(Values &&...values) {
+    std::vector<T> elements;
+    (elements.emplace_back(static_cast<T>(std::forward<Values>(values))), ...);
+    return Stream<T, S>(FromStage{}, dSource_, dWorkers_, false, [*this, elements = std::move(elements)](iterators::Iterator<S> &source, const Sink &sink, const Workers &workers) {
+      std::vector<T> chunk(elements);// the sink may move the elements
+      if (sink(chunk)) {
+        run(source, workers, sink);
+      }
+    });
+  }
+
+  /**
+   * \fn Stream<std::pair<T, U>, S> zipWith(Stream<U, S2> other)
+   * \brief Pairs the first elements of both streams, then the second ones, and so on. Ends with the shorter stream.
+   * All elements of the other stream are read first and kept in memory, so it must not be endless.
+   * @param other stream to take the second element of each pair from. It may be this stream or use the same source, if that can be read more than once. Its setting for parallel is not used.
+   * @return stream of pairs
+   */
+  template<typename U, typename S2>
+  Stream<std::pair<T, U>, S> zipWith(Stream<U, S2> other) {
+    return zipWith(std::move(other), [](T &&first, U &&second) { return std::pair<T, U>(std::move(first), std::move(second)); });
+  }
+
+  /**
+   * \fn Stream<E, S> zipWith(Stream<U, S2> other, Combiner &&combiner)
+   * \brief Combines the first elements of both streams, then the second ones, and so on. Ends with the shorter stream.
+   * All elements of the other stream are read first and kept in memory, so it must not be endless.
+   * @param other stream to take the second argument of the function from. It may be this stream or use the same source, if that can be read more than once. Its setting for parallel is not used.
+   * @param combiner function combining an element of this stream with one of the other
+   * @return stream of the results
+   */
+  template<typename U, typename S2, typename Combiner, typename E = std::decay_t<std::invoke_result_t<const std::decay_t<Combiner> &, T, U>>>
+  Stream<E, S> zipWith(Stream<U, S2> other, Combiner &&combiner) {
+    return Stream<E, S>(typename Stream<E, S>::FromStage{}, dSource_, dWorkers_, false, [*this, other = std::move(other), combiner = std::decay_t<Combiner>(std::forward<Combiner>(combiner))](iterators::Iterator<S> &source, const typename Stream<E, S>::Sink &sink, const Workers &workers) {
+      other.dSource_->reset();
+      std::vector<U> others = other.elementsOf(*other.dSource_, workers);
+      if (others.empty()) {
+        return;
+      }
+      source.reset();// the other stream may have read the same source
+      size_t position = 0;
+      std::vector<E> results;
+      run(source, workers, [&](std::vector<T> &chunk) {
+        const size_t count = std::min(chunk.size(), others.size() - position);
+        results.clear();
+        results.reserve(count);
+        for (size_t i = 0; i < count; i++) {
+          results.emplace_back(combiner(T(std::move(chunk[i])), U(std::move(others[position + i]))));
+        }
+        position += count;
+        return sink(results) && position < others.size();
+      });
+    });
+  }
+
+  /**
+   * \fn Stream<T, S> repeat()
+   * \brief Returns the elements of this stream again and again, which requires a source that can be read more than once. Only ends if this stream is empty, or an operation such as limit needs no more elements.
+   * @return new stream
+   */
+  Stream<T, S> repeat() { return repeated(std::nullopt); }
+
+  /**
+   * \fn Stream<T, S> repeat(size_t times)
+   * \brief Returns the elements of this stream, and then repeats them the given number of times, which requires a source that can be read more than once.
+   * @param times number of repetitions after the first time, so 1 returns every element twice
+   * @return new stream
+   */
+  Stream<T, S> repeat(size_t times) { return repeated(times); }
 
   /**
    * \fn Stream<T, S> sorted(std::function<int(T, T)> comparator)
@@ -754,6 +965,24 @@ struct Stream {
   template<typename Predicate>
   static size_t countLeading(const std::vector<T> &chunk, const Predicate &predicate) {
     return static_cast<size_t>(std::distance(chunk.begin(), std::find_if_not(chunk.begin(), chunk.end(), [&](const T &element) { return static_cast<bool>(predicate(element)); })));
+  }
+
+  Stream<T, S> repeated(std::optional<size_t> times) const {
+    return Stream<T, S>(FromStage{}, dSource_, dWorkers_, false, [*this, times](iterators::Iterator<S> &source, const Sink &sink, const Workers &workers) {
+      bool more = true;
+      for (size_t i = 0; more && (!times.has_value() || i <= *times); i++) {
+        if (i > 0) {
+          source.reset();
+        }
+        bool isEmpty = true;
+        run(source, workers, [&](std::vector<T> &chunk) {
+          isEmpty = isEmpty && chunk.empty();
+          more = sink(chunk);
+          return more;
+        });
+        more = more && !isEmpty;
+      }
+    });
   }
 
   /// Run the pipeline.

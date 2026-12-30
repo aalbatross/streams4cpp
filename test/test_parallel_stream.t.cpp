@@ -607,3 +607,30 @@ TEST(ParallelStream, peekRunsOnSeveralThreads) {
   EXPECT_EQ(seen, 1000);
   EXPECT_EQ(meeting.threads(), 3);
 }
+
+TEST_P(ParallelStreamTest, combinedStreams) {
+  const auto twice = [](int x) { return x * 2; };
+  const auto odd = [](int x) { return x % 2 == 1; };
+  std::vector<int> others = numbers(3000);
+  const auto other = Stream<int>(others.begin(), others.end()).filter(odd);
+  compare([&](auto stream) { return stream.map(twice).takeUntil([](int x) { return x >= 9000; }).toVector(); });
+  compare([&](auto stream) { return stream.map(twice).concatWith(other).filter([](int x) { return x % 3 == 0; }).toVector(); });
+  compare([&](auto stream) { return stream.map(twice).startWith(other).startWith(1, 2).toVector(); });
+  compare([&](auto stream) { return stream.map(twice).zipWith(other).toVector(); });
+  compare([&](auto stream) { return stream.zipWith(stream.map(twice).sorted(std::greater<>()), [](int a, int b) { return a - b; }).toVector(); });
+  compare([&](auto stream) { return stream.concatWith(stream.sorted(std::greater<>())).map(twice).toVector(); });
+  compare([&](auto stream) { return stream.filter(odd).index().toVector(); });
+  compare([&](auto stream) { return stream.filter(odd).defaultIfEmpty(-1).sum(); });
+  compare([&](auto stream) { return stream.map(twice).repeat(2).collect(Collectors::counting()); });
+}
+
+TEST(ParallelStream, otherStreamsMayBeParallelToo) {
+  auto input = numbers(20000);
+  auto stream = Stream<int>(input.begin(), input.end());
+  const auto parallel = stream.parallel(4).map([](int x) { return x + 1; });
+  EXPECT_EQ(stream.concatWith(parallel).count(), 40000);
+  EXPECT_TRUE(stream.zipWith(parallel).allMatch([](const auto &x) { return x.second == x.first + 1; }));
+  EXPECT_TRUE(stream.parallel(4).zipWith(parallel).allMatch([](const auto &x) { return x.second == x.first + 1; }));
+  // sources that are calculated stay on the calling thread
+  EXPECT_EQ(Stream<int>::range(0, 20000).parallel(4).map([](int x) { return x % 2; }).sum(), 10000);
+}
