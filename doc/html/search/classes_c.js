@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['ubstream_0',['UBStream',['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html',1,'aalbatross::utils::streams']]],
-  ['usedsource_1',['UsedSource',['../structaalbatross_1_1utils_1_1streams_1_1detail_1_1_used_source.html',1,'aalbatross::utils::streams::detail']]]
+  ['view_0',['View',['../class_view.html',1,'']]],
+  ['visitor_1',['Visitor',['../structaalbatross_1_1utils_1_1iterators_1_1_visitor.html',1,'aalbatross::utils::iterators']]]
 ];

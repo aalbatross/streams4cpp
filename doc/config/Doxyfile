@@ -135,7 +135,7 @@ EXCLUDE                = ./release \
                          ./.claude
 EXCLUDE_SYMLINKS       = NO
 EXCLUDE_PATTERNS       = */cmake-build-*
-EXCLUDE_SYMBOLS        =
+EXCLUDE_SYMBOLS        = aalbatross::utils::streams::detail::*
 EXAMPLE_PATH           =
 EXAMPLE_PATTERNS       = *
 EXAMPLE_RECURSIVE      = NO

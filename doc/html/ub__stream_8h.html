@@ -92,7 +92,8 @@ $(document).ready(function(){initNavTree('ub__stream_8h.html',''); initResizable
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
-<a href="#namespaces">Namespaces</a>  </div>
+<a href="#namespaces">Namespaces</a> &#124;
+<a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">ub_stream.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
@@ -119,24 +120,7 @@ $(document).ready(function(){initNavTree('ub__stream_8h.html',''); initResizable
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_puller.html">aalbatross::utils::streams::detail::Puller&lt; T &gt;</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives access to the elements of a stream one at a time.  <a href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_puller.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_source_puller.html">aalbatross::utils::streams::detail::SourcePuller&lt; T &gt;</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the source of a stream.  <a href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_source_puller.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_pulled_elements.html">aalbatross::utils::streams::detail::PulledElements&lt; T &gt;</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keeps elements until they are pulled.  <a href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_pulled_elements.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_has_finish.html">aalbatross::utils::streams::detail::HasFinish&lt; Operation, E, typename &gt;</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether an operation has to do something after the last element.  <a href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_has_finish.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_has_finish_3_01_operation_00_01_e_00_01std_1_6c1f3fe8df526f7408c16ee6d785e8d4.html">aalbatross::utils::streams::detail::HasFinish&lt; Operation, E, std::void_t&lt; decltype(std::declval&lt; Operation &amp; &gt;().finish(std::declval&lt; iterators::Visitor&lt; E &gt; &amp; &gt;()))&gt; &gt;</a></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_used_source.html">aalbatross::utils::streams::detail::UsedSource</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Identifies a source that a stream reads, and tells whether it can be read at two positions at the same time.  <a href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_used_source.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream&lt; T, S, BASE &gt;</a></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream&lt; T, S, BASE, Stage &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A sequence of elements supporting sequential and parallel aggregate operations on unbounded stream.  <a href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -152,6 +136,13 @@ Namespaces</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:namespaceaalbatross_1_1utils_1_1streams_1_1detail"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html">aalbatross::utils::streams::detail</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a8b0eca119080551b9e5f5f2799c39c4a"><td class="memTemplParams" colspan="2">template&lt;typename... Args, typename Function &gt; </td></tr>
+<tr class="memitem:a8b0eca119080551b9e5f5f2799c39c4a"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a8b0eca119080551b9e5f5f2799c39c4a">aalbatross::utils::streams::detail::hold</a> (Function &amp;&amp;function)</td></tr>
+<tr class="memdesc:a8b0eca119080551b9e5f5f2799c39c4a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keep a function given to a stream. If calling it may change its state, all copies of the stream share it.  <br /></td></tr>
+<tr class="separator:a8b0eca119080551b9e5f5f2799c39c4a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

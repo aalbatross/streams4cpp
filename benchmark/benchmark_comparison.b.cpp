@@ -388,7 +388,7 @@ void run(benchmark::State &state, Task task, size_t size, size_t distinct) {
 constexpr size_t LARGE = 1000000;
 constexpr size_t SMALL = 10;
 // clang-format off: name/style becomes the name of the benchmark, including any spaces
-#define COMPARE(style, task, name, size, distinct) BENCHMARK_CAPTURE(run, name/style, style##task, size, distinct)
+#define COMPARE(style, task, name, size, distinct) BENCHMARK_CAPTURE(run, name/style, style##task, size, distinct)->Unit(size < 1000 ? benchmark::kNanosecond : benchmark::kMillisecond)
 // clang-format on
 #ifdef HAS_RANGES
 #define COMPARE_RANGES(task, name, size, distinct) COMPARE(ranges, task, name, size, distinct);

@@ -87,6 +87,39 @@ This does not work for sources that can only be read once, such as `std::istream
 
 <a name="keeping-a-copy-with-view"></a>
 
+### Storing a chain
+Write chains as long as you like. Every operation becomes part of the type of the stream, which lets the compiler optimize
+the chain as a whole. Therefore `auto` is the fastest way to store one, but two different chains have different types.
+
+To store them in the same variable, member or container, or to return them from a function, name the simple type
+`Stream<T>`. Every chain converts to it:
+```c++
+collection::SVector<int> data{1, 2, 3, 4, 5, 6};
+const auto increment = [](int element) { return element + 1; };
+const auto isEven = [](int element) { return element % 2 == 0; };
+
+streams::Stream<int> stream = data.stream().map(increment);
+stream = stream.filter(isEven);
+auto output = stream.toVector();
+// output: {2, 4, 6}
+
+bool onlyEven = false;
+streams::Stream<int> chosen = data.stream();
+if (onlyEven) {
+  chosen = chosen.filter(isEven);
+}
+auto count = chosen.count();
+// count: 6
+```
+With `auto stream = data.stream().map(increment);` the assignment in the next line would not compile. The same goes for
+`condition ? data.stream().map(increment) : data.stream().filter(isEven)`, and for lambdas that return two different chains without
+naming the type.
+
+If the operations change the type of the elements, name both types: `Stream<std::string, int>` is a stream of strings made from
+a source of integers. For `UBStream`, these are the type of the elements, the type before the last operation and the type of the
+source, such as `UBStream<std::string, int, int>`. The simple type costs a few function calls per chunk of a `Stream`, and one or
+two per element of a `UBStream`.
+
 ### Keeping a copy with view
 A view has its own copy of the source, so it can be used after the source has changed or is gone:
 

@@ -14,7 +14,7 @@ using aalbatross::utils::streams::Stream;
 using aalbatross::utils::streams::ThreadPool;
 
 namespace {
-/// Stands for a function that takes a while: 10 to 100 nanoseconds, depending on the machine.
+/// Stands for a function that takes a while: 10 to 100 milliseconds for 1 million calls, depending on the machine.
 double slow(int x) {
   double result = x;
   for (int i = 0; i < 20; i++) {
@@ -57,7 +57,7 @@ void threadCounts(benchmark::internal::Benchmark *benchmark) {
   for (const std::int64_t threads : {std::int64_t{0}, std::int64_t{2}, std::int64_t{4}, std::int64_t{8}, all}) {
     benchmark->Args({1000000, threads});
   }
-  benchmark->ArgNames({"elements", "threads"})->UseRealTime()->Unit(benchmark::kMicrosecond);
+  benchmark->ArgNames({"elements", "threads"})->UseRealTime()->Unit(benchmark::kMillisecond);
 }
 
 /// Where starting to use threads pays off.
