@@ -176,7 +176,7 @@ Time in milliseconds for 1 million elements, as the median of 5 runs, on the two
 
 ## Parallel Streams
 Speedup of `parallel()` over the same stream without it, for 1 million elements. Times are elapsed time, as the median of
-5 runs. The slow function takes about 12 nanoseconds per element on the Mac and 70 on the Xeon. The source is
+5 runs. The slow function takes about 12 milliseconds for 1 million elements on the Mac and 70 on the Xeon. The source is
 [benchmark_parallel.b.cpp](https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_parallel.b.cpp).
 
 Apple M4 Pro, 14 cores of which 10 are fast:

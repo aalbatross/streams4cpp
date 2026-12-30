@@ -1,4 +1,5 @@
-// The same tasks with several threads: started by hand, with OpenMP where the compiler supports it, and with parallel().
+// The same tasks as for loops, with C++20 ranges and with streams4cpp, each on one thread and on several threads.
+// Loops and ranges need threads started by hand, streams4cpp has parallel().
 #include <aalbatross/utils/streams/collectors.h>
 #include <aalbatross/utils/streams/stream.h>
 #include <aalbatross/utils/streams/threadpool.h>
@@ -13,13 +14,20 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
+#if __has_include(<ranges>)
+#include <ranges>
+#include <span>
+#endif
+#if defined(__cpp_lib_ranges) && __cpp_lib_ranges >= 201911L && defined(__cpp_lib_span)
+#define HAS_RANGES 1
+#endif
 
 using namespace aalbatross::utils::streams;
 using Data = std::vector<int>;
 using Averages = std::unordered_map<int, double>;
 
 namespace {
-/// Stands for a function that takes a while: 10 to 100 nanoseconds, depending on the machine.
+/// Stands for a function that takes a while: 10 to 100 milliseconds for 1 million calls, depending on the machine.
 double slow(int x) {
   double result = x;
   for (int i = 0; i < 20; i++) {
@@ -54,7 +62,7 @@ double loopSum(const Data &data, size_t) {
   }
   return sum;
 }
-double threadsSum(const Data &data, size_t threads) {
+double loopParallelSum(const Data &data, size_t threads) {
   std::vector<double> sums(threads);
   onThreads(threads, data.size(), [&](size_t index, size_t first, size_t last) {
     double sum = 0;// writing to the vector for every element would slow down the other threads
@@ -65,17 +73,8 @@ double threadsSum(const Data &data, size_t threads) {
   });
   return std::accumulate(sums.begin(), sums.end(), 0.0);
 }
-double streamSum(const Data &data, size_t threads) { return streamOf(data).parallel(threads).map(slow).sum(); }
-#ifdef _OPENMP
-double openmpSum(const Data &data, size_t threads) {
-  double sum = 0;
-#pragma omp parallel for reduction(+ : sum) num_threads(static_cast<int>(threads))
-  for (size_t i = 0; i < data.size(); i++) {
-    sum += slow(data[i]);
-  }
-  return sum;
-}
-#endif
+double streamSum(const Data &data, size_t) { return streamOf(data).map(slow).sum(); }
+double streamParallelSum(const Data &data, size_t threads) { return streamOf(data).parallel(threads).map(slow).sum(); }
 
 // slow map, filter, collect into a vector in the original order
 std::vector<double> loopVector(const Data &data, size_t) {
@@ -88,7 +87,7 @@ std::vector<double> loopVector(const Data &data, size_t) {
   }
   return result;
 }
-std::vector<double> threadsVector(const Data &data, size_t threads) {
+std::vector<double> loopParallelVector(const Data &data, size_t threads) {
   std::vector<std::vector<double>> parts(threads);
   onThreads(threads, data.size(), [&](size_t index, size_t first, size_t last) {
     std::vector<double> part;
@@ -106,7 +105,8 @@ std::vector<double> threadsVector(const Data &data, size_t threads) {
   }
   return result;
 }
-std::vector<double> streamVector(const Data &data, size_t threads) { return streamOf(data).parallel(threads).map(slow).filter(isLarge).toVector(); }
+std::vector<double> streamVector(const Data &data, size_t) { return streamOf(data).map(slow).filter(isLarge).toVector(); }
+std::vector<double> streamParallelVector(const Data &data, size_t threads) { return streamOf(data).parallel(threads).map(slow).filter(isLarge).toVector(); }
 
 // average per key, 10 keys
 struct Group {
@@ -129,7 +129,7 @@ Averages loopGroups(const Data &data, size_t) {
   }
   return averagesOf(groups);
 }
-Averages threadsGroups(const Data &data, size_t threads) {
+Averages loopParallelGroups(const Data &data, size_t threads) {
   std::vector<std::unordered_map<int, Group>> parts(threads);
   onThreads(threads, data.size(), [&](size_t index, size_t first, size_t last) {
     std::unordered_map<int, Group> groups;
@@ -149,7 +149,96 @@ Averages threadsGroups(const Data &data, size_t threads) {
   }
   return averagesOf(all);
 }
-Averages streamGroups(const Data &data, size_t threads) { return streamOf(data).parallel(threads).collect(Collectors::groupingBy<int>(lastDigit, Collectors::averaging(identity))); }
+Averages streamGroups(const Data &data, size_t) { return streamOf(data).collect(Collectors::groupingBy<int>(lastDigit, Collectors::averaging(identity))); }
+Averages streamParallelGroups(const Data &data, size_t threads) { return streamOf(data).parallel(threads).collect(Collectors::groupingBy<int>(lastDigit, Collectors::averaging(identity))); }
+
+// cheap map, filter, map, sum
+constexpr auto triple = [](int x) { return static_cast<std::int64_t>(x) * 3; };
+constexpr auto isEven = [](std::int64_t x) { return x % 2 == 0; };
+constexpr auto increment = [](std::int64_t x) { return x + 1; };
+std::int64_t loopChain(const Data &data, size_t) {
+  std::int64_t sum = 0;
+  for (int element : data) {
+    const std::int64_t tripled = triple(element);
+    if (isEven(tripled)) {
+      sum += increment(tripled);
+    }
+  }
+  return sum;
+}
+std::int64_t loopParallelChain(const Data &data, size_t threads) {
+  std::vector<std::int64_t> sums(threads);
+  onThreads(threads, data.size(), [&](size_t index, size_t first, size_t last) {
+    std::int64_t sum = 0;
+    for (size_t i = first; i < last; i++) {
+      const std::int64_t tripled = triple(data[i]);
+      if (isEven(tripled)) {
+        sum += increment(tripled);
+      }
+    }
+    sums[index] = sum;
+  });
+  return std::accumulate(sums.begin(), sums.end(), std::int64_t{0});
+}
+std::int64_t streamChain(const Data &data, size_t) { return streamOf(data).map(triple).filter(isEven).map(increment).sum(); }
+std::int64_t streamParallelChain(const Data &data, size_t threads) { return streamOf(data).parallel(threads).map(triple).filter(isEven).map(increment).sum(); }
+
+#ifdef HAS_RANGES
+double rangesSum(const Data &data, size_t) {
+  double sum = 0;
+  for (double element : data | std::views::transform(slow)) {
+    sum += element;
+  }
+  return sum;
+}
+double rangesParallelSum(const Data &data, size_t threads) {
+  std::vector<double> sums(threads);
+  onThreads(threads, data.size(), [&](size_t index, size_t first, size_t last) {
+    double sum = 0;
+    for (double element : std::span(data).subspan(first, last - first) | std::views::transform(slow)) {
+      sum += element;
+    }
+    sums[index] = sum;
+  });
+  return std::accumulate(sums.begin(), sums.end(), 0.0);
+}
+std::vector<double> rangesVector(const Data &data, size_t) {
+  std::vector<double> result;
+  std::ranges::copy(data | std::views::transform(slow) | std::views::filter(isLarge), std::back_inserter(result));
+  return result;
+}
+std::vector<double> rangesParallelVector(const Data &data, size_t threads) {
+  std::vector<std::vector<double>> parts(threads);
+  onThreads(threads, data.size(), [&](size_t index, size_t first, size_t last) {
+    std::vector<double> part;
+    std::ranges::copy(std::span(data).subspan(first, last - first) | std::views::transform(slow) | std::views::filter(isLarge), std::back_inserter(part));
+    parts[index] = std::move(part);
+  });
+  std::vector<double> result;
+  for (const auto &part : parts) {
+    result.insert(result.end(), part.begin(), part.end());
+  }
+  return result;
+}
+std::int64_t rangesChain(const Data &data, size_t) {
+  std::int64_t sum = 0;
+  for (std::int64_t element : data | std::views::transform(triple) | std::views::filter(isEven) | std::views::transform(increment)) {
+    sum += element;
+  }
+  return sum;
+}
+std::int64_t rangesParallelChain(const Data &data, size_t threads) {
+  std::vector<std::int64_t> sums(threads);
+  onThreads(threads, data.size(), [&](size_t index, size_t first, size_t last) {
+    std::int64_t sum = 0;
+    for (std::int64_t element : std::span(data).subspan(first, last - first) | std::views::transform(triple) | std::views::filter(isEven) | std::views::transform(increment)) {
+      sum += element;
+    }
+    sums[index] = sum;
+  });
+  return std::accumulate(sums.begin(), sums.end(), std::int64_t{0});
+}
+#endif
 
 /// Arguments: number of elements, threads.
 template<typename Task>
@@ -165,24 +254,37 @@ void run(benchmark::State &state, Task task) {
 }
 
 void oneThread(benchmark::internal::Benchmark *benchmark) {
-  benchmark->Args({1000000, 1})->Args({10000, 1})->ArgNames({"elements", "threads"})->UseRealTime()->Unit(benchmark::kMicrosecond);
+  benchmark->Args({1000000, 1})->ArgNames({"elements", "threads"})->UseRealTime()->Unit(benchmark::kMillisecond);
 }
 void severalThreads(benchmark::internal::Benchmark *benchmark) {
-  benchmark->Args({1000000, 8})->Args({1000000, static_cast<std::int64_t>(ThreadPool::hardwareThreads())})->Args({10000, 8});
-  benchmark->ArgNames({"elements", "threads"})->UseRealTime()->Unit(benchmark::kMicrosecond);
+  benchmark->Args({1000000, 8})->Args({1000000, static_cast<std::int64_t>(ThreadPool::hardwareThreads())});
+  benchmark->ArgNames({"elements", "threads"})->UseRealTime()->Unit(benchmark::kMillisecond);
+}
+/// Little work, where starting threads takes a large part of the time.
+template<int THREADS>
+void fewElements(benchmark::internal::Benchmark *benchmark) {
+  benchmark->Args({10000, THREADS})->ArgNames({"elements", "threads"})->UseRealTime()->Unit(benchmark::kMicrosecond);
 }
 }// namespace
 
 // clang-format off: name/style becomes the name of the benchmark, including any spaces
-#define COMPARE_PARALLEL(task, name)                                   \
-  BENCHMARK_CAPTURE(run, name/loop, loop##task)->Apply(oneThread);     \
-  BENCHMARK_CAPTURE(run, name/threads, threads##task)->Apply(severalThreads); \
-  BENCHMARK_CAPTURE(run, name/stream, stream##task)->Apply(severalThreads)
-
-COMPARE_PARALLEL(Sum, sum);
-#ifdef _OPENMP
-BENCHMARK_CAPTURE(run, sum/openmp, openmpSum)->Apply(severalThreads);
-#endif
-COMPARE_PARALLEL(Vector, vector);
-COMPARE_PARALLEL(Groups, groups);
+#define COMPARE(style, task, name)                                                               \
+  BENCHMARK_CAPTURE(run, name/style, style##task)->Apply(oneThread);                             \
+  BENCHMARK_CAPTURE(run, name/style-parallel, style##Parallel##task)->Apply(severalThreads);     \
+  BENCHMARK_CAPTURE(run, name/style, style##task)->Apply(fewElements<1>);                        \
+  BENCHMARK_CAPTURE(run, name/style-parallel, style##Parallel##task)->Apply(fewElements<8>)
 // clang-format on
+
+COMPARE(loop, Chain, chain);
+COMPARE(stream, Chain, chain);
+COMPARE(loop, Sum, sum);
+COMPARE(stream, Sum, sum);
+COMPARE(loop, Vector, vector);
+COMPARE(stream, Vector, vector);
+COMPARE(loop, Groups, groups);
+COMPARE(stream, Groups, groups);
+#ifdef HAS_RANGES
+COMPARE(ranges, Chain, chain);
+COMPARE(ranges, Sum, sum);
+COMPARE(ranges, Vector, vector);
+#endif

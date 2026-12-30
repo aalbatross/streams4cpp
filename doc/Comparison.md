@@ -2,6 +2,7 @@
 The same task can be written as a `for` loop, with C++20 ranges or with streams4cpp. This page compares their speed,
 their correctness pitfalls and when to choose which.
 
+### Sequential
 ```cpp
 // for loop
 size_t sum = 0;
@@ -20,6 +21,52 @@ for (size_t element : data | std::views::transform(triple) | std::views::filter(
 
 // streams4cpp
 size_t sum = Stream<size_t>(data.begin(), data.end()).map(triple).filter(isEven).map(increment).sum();
+```
+
+### Parallel
+Loops and ranges have no support for several threads, so you have to divide the data, start the threads and combine the
+results. Both need this function:
+```cpp
+template<typename Work>
+void onThreads(size_t threads, size_t size, const Work &work) {
+  std::vector<std::thread> running;
+  for (size_t i = 0; i < threads; i++) {
+    running.emplace_back([&work, i, first = size * i / threads, last = size * (i + 1) / threads] { work(i, first, last); });
+  }
+  for (auto &thread : running) {
+    thread.join();
+  }
+}
+```
+
+```cpp
+// for loop
+std::vector<size_t> sums(8);
+onThreads(8, data.size(), [&](size_t index, size_t first, size_t last) {
+  size_t sum = 0;
+  for (size_t i = first; i < last; i++) {
+    const size_t tripled = data[i] * 3;
+    if (tripled % 2 == 0) {
+      sum += tripled + 1;
+    }
+  }
+  sums[index] = sum;
+});
+size_t sum = std::accumulate(sums.begin(), sums.end(), size_t{0});
+
+// C++20 ranges
+std::vector<size_t> sums(8);
+onThreads(8, data.size(), [&](size_t index, size_t first, size_t last) {
+  size_t sum = 0;
+  for (size_t element : std::span(data).subspan(first, last - first) | std::views::transform(triple) | std::views::filter(isEven) | std::views::transform(increment)) {
+    sum += element;
+  }
+  sums[index] = sum;
+});
+size_t sum = std::accumulate(sums.begin(), sums.end(), size_t{0});
+
+// streams4cpp
+size_t sum = Stream<size_t>(data.begin(), data.end()).parallel(8).map(triple).filter(isEven).map(increment).sum();
 ```
 
 ## In Short
@@ -140,57 +187,70 @@ Limiting, combining and grouping 1 million elements, in milliseconds:
 | `map`, `filter`, `map`, sum | **8** | 12 | 87 |
 | `map`, `filter`, collect into a vector | **69** | 77 | 87 |
 
-<a name="with-several-threads"></a>
+<a name="sequential-and-parallel"></a>
 
-### With Several Threads
-Elapsed time instead of CPU time, on the same machines. The slow function takes 5 to 12 nanoseconds per element on the Mac and 70 on
-the Xeon. The source is [benchmark_comparison_parallel.b.cpp](https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_comparison_parallel.b.cpp).
-Ranges are missing because a chain of views cannot use several threads.
+### Sequential and Parallel
+Elapsed time instead of CPU time, on the same machines. Loops and ranges use the function `onThreads` from above. For 1 million
+elements, the slow function takes 5 to 13 milliseconds on the Mac and 70 on the Xeon. The fastest sequential and the fastest parallel versions are in
+bold. The source is
+[benchmark_comparison_parallel.b.cpp](https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_comparison_parallel.b.cpp).
 
 1 million elements on the Mac, in milliseconds:
 
-| Task | `for` loop, 1 thread | Own threads, 8 | `parallel(8)` | Own threads, 14 | `parallel(14)` |
-|---|---:|---:|---:|---:|---:|
-| Slow `map`, sum | 4.93 | **0.78** | 1.77 | **0.77** | 1.44 |
-| Slow `map`, `filter`, collect into a vector in order | 11.52 | 1.84 | 1.81 | 1.88 | **1.51** |
-| Average per key, 10 keys | 1.96 | 0.45 | 0.28 | 0.56 | **0.24** |
+| Task | `for` loop | C++20 ranges | streams4cpp | `for` loop, 8 threads | C++20 ranges, 8 threads | streams4cpp, `parallel(8)` |
+|---|---:|---:|---:|---:|---:|---:|
+| `map`, `filter`, `map`, sum | **0.20** | 0.29 | 0.38 | **0.09** | 0.10 | 0.09 |
+| Slow `map`, sum | **4.91** | **4.89** | 13.42 | **0.78** | **0.78** | 1.88 |
+| Slow `map`, `filter`, collect into a vector in order | **11.55** | 18.21 | **11.72** | **1.84** | 2.82 | **1.80** |
+| Average per key, 10 keys | 2.14 | n/a | **1.98** | 0.42 | n/a | **0.28** |
 
 1 million elements on the Xeon with GCC, in milliseconds:
 
-| Task | `for` loop, 1 thread | Own threads, 8 | OpenMP, 8 | `parallel(8)` | Own threads, 112 | OpenMP, 112 | `parallel(112)` |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Slow `map`, sum | 70.95 | 24.89 | 9.16 | 10.68 | 7.69 | **1.20** | 1.51 |
-| Slow `map`, `filter`, collect into a vector in order | 78.23 | 27.24 | n/a | 22.73 | 10.56 | n/a | **3.08** |
-| Average per key, 10 keys | 9.87 | 5.04 | n/a | 1.98 | 4.96 | n/a | **0.44** |
+| Task | `for` loop | C++20 ranges | streams4cpp | `for` loop, 8 threads | C++20 ranges, 8 threads | streams4cpp, `parallel(8)` |
+|---|---:|---:|---:|---:|---:|---:|
+| `map`, `filter`, `map`, sum | 1.24 | **0.54** | 1.26 | 1.15 | 0.54 | **0.21** |
+| Slow `map`, sum | **72.46** | **72.43** | **73.98** | 24.33 | 24.19 | **23.03** |
+| Slow `map`, `filter`, collect into a vector in order | **76.60** | 109.76 | **73.65** | 26.93 | 32.31 | **22.99** |
+| Average per key, 10 keys | 10.08 | n/a | **5.55** | 4.90 | n/a | **2.04** |
+
+1 million elements with all 112 threads of the Xeon, in milliseconds:
+
+| Task | `for` loop, 112 threads | C++20 ranges, 112 threads | streams4cpp, `parallel(112)` |
+|---|---:|---:|---:|
+| `map`, `filter`, `map`, sum | 5.71 | 4.70 | **0.41** |
+| Slow `map`, sum | 7.61 | 8.66 | **1.45** |
+| Slow `map`, `filter`, collect into a vector in order | 12.41 | 16.05 | **3.57** |
+| Average per key, 10 keys | 5.05 | n/a | **0.44** |
 
 10,000 elements on the Mac, in microseconds:
 
-| Task | `for` loop, 1 thread | Own threads, 8 | `parallel(8)` |
-|---|---:|---:|---:|
-| Slow `map`, sum | **49** | 65 | **50** |
-| Slow `map`, `filter`, collect into a vector in order | 118 | 88 | **55** |
-| Average per key, 10 keys | **20** | 58 | 46 |
+| Task | `for` loop | C++20 ranges | streams4cpp | `for` loop, 8 threads | C++20 ranges, 8 threads | streams4cpp, `parallel(8)` |
+|---|---:|---:|---:|---:|---:|---:|
+| `map`, `filter`, `map`, sum | **2.0** | 2.8 | 4.0 | 46 | 55 | **41** |
+| Slow `map`, sum | **49** | **49** | 124 | 66 | 65 | **49** |
+| Slow `map`, `filter`, collect into a vector in order | **118** | 184 | **117** | 91 | 97 | **54** |
+| Average per key, 10 keys | 22 | n/a | **20** | 63 | n/a | **46** |
 
-The effort differs more than the speed. Lines of code of each function in the source:
+Lines of code of each function in the source:
 
-| Task | `for` loop, 1 thread | Own threads | OpenMP | streams4cpp |
-|---|---:|---:|---:|---:|
-| Slow `map`, sum | 7 | 11 | 8 | 1 |
-| Slow `map`, `filter`, collect into a vector in order | 10 | 18 | n/a | 1 |
-| Average per key, 10 keys | 9 | 20 | n/a | 1 |
+| Task | `for` loop | C++20 ranges | streams4cpp | `for` loop, parallel | C++20 ranges, parallel | streams4cpp, parallel |
+|---|---:|---:|---:|---:|---:|---:|
+| `map`, `filter`, `map`, sum | 10 | 7 | 1 | 14 | 11 | 1 |
+| Slow `map`, sum | 7 | 7 | 1 | 11 | 11 | 1 |
+| Slow `map`, `filter`, collect into a vector in order | 10 | 5 | 1 | 18 | 13 | 1 |
+| Average per key, 10 keys | 9 | n/a | 1 | 20 | n/a | 1 |
 
-Own threads also need the 9 lines that divide the data and start the threads, and grouping with loops 7 more lines for the averages.
-None of the loops handle exceptions, which `parallel()` does.
+The parallel loops and ranges also need the 9 lines of `onThreads`, and grouping with loops 7 more lines for the averages. They do not
+handle exceptions, which `parallel()` does.
 
-The time of OpenMP with 112 threads varied by 86% between runs, all other times by at most 26%.
-
-- **Own threads sum fastest on the Mac.** The compiler vectorizes the slow function in that loop, but not in the parallel stream.
-- **OpenMP is the best choice for a simple sum** where the compiler supports it, and takes a single extra line. It has no
-  equally simple answer for filtering in order and for grouping, so there are no results for these.
-- **`parallel()` wins grouping** on both machines, and everything except the sum with OpenMP on the Xeon. It keeps its threads for
-  the next stream instead of starting new ones, and hands out the work in small parts, so a slow thread holds up less.
-- **Threads do not pay off for little work.** With 10,000 elements, a single thread sums as fast as `parallel(8)` on the Mac and
-  groups more than twice as fast.
+- **Parallel streams are the fastest or close to it, except for the slow sum on the Mac.** There, loops and ranges take less than half the
+  time, with one thread and with several: the compiler vectorizes the slow function for them, but not in a stream.
+- **`parallel()` gains most with many threads.** It keeps its threads for the next stream instead of starting new ones, and hands out the
+  work in small parts, so a slow thread holds up less. Starting 112 threads takes longer than the cheap sum itself.
+- **Ranges are the slowest when a slow `map` is followed by a `filter`**, as they call the slow function again for every element that passes.
+- **Threads do not pay off for little work.** With 10,000 elements on the Mac, one thread is much faster for the cheap sum and for
+  grouping.
+- The Xeon is shared with others. Its times with 8 threads can differ by a factor of two between runs.
 
 <a name="what-ranges-offer"></a>
 
@@ -224,7 +284,9 @@ streams4cpp has all of them with C++17.
 | Source destroyed before use | Hard to get wrong: runs immediately | Undefined behavior: views refer to the source | Undefined behavior: streams refer to the source |
 | Source grows before use | Safe, if it does not grow during the loop | Safe for views of the container itself | Undefined behavior: streams hold its iterators |
 | Calls of the `map` function | Once per element | Again for elements that pass a later `filter` | Once per element |
-| Reading more than needed | Never | Never | `Stream` may process a chunk of up to 2,048 elements, `UBStream` never does |
+| The first matches of an endless source | Up to you | `filter` with `take` searches for one match more, and never ends if there is none | `limit` ends after the last one |
+| Source changes between two runs | Reads it again | `filter` starts at its old first match, even if that does not match any more | Reads it again |
+| Reading more than needed | Never | One match ahead, see above | `Stream` may process a chunk of up to 2,048 elements, `UBStream` never does |
 | Combining sequences of different length | Reads past the end of the shorter one, unless you check | `zip` ends with the shorter one | `zipWith` ends with the shorter one |
 | Last group is incomplete | Easy to forget | `chunk` returns it | `buffer` returns it, `fixed` leaves it out |
 | Largest of no elements | Up to you | `std::ranges::max` is undefined behavior | Empty `std::optional` |
@@ -246,33 +308,19 @@ auto broken() {
 
 | | `for` loop | C++20 ranges | streams4cpp |
 |---|---|---|---|
-| How | Start threads, divide the data and combine the results yourself, or use OpenMP for simple loops, which Apple clang does not include | Not for a chain of views. The parallel algorithms of C++17 work on iterators, and are missing in the library of Apple clang. C++26 adds them for ranges, but not for those with a `filter` | `parallel()`, for vectors and arrays |
-| Order of the results | Up to you | n/a | The same as without `parallel()` |
-| Exceptions | Terminate the program unless caught in every thread | n/a | Passed on to the calling thread |
-| Your functions | Must not modify shared data without synchronization | n/a | The same, except for `forEach`, which runs on the calling thread |
+| How | Start threads, divide the data and combine the results yourself | The same, with a chain for every thread. C++26 adds parallel algorithms for ranges, but not for those with a `filter` | `parallel()`, for vectors and arrays |
+| Order of the results | Up to you | Up to you | The same as without `parallel()` |
+| Exceptions | Terminate the program unless caught in every thread | The same | Passed on to the calling thread |
+| Your functions | Must not modify shared data without synchronization | The same | The same, except for `forEach`, which runs on the calling thread |
 
-See [With Several Threads](#with-several-threads) for timings, and [the benchmarks](Benchmark.md) for the speedup of more operations.
-
-### Fixed Issues
-Versions up to commit `4477ec2` have these problems:
-
-| Issue | Effect |
-|---|---|
-| `joining`, `minBy`, `maxBy`, `reducing` and `groupingBy` kept references to their parameters | Undefined behavior when the collector ran |
-| `joining`, and `groupingBy` or `partitioningBy` with a downstream collector, on empty input | Undefined behavior |
-| `UBStream::limit` on a source without an end | Never returned |
-| A second `map` was checked against the type of the source instead of the first result | Valid chains did not compile |
-| `collectors.h` used `std::optional` without including it | Did not compile with GCC 15 when included first |
-| Copies of `Stream::View` and `ListIteratorView` referred to the elements of the original | Undefined behavior when the original was gone |
-| `Collectors::toContainer` kept a reference to the container passed to it | Undefined behavior when given a temporary |
-| Benchmarks counted the elements of a single iteration | Reported about 1.5M elements per second for everything |
+See [Sequential and Parallel](#sequential-and-parallel) for timings, and [the benchmarks](Benchmark.md) for the speedup of more operations.
 
 ## Pros and Cons
 
 | | Pros | Cons |
 |---|---|---|
 | `for` loop | Fastest for simple work, no setup cost, easy to debug, full control over early exit | Steps get entangled, grouping, joining and several threads need boilerplate |
-| C++20 ranges | Standard, lazy, no setup allocation, stops exactly when needed | Needs C++20 and for many operations C++23, which not every library has, no grouping by key, one thread per chain, `filter` can repeat work, slower than a loop in some chains, long error messages |
+| C++20 ranges | Standard, lazy, no setup allocation, stops exactly when needed | Needs C++20 and for many operations C++23, which not every library has, no grouping by key, no support for several threads, `filter` can repeat work, slower than a loop in some chains, long error messages |
 | streams4cpp | Works with C++17, collectors for grouping, partitioning and joining, windows, combining streams, several threads with `parallel()`, a stream can be run repeatedly, every chain converts to a simple type to return or store | Extra dependency, setup cost per stream, every chain has its own type unless you name a simple one, operations of `Stream` write to a buffer in between, `Stream` is not suited to interactive sources, holds iterators to the source |
 
 ## Running the Comparison
@@ -281,7 +329,7 @@ Versions up to commit `4477ec2` have these problems:
 % ./release/benchmark/streams4cpp.compare.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true
 ```
 Compilers without C++20 ranges build it with the loops and streams only. The comparison with several threads is a separate
-program, which includes OpenMP if CMake finds it:
+program:
 ```commandline
 % cmake --build release/. --target streams4cpp.compare.parallel.b
 % ./release/benchmark/streams4cpp.compare.parallel.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true
