@@ -42,9 +42,14 @@ class Collector {
 
   template<typename T>
   auto apply(std::vector<T> &input) const {
+    return apply(input.begin(), input.end());
+  }
+
+  template<typename Iter>
+  auto apply(Iter begin, Iter end) const {
     auto container = dSupplier_();
-    for (T &item : input) {
-      dAccumulator_(container, item);
+    for (; begin != end; ++begin) {
+      dAccumulator_(container, *begin);
     }
     return dFinisher_(container);
   }

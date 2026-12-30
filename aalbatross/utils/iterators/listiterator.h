@@ -3,7 +3,11 @@
 
 #include "iterator.h"
 
+#include <memory>
 #include <optional>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 namespace aalbatross::utils::iterators {
 /**
@@ -67,7 +71,27 @@ struct ListIterator : public Iterator<T> {
     return result;
   }
 
+  /**
+   * \fn std::pair<const T *, std::size_t> remainingSpan()
+   * \brief view the remaining elements in place when iterating over an array or vector.
+   * @return first element and count, or a null pointer if empty or not contiguous
+   */
+  std::pair<const T *, std::size_t> remainingSpan() override {
+    if constexpr (IS_CONTIGUOUS) {
+      if (dCurrent_ != dEnd_) {
+        const std::pair<const T *, std::size_t> span{std::addressof(*dCurrent_), static_cast<std::size_t>(dEnd_ - dCurrent_)};
+        dCurrent_ = dEnd_;
+        return span;
+      }
+    }
+    return {nullptr, 0};
+  }
+
  private:
+  // vector<bool> packs its elements, so there is no bool to point to
+  static constexpr bool IS_CONTIGUOUS = std::is_same_v<Iter, T *> || std::is_same_v<Iter, const T *>
+      || (!std::is_same_v<T, bool> && (std::is_same_v<Iter, typename std::vector<T>::iterator> || std::is_same_v<Iter, typename std::vector<T>::const_iterator>));
+
   Iter dBegin_;
   Iter dEnd_;
   Iter dCurrent_;

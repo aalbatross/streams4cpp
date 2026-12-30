@@ -70,20 +70,12 @@ struct Stream {
       : dMapper_(std::move(mapper)), dSource_(source) {}
 
   explicit Stream(std::shared_ptr<iterators::Iterator<S>> &&source) : dSource_(std::forward<std::shared_ptr<iterators::Iterator<S>>>(source)) {
-    std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> mapper =
-        [](iterators::Iterator<S> &source) {
-          return std::make_unique<iterators::ListIteratorView<std::vector<S>>>(source.remaining());
-        };
-    dMapper_ = mapper;
+    static_assert(std::is_same_v<T, S>, "a stream without a mapper yields the elements of its source");
   }
 
   template<typename Iter>
   explicit Stream(Iter &&begin, Iter &&end) : dSource_(std::make_shared<iterators::ListIterator<Iter>>(std::forward<Iter>(begin), std::forward<Iter>(end))) {
-    std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> mapper =
-        [](iterators::Iterator<S> &source) {
-          return std::make_unique<iterators::ListIteratorView<std::vector<S>>>(source.remaining());
-        };
-    dMapper_ = mapper;
+    static_assert(std::is_same_v<T, S>, "a stream without a mapper yields the elements of its source");
   }
 
   /**
@@ -183,7 +175,7 @@ struct Stream {
     using E = typename std::invoke_result<Fun, S>::type;
     std::function<std::unique_ptr<iterators::Iterator<E>>(iterators::Iterator<S> &)> newMapper =
         [mapper, *this](iterators::Iterator<S> &source) {
-          auto input = dMapper_(source)->release();
+          auto input = elementsOf(source);
           std::vector<E> result;
           result.reserve(input.size());
           for (auto &&element : input) {
@@ -203,7 +195,7 @@ struct Stream {
   Stream<T, S> filter(std::function<bool(T)> predicate) {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this, predicate](iterators::Iterator<S> &source) {
-          auto input = dMapper_(source)->release();
+          auto input = elementsOf(source);
           std::vector<T> result;
           for (auto &&element : input) {
             if (predicate(element)) {
@@ -224,7 +216,7 @@ struct Stream {
   Stream<T, S> limit(const size_t count) {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this, count](iterators::Iterator<S> &source) {
-          auto input = dMapper_(source)->release();
+          auto input = elementsOf(source);
           while (input.size() > count) {
             input.pop_back();
           }
@@ -242,7 +234,7 @@ struct Stream {
   Stream<T, S> skip(const size_t count) {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this, count](iterators::Iterator<S> &source) {
-          auto input = dMapper_(source)->release();
+          auto input = elementsOf(source);
           const auto first = std::next(input.begin(), std::min(count, input.size()));
           std::vector<T> result(std::make_move_iterator(first), std::make_move_iterator(input.end()));
           return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(result));
@@ -259,7 +251,7 @@ struct Stream {
   Stream<T, S> sorted(std::function<int(T, T)> comparator) {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this, comparator](iterators::Iterator<S> &source) {
-          auto input = dMapper_(source)->release();
+          auto input = elementsOf(source);
           std::sort(input.begin(), input.end(), comparator);
           return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(input));
         };
@@ -273,7 +265,7 @@ struct Stream {
   Stream<T, S> distinct() {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this](iterators::Iterator<S> &source) {
-          auto input = dMapper_(source)->release();
+          auto input = elementsOf(source);
           std::set<T> result;
           for (auto &&element : input) {
             result.emplace(std::move(element));
@@ -290,7 +282,7 @@ struct Stream {
   Stream<T, S> reverse() {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this](iterators::Iterator<S> &source) {
-          auto input = dMapper_(source)->release();
+          auto input = elementsOf(source);
           std::reverse(input.begin(), input.end());
           return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(input));
         };
@@ -331,6 +323,15 @@ struct Stream {
 
   template<typename Supplier, typename Accumulator, typename Finisher>
   auto collect(Collector<Supplier, Accumulator, Finisher> &&collector) {
+    using State = std::decay_t<std::invoke_result_t<const Supplier &>>;
+    if constexpr (std::is_same_v<T, S> && std::is_invocable_v<const Accumulator &, State &, const T &>) {
+      if (!dMapper_) {
+        dSource_->reset();
+        if (const auto [first, count] = dSource_->remainingSpan(); first != nullptr) {
+          return collector.apply(first, first + count);
+        }
+      }
+    }
     std::vector<T> vec = toVector();
     return collector.apply(vec);
   }
@@ -344,7 +345,7 @@ struct Stream {
    */
   T reduce(T identity, std::function<T(T, T)> binaryAccumulator) {
     dSource_->reset();
-    auto result = dMapper_(*dSource_)->release();
+    auto result = elementsOf(*dSource_);
     T output = identity;
     for (auto &&element : result) {
       output = binaryAccumulator(output, std::move(element));
@@ -358,7 +359,7 @@ struct Stream {
    */
   size_t count() {
     dSource_->reset();
-    auto result = dMapper_(*dSource_)->release();
+    auto result = elementsOf(*dSource_);
     return result.size();
   }
 
@@ -371,7 +372,7 @@ struct Stream {
   template<typename Consumer>
   void forEach(Consumer &&consumer) {
     dSource_->reset();
-    auto result = dMapper_(*dSource_)->release();
+    auto result = elementsOf(*dSource_);
     for (auto &&element : result) {
       consumer(T(std::move(element)));
     }
@@ -425,10 +426,20 @@ struct Stream {
   std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> dMapper_;
   std::shared_ptr<iterators::Iterator<S>> dSource_;
 
+  /// Run the pipeline. dMapper_ is empty when the stream has no intermediate operation.
+  std::vector<T> elementsOf(iterators::Iterator<S> &source) const {
+    if constexpr (std::is_same_v<T, S>) {
+      if (!dMapper_) {
+        return source.remaining();
+      }
+    }
+    return dMapper_(source)->release();
+  }
+
   template<typename Container>
   inline auto to() {
     dSource_->reset();
-    auto elements = dMapper_(*dSource_)->release();
+    auto elements = elementsOf(*dSource_);
     if constexpr (std::is_same_v<Container, std::vector<T>>) {
       return elements;
     } else {
@@ -439,7 +450,7 @@ struct Stream {
   template<typename Container>
   inline auto toSetImpl() {
     dSource_->reset();
-    auto elements = dMapper_(*dSource_)->release();
+    auto elements = elementsOf(*dSource_);
     Container result;
     for (auto &&element : elements) {
       result.emplace(std::move(element));

@@ -4,7 +4,13 @@
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
+#include <array>
+#include <cmath>
+#include <deque>
+#include <list>
 #include <ostream>
+#include <string>
+#include <vector>
 namespace aalbatross::utils::test {
 enum BlogPostType {
   NEWS,
@@ -194,6 +200,54 @@ TEST(GroupingByFixture, AggregatingMultipleAttributesGroupedResult) {
   EXPECT_EQ(groupedBy["author-1"].postCount, 4);
   EXPECT_EQ(groupedBy["author-2"].postCount, 4);
   EXPECT_EQ(groupedBy["author-3"].postCount, 2);
+}
+
+TEST(StreamCollectFixture, EmptySource) {
+  std::vector<int> empty;
+  streams::Stream<int> stream(empty.begin(), empty.end());
+  auto isEven = [](int element) { return element % 2 == 0; };
+
+  EXPECT_EQ(stream.collect(streams::Collectors::counting()), 0);
+  EXPECT_EQ(stream.collect(streams::Collectors::summingLong([](int element) { return element; })), 0);
+  EXPECT_TRUE(std::isnan(stream.collect(streams::Collectors::averaging())));
+  EXPECT_TRUE(stream.collect(streams::Collectors::groupingBy<int>(isEven)).empty());
+  EXPECT_TRUE(stream.collect(streams::Collectors::groupingBy<int>(isEven, streams::Collectors::counting())).empty());
+  EXPECT_TRUE(stream.collect(streams::Collectors::groupingByOrdered<int>(isEven, streams::Collectors::counting())).empty());
+  EXPECT_TRUE(stream.collect(streams::Collectors::partitioningBy<int>(isEven)).empty());
+  EXPECT_TRUE(stream.collect(streams::Collectors::partitioningBy<int>(isEven, streams::Collectors::counting())).empty());
+
+  std::vector<std::string> noStrings;
+  EXPECT_EQ(streams::Stream<std::string>(noStrings.begin(), noStrings.end()).collect(streams::Collectors::joining(",", "[", "]")), "[]");
+}
+
+TEST(StreamCollectFixture, PartitionHasOnlySeenSides) {
+  std::vector data{2, 4, 6};
+  streams::Stream<int> stream(data.begin(), data.end());
+  auto result = stream.collect(streams::Collectors::partitioningBy<int>([](int element) { return element % 2 == 0; }, streams::Collectors::counting()));
+  EXPECT_THAT(result, ::testing::ElementsAre(::testing::Pair(true, 3)));
+}
+
+template<typename Container>
+void expectRepeatableCollect(Container data) {
+  const Container original = data;
+  streams::Stream<int> stream(data.begin(), data.end());
+  // twice: a terminal operation must rewind the source and leave it unchanged
+  for (int i = 0; i < 2; i++) {
+    EXPECT_THAT(stream.collect(streams::Collectors::toVector<int>()), ::testing::ElementsAre(3, 1, 2));
+    EXPECT_EQ(stream.map([](int element) { return element * 2; }).collect(streams::Collectors::summingLong([](int element) { return element; })), 12);
+    EXPECT_EQ(stream.count(), 3);
+  }
+  EXPECT_EQ(data, original);
+}
+
+TEST(StreamCollectFixture, CollectFromAnySource) {
+  expectRepeatableCollect(std::vector{3, 1, 2});
+  expectRepeatableCollect(std::array{3, 1, 2});
+  expectRepeatableCollect(std::deque{3, 1, 2});
+  expectRepeatableCollect(std::list{3, 1, 2});
+
+  std::vector<bool> flags{true, false, true};
+  EXPECT_EQ(streams::Stream<bool>(flags.begin(), flags.end()).collect(streams::Collectors::counting()), 3);
 }
 
 }// namespace aalbatross::utils::test

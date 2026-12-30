@@ -2,7 +2,9 @@
 #define INCLUDED_STREAMS4CPP_ITERATOR_H
 
 #include <functional>
+#include <cstddef>
 #include <optional>
+#include <utility>
 #include <vector>
 namespace aalbatross::utils::iterators {
 /**
@@ -46,6 +48,14 @@ struct Iterator {
     }
     return result;
   }
+
+  /**
+   * \fn std::pair<const T *, std::size_t> remainingSpan()
+   * \brief consume the remaining elements and return a view of them, if they are contiguous in memory.
+   * The view is valid as long as the underlying container is not modified.
+   * @return first element and count, or a null pointer with nothing consumed if there is no such view
+   */
+  virtual std::pair<const T *, std::size_t> remainingSpan() { return {nullptr, 0}; }
 
   /**
    * \fn std::vector<T> release()
