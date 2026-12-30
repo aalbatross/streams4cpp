@@ -364,6 +364,91 @@ static void BM_UBStreamSlidingWindowSumming(benchmark::State &state) {
   state.SetItemsProcessed(state.iterations() * MAX);
 }
 
+// The operations below exist in both kinds of streams
+
+// MAX elements in ascending order, each value repeated the given number of times
+static std::vector<size_t> ascending(size_t repetitions) {
+  std::vector<size_t> data;
+  for (size_t i = 0; i < MAX; i++) {
+    data.emplace_back(i / repetitions);
+  }
+  return data;
+}
+
+template<typename AnyStream>
+static void BM_Sum(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_Count(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.count());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_ToSet(benchmark::State &state) {
+  auto data = shuffled(1000);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.toSet());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_TakeWhile(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.takeWhile([](size_t element) { return element < MAX - 1; }).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_SkipWhile(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.skipWhile([](size_t element) { return element < MAX / 2; }).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_Scan(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.scan(size_t{0}, [](size_t total, size_t element) { return total + element; }).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_DistinctUntilChanged(benchmark::State &state) {
+  auto data = ascending(10);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.distinctUntilChanged().sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_Peek(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  size_t seen = 0;
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.peek([&seen](size_t element) { seen += element; }).sum());
+  benchmark::DoNotOptimize(seen);
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
 // Register the function as a benchmark
 BENCHMARK(BM_StreamGroupByOnSingleColumn);
 BENCHMARK(BM_StreamGroupByCascadingWithDuplicates);
@@ -396,6 +481,22 @@ BENCHMARK(BM_UBStreamMapFilterMapSumming);
 BENCHMARK(BM_UBStreamMapLimit);
 BENCHMARK(BM_UBStreamFixedWindowSumming);
 BENCHMARK(BM_UBStreamSlidingWindowSumming);
+BENCHMARK_TEMPLATE(BM_Sum, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_Sum, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_Count, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_Count, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_ToSet, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_ToSet, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_TakeWhile, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_TakeWhile, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_SkipWhile, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_SkipWhile, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_Scan, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_Scan, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_DistinctUntilChanged, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_DistinctUntilChanged, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_Peek, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_Peek, UBStream<size_t>);
 
 int main(int argc, char *argv[]) {
   std::unique_ptr<benchmark::MemoryManager> mm(new TestMemoryManager());
