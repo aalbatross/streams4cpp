@@ -2,18 +2,18 @@
 #include <aalbatross/utils/streams/collectors.h>
 #include <aalbatross/utils/streams/stream.h>
 
-#include <gmock/gmock.h>
-#include <gtest/gtest.h>
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <deque>
+#include <gmock/gmock.h>
+#include <gtest/gtest.h>
 #include <list>
 #include <memory>
 #include <numeric>
 #include <optional>
-#include <set>
 #include <ostream>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <vector>

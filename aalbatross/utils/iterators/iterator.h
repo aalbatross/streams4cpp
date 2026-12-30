@@ -1,8 +1,8 @@
 #ifndef INCLUDED_STREAMS4CPP_ITERATOR_H
 #define INCLUDED_STREAMS4CPP_ITERATOR_H
 
-#include <functional>
 #include <cstddef>
+#include <functional>
 #include <optional>
 #include <utility>
 #include <vector>

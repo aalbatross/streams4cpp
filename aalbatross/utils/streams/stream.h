@@ -293,7 +293,7 @@ struct Stream {
    * @return new stream
    */
   Stream<T, S> sorted(std::function<int(T, T)> comparator) {
-    return Stream<T, S>(FromStage{}, dSource_, [*this, comparator](iterators::Iterator<S> &source, const Sink &sink) {
+    return Stream<T, S>(FromStage{}, dSource_, [*this, comparator = std::move(comparator)](iterators::Iterator<S> &source, const Sink &sink) {
       auto elements = elementsOf(source);
       std::sort(elements.begin(), elements.end(), comparator);
       sink(elements);

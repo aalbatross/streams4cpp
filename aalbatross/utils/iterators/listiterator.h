@@ -125,7 +125,7 @@ struct ListIterator : public Iterator<T> {
  private:
   // vector<bool> packs its elements, so there is no bool to point to
   static constexpr bool IS_CONTIGUOUS = std::is_same_v<Iter, T *> || std::is_same_v<Iter, const T *>
-      || (!std::is_same_v<T, bool> && (std::is_same_v<Iter, typename std::vector<T>::iterator> || std::is_same_v<Iter, typename std::vector<T>::const_iterator>));
+      || (!std::is_same_v<T, bool> && (std::is_same_v<Iter, typename std::vector<T>::iterator> || std::is_same_v<Iter, typename std::vector<T>::const_iterator>) );
 
   Iter dBegin_;
   Iter dEnd_;

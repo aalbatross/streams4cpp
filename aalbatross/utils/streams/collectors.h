@@ -94,7 +94,7 @@ struct Collectors final {
                                 ++state.second;
                               },
                               [](State &state) -> double {
-                                return state.first / state.second;
+                                return state.first / static_cast<double>(state.second);
                               }};
   }
 
@@ -326,8 +326,8 @@ struct Collectors final {
   static auto joining(std::string delimiter = " ", std::string prefix = "", std::string suffix = "") {
     // second is true once an element has been appended
     using State = std::pair<std::string, bool>;
-    return streams::Collector{[prefix] { return State{prefix, false}; },
-                              [delimiter](State &state, const auto &element) {
+    return streams::Collector{[prefix = std::move(prefix)] { return State{prefix, false}; },
+                              [delimiter = std::move(delimiter)](State &state, const auto &element) {
                                 if (state.second) {
                                   state.first += delimiter;
                                 }
@@ -338,7 +338,7 @@ struct Collectors final {
                                   state.first += std::string(element);
                                 }
                               },
-                              [suffix](State &state) -> std::string {
+                              [suffix = std::move(suffix)](State &state) -> std::string {
                                 state.first += suffix;
                                 return std::move(state.first);
                               }};

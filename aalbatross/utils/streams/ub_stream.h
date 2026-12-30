@@ -335,7 +335,7 @@ struct UBStream {
 
   template<typename Function>
   struct FunctionVisitor final : public iterators::Visitor<T> {
-    explicit FunctionVisitor(Function &&function) : dFunction_(std::move(function)) {}
+    explicit FunctionVisitor(Function function) : dFunction_(std::move(function)) {}
     bool accept(const T &element) override { return dFunction_(element); }
     bool accept(T &&element) override { return dFunction_(std::move(element)); }
 
@@ -348,7 +348,7 @@ struct UBStream {
   /// Pass the elements of this stream to a function until it returns false.
   template<typename Function>
   void visit(Source &source, Function &&function) const {
-    FunctionVisitor<std::decay_t<Function>> visitor(std::move(function));
+    FunctionVisitor<std::decay_t<Function>> visitor(std::forward<Function>(function));
     if constexpr (std::is_same_v<T, BASE>) {
       if (!dStage_) {
         source.visitRemaining(visitor);
