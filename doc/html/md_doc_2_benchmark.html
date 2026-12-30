@@ -320,6 +320,61 @@ Results on Linux With GCC</h1>
 <td class="markdownTableBodyNone"><code>UBStream</code>: <code>sliding(10)</code>, <code>map</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">170.70   </td><td class="markdownTableBodyRight">12.40   </td><td class="markdownTableBodyRight">13.8x   </td></tr>
 </table>
 <h1><a class="anchor" id="autotoc_md5"></a>
+Operations of Stream and UBStream</h1>
+<p>Time in milliseconds for 1 million elements, as the median of 5 runs, on the two machines above. Almost all of them end with <code>sum</code>, so its row shows what remains without the operation.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Operation   </th><th class="markdownTableHeadRight">Mac, <code>Stream</code>   </th><th class="markdownTableHeadRight">Mac, <code>UBStream</code>   </th><th class="markdownTableHeadRight">Xeon, <code>Stream</code>   </th><th class="markdownTableHeadRight">Xeon, <code>UBStream</code>    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>sum</code>   </td><td class="markdownTableBodyRight">0.156   </td><td class="markdownTableBodyRight">0.709   </td><td class="markdownTableBodyRight">0.803   </td><td class="markdownTableBodyRight">1.89    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>count</code>   </td><td class="markdownTableBodyRight">0.100   </td><td class="markdownTableBodyRight">0.699   </td><td class="markdownTableBodyRight">0.353   </td><td class="markdownTableBodyRight">1.67    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>toSet</code>, 1,000 distinct values, shuffled   </td><td class="markdownTableBodyRight">25.68   </td><td class="markdownTableBodyRight">26.42   </td><td class="markdownTableBodyRight">43.44   </td><td class="markdownTableBodyRight">44.84    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>takeWhile</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">0.276   </td><td class="markdownTableBodyRight">0.969   </td><td class="markdownTableBodyRight">1.15   </td><td class="markdownTableBodyRight">2.55    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>takeUntil</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">0.282   </td><td class="markdownTableBodyRight">1.22   </td><td class="markdownTableBodyRight">1.34   </td><td class="markdownTableBodyRight">3.08    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>skipWhile</code> leaving out the first half, <code>sum</code>   </td><td class="markdownTableBodyRight">0.203   </td><td class="markdownTableBodyRight">0.960   </td><td class="markdownTableBodyRight">0.745   </td><td class="markdownTableBodyRight">2.46    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>scan</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">1.43   </td><td class="markdownTableBodyRight">1.65   </td><td class="markdownTableBodyRight">2.77   </td><td class="markdownTableBodyRight">2.57    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>distinctUntilChanged</code>, every value 10 times, <code>sum</code>   </td><td class="markdownTableBodyRight">0.642   </td><td class="markdownTableBodyRight">1.01   </td><td class="markdownTableBodyRight">1.21   </td><td class="markdownTableBodyRight">2.25    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>peek</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">0.224   </td><td class="markdownTableBodyRight">1.14   </td><td class="markdownTableBodyRight">1.20   </td><td class="markdownTableBodyRight">2.74    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>index</code>, <code>map</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">1.97   </td><td class="markdownTableBodyRight">2.21   </td><td class="markdownTableBodyRight">3.52   </td><td class="markdownTableBodyRight">5.43    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>defaultIfEmpty</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">0.160   </td><td class="markdownTableBodyRight">1.35   </td><td class="markdownTableBodyRight">0.830   </td><td class="markdownTableBodyRight">3.83    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>concatWith</code>, two halves, <code>sum</code>   </td><td class="markdownTableBodyRight">0.159   </td><td class="markdownTableBodyRight">1.26   </td><td class="markdownTableBodyRight">0.798   </td><td class="markdownTableBodyRight">3.45    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>startWith</code>, two halves, <code>sum</code>   </td><td class="markdownTableBodyRight">0.160   </td><td class="markdownTableBodyRight">1.26   </td><td class="markdownTableBodyRight">0.798   </td><td class="markdownTableBodyRight">3.43    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>zipWith</code> a second stream, <code>sum</code>   </td><td class="markdownTableBodyRight">0.528   </td><td class="markdownTableBodyRight">3.71   </td><td class="markdownTableBodyRight">2.33   </td><td class="markdownTableBodyRight">10.82    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>repeat(9)</code> of 100,000 elements, <code>sum</code>   </td><td class="markdownTableBodyRight">0.162   </td><td class="markdownTableBodyRight">1.48   </td><td class="markdownTableBodyRight">0.589   </td><td class="markdownTableBodyRight">3.86    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>range</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">0.116   </td><td class="markdownTableBodyRight">1.74   </td><td class="markdownTableBodyRight">1.06   </td><td class="markdownTableBodyRight">2.47    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>generate</code>, <code>limit</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">0.950   </td><td class="markdownTableBodyRight">1.42   </td><td class="markdownTableBodyRight">1.69   </td><td class="markdownTableBodyRight">3.66    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>buffer(10)</code>, <code>map</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">2.57   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">7.14    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>buffer(10, 5)</code>, <code>map</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">3.11   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">10.86    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>bufferUntil</code>, groups of 10, <code>map</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">1.86   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">6.29    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>bufferWhile</code>, groups of 9, <code>map</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">1.73   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">5.38   </td></tr>
+</table>
+<ul>
+<li><code>UBStream</code> passes on one element at a time. Most operations add up to 2 nanoseconds per element on the Mac and up to 4 on the Xeon, and less with <code>Stream</code>. With slower functions than these, the difference hardly matters.</li>
+<li><code>zipWith</code> of <code>Stream</code> reads the second stream into memory first, which makes it fast, but needs a stream that ends.</li>
+<li>The <code>buffer</code> operations only exist in <code>UBStream</code>.</li>
+<li>Results of the windows and buffers vary by up to 20% with GCC, depending on what else is in the same source file.</li>
+</ul>
+<h1><a class="anchor" id="autotoc_md6"></a>
 Parallel Streams</h1>
 <p>Speedup of <code>parallel()</code> over the same stream without it, for 1 million elements. Times are elapsed time, as the median of 5 runs. The slow function takes about 12 nanoseconds per element on the Mac and 70 on the Xeon. The source is <a href="https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_parallel.b.cpp">benchmark_parallel.b.cpp</a>.</p>
 <p>Apple M4 Pro, 14 cores of which 10 are fast:</p>
@@ -410,7 +465,7 @@ Parallel Streams</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Fast function, 100,000 elements   </td><td class="markdownTableBodyRight">45.4   </td><td class="markdownTableBodyRight">39.7   </td><td class="markdownTableBodyRight">146   </td><td class="markdownTableBodyRight">216   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md6"></a>
+<h1><a class="anchor" id="autotoc_md7"></a>
 Running the Benchmarks</h1>
 <p>Configure a Release build as described in the <a class="el" href="index.html#md__r_e_a_d_m_e">README</a>, then run: </p><div class="fragment"><div class="line">% cmake --build release/. --target streams4cpp.b</div>
 <div class="line">% ./release/benchmark/streams4cpp.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true</div>

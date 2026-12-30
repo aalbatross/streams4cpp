@@ -99,6 +99,11 @@ $(document).ready(function(){initNavTree('namespaceaalbatross_1_1utils_1_1stream
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_has_finish.html">HasFinish</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether an operation has to do something after the last element.  <a href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_has_finish.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_has_finish_3_01_operation_00_01_e_00_01std_1_6c1f3fe8df526f7408c16ee6d785e8d4.html">HasFinish&lt; Operation, E, std::void_t&lt; decltype(std::declval&lt; Operation &amp; &gt;().finish(std::declval&lt; iterators::Visitor&lt; E &gt; &amp; &gt;()))&gt; &gt;</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers.html">MaxCombinedByWorkers</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers_3_01_group_table_3_013f9a09622a16143280ad6b2de5707357.html">MaxCombinedByWorkers&lt; GroupTable&lt; K, State, Hash, KeyEqual, Allocator &gt; &gt;</a></td></tr>
@@ -106,6 +111,18 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers_3_01std_1_1map_3_01_kfa6c8e896c1a797f535e7edf8d3210d2.html">MaxCombinedByWorkers&lt; std::map&lt; K, State, Compare, Allocator &gt; &gt;</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers_3_01std_1_1set_3_01_tfb6a0c2d3e72ce97d806207d80b081c1.html">MaxCombinedByWorkers&lt; std::set&lt; T, Compare, Allocator &gt; &gt;</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_pulled_elements.html">PulledElements</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keeps elements until they are pulled.  <a href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_pulled_elements.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_puller.html">Puller</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives access to the elements of a stream one at a time.  <a href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_puller.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_source_puller.html">SourcePuller</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the source of a stream.  <a href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_source_puller.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_used_source.html">UsedSource</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Identifies a source that a stream reads, and tells whether it can be read at two positions at the same time.  <a href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_used_source.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_workers.html">Workers</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What a stream may run on.  <a href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_workers.html#details">More...</a><br /></td></tr>

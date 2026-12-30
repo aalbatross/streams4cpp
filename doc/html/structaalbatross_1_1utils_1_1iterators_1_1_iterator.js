@@ -9,5 +9,6 @@ var structaalbatross_1_1utils_1_1iterators_1_1_iterator =
     [ "remaining", "structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a3b2239acd8ea3996701a5683955725ff", null ],
     [ "remainingSpan", "structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#ae4c7ff9d35df95abc93fa38006c22c6e", null ],
     [ "reset", "structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a4a531f8da968de6781189c0729424aa3", null ],
+    [ "restarted", "structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#ae7d4c06a517525d031efe1f4614a364e", null ],
     [ "visitRemaining", "structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a89b99741ed3b4c52c9a1d9a9329c55c2", null ]
 ];

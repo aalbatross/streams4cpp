@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['threadpool_0',['ThreadPool',['../classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html',1,'aalbatross::utils::streams']]]
+  ['rangeiterator_0',['RangeIterator',['../structaalbatross_1_1utils_1_1iterators_1_1_range_iterator.html',1,'aalbatross::utils::iterators']]]
 ];
