@@ -1,7 +1,9 @@
 #ifndef INCLUDED_STREAMS4CPP_ITERATOR_H
 #define INCLUDED_STREAMS4CPP_ITERATOR_H
 
-#include "functional"
+#include <functional>
+#include <optional>
+#include <vector>
 namespace aalbatross::utils::iterators {
 /**
  * \class Iterator
@@ -31,6 +33,27 @@ struct Iterator {
    * \brief reset the source to start from beginning again.
    */
   virtual void reset() = 0;
+
+  /**
+   * \fn std::vector<T> remaining()
+   * \brief consume the remaining elements and return copies of them. The iterator can still be reset.
+   * @return remaining elements in iteration order
+   */
+  virtual std::vector<T> remaining() {
+    std::vector<T> result;
+    while (hasNext()) {
+      result.emplace_back(next().value());
+    }
+    return result;
+  }
+
+  /**
+   * \fn std::vector<T> release()
+   * \brief consume the remaining elements, moving them out if the iterator owns them.
+   * The iterator must not be used afterwards.
+   * @return remaining elements in iteration order
+   */
+  virtual std::vector<T> release() { return remaining(); }
 
   /**
    * \fn void forEachRemaining(std::function<void(T)> consumer)

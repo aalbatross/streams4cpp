@@ -1,6 +1,11 @@
 #ifndef INCLUDED_STREAMS4CPP_LISTITERATOR_VIEW_H_
 #define INCLUDED_STREAMS4CPP_LISTITERATOR_VIEW_H_
 #include "iterator.h"
+
+#include <optional>
+#include <type_traits>
+#include <utility>
+#include <vector>
 namespace aalbatross::utils::iterators {
 /**
  * \class ListIteratorView
@@ -16,6 +21,10 @@ template<typename Container,
 struct ListIteratorView : public Iterator<T> {
   explicit ListIteratorView(Container &storage)
       : dData_(storage), dBegin_(dData_.begin()), dEnd_(dData_.end()), dCurrent_(dData_.begin()), dLast_((dBegin_ != dEnd_) ? std::optional<T>{*(dData_.begin())} : std::optional<T>{}) {
+  }
+
+  explicit ListIteratorView(Container &&storage)
+      : dData_(std::move(storage)), dBegin_(dData_.begin()), dEnd_(dData_.end()), dCurrent_(dData_.begin()), dLast_((dBegin_ != dEnd_) ? std::optional<T>{*(dData_.begin())} : std::optional<T>{}) {
   }
 
   ListIteratorView(ListIteratorView &) = default;
@@ -60,6 +69,20 @@ struct ListIteratorView : public Iterator<T> {
     if (dBegin_ != dEnd_) {
       dLast_.emplace(*(dData_.begin()));
     }
+  }
+
+  /**
+   * \fn std::vector<T> release()
+   * \brief hand over the owned elements, without copying if nothing was consumed from a vector.
+   * @return remaining elements in iteration order
+   */
+  std::vector<T> release() override {
+    if constexpr (std::is_same_v<Container, std::vector<T>>) {
+      if (dCurrent_ == dBegin_) {
+        return std::move(dData_);
+      }
+    }
+    return this->remaining();
   }
 
  private:

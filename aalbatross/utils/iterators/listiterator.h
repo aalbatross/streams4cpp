@@ -56,6 +56,17 @@ struct ListIterator : public Iterator<T> {
    */
   inline void reset() override { dCurrent_ = dBegin_; }
 
+  /**
+   * \fn std::vector<T> remaining()
+   * \brief copy the remaining elements in bulk.
+   * @return remaining elements in iteration order
+   */
+  std::vector<T> remaining() override {
+    std::vector<T> result(dCurrent_, dEnd_);
+    dCurrent_ = dEnd_;
+    return result;
+  }
+
  private:
   Iter dBegin_;
   Iter dEnd_;

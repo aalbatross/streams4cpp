@@ -7,13 +7,17 @@
 
 #include <algorithm>
 #include <deque>
+#include <functional>
+#include <iterator>
 #include <list>
 #include <map>
 #include <memory>
 #include <optional>
 #include <set>
+#include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 namespace aalbatross::utils::streams {
 /**
@@ -68,11 +72,7 @@ struct Stream {
   explicit Stream(std::shared_ptr<iterators::Iterator<S>> &&source) : dSource_(std::forward<std::shared_ptr<iterators::Iterator<S>>>(source)) {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> mapper =
         [](iterators::Iterator<S> &source) {
-          std::vector<S> result;
-          while (source.hasNext()) {
-            result.emplace_back(source.next().value());
-          }
-          return std::make_unique<iterators::ListIteratorView<std::vector<S>>>(result);
+          return std::make_unique<iterators::ListIteratorView<std::vector<S>>>(source.remaining());
         };
     dMapper_ = mapper;
   }
@@ -81,11 +81,7 @@ struct Stream {
   explicit Stream(Iter &&begin, Iter &&end) : dSource_(std::make_shared<iterators::ListIterator<Iter>>(std::forward<Iter>(begin), std::forward<Iter>(end))) {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> mapper =
         [](iterators::Iterator<S> &source) {
-          std::vector<S> result;
-          while (source.hasNext()) {
-            result.emplace_back(source.next().value());
-          }
-          return std::make_unique<iterators::ListIteratorView<std::vector<S>>>(result);
+          return std::make_unique<iterators::ListIteratorView<std::vector<S>>>(source.remaining());
         };
     dMapper_ = mapper;
   }
@@ -187,12 +183,13 @@ struct Stream {
     using E = typename std::invoke_result<Fun, S>::type;
     std::function<std::unique_ptr<iterators::Iterator<E>>(iterators::Iterator<S> &)> newMapper =
         [mapper, *this](iterators::Iterator<S> &source) {
-          auto inter = dMapper_(source);
+          auto input = dMapper_(source)->release();
           std::vector<E> result;
-          while (inter->hasNext()) {
-            result.emplace_back(mapper(inter->next().value()));
+          result.reserve(input.size());
+          for (auto &&element : input) {
+            result.emplace_back(mapper(T(std::move(element))));
           }
-          return std::make_unique<iterators::ListIteratorView<std::vector<E>>>(result);
+          return std::make_unique<iterators::ListIteratorView<std::vector<E>>>(std::move(result));
         };
     return Stream<E, S>(dSource_, newMapper);
   }
@@ -206,15 +203,14 @@ struct Stream {
   Stream<T, S> filter(std::function<bool(T)> predicate) {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this, predicate](iterators::Iterator<S> &source) {
-          auto inter = dMapper_(source);
+          auto input = dMapper_(source)->release();
           std::vector<T> result;
-          while (inter->hasNext()) {
-            const auto element = inter->next().value();
+          for (auto &&element : input) {
             if (predicate(element)) {
-              result.emplace_back(element);
+              result.emplace_back(std::move(element));
             }
           }
-          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(result);
+          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(result));
         };
     return Stream<T, S>(dSource_, newMapper);
   }
@@ -228,14 +224,11 @@ struct Stream {
   Stream<T, S> limit(const size_t count) {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this, count](iterators::Iterator<S> &source) {
-          auto inter = dMapper_(source);
-          std::vector<T> result;
-          while (inter->hasNext()) {
-            if (result.size() < count) {
-              result.emplace_back(inter->next().value());
-            }
+          auto input = dMapper_(source)->release();
+          while (input.size() > count) {
+            input.pop_back();
           }
-          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(result);
+          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(input));
         };
     return Stream<T, S>(dSource_, newMapper);
   }
@@ -249,16 +242,10 @@ struct Stream {
   Stream<T, S> skip(const size_t count) {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this, count](iterators::Iterator<S> &source) {
-          auto inter = dMapper_(source);
-          std::vector<T> result;
-          size_t currentCount = 0;
-          while (inter->hasNext()) {
-            if (currentCount >= count) {
-              result.emplace_back(inter->next().value());
-            }
-            currentCount++;
-          }
-          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(result);
+          auto input = dMapper_(source)->release();
+          const auto first = std::next(input.begin(), std::min(count, input.size()));
+          std::vector<T> result(std::make_move_iterator(first), std::make_move_iterator(input.end()));
+          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(result));
         };
     return Stream<T, S>(dSource_, newMapper);
   }
@@ -272,13 +259,9 @@ struct Stream {
   Stream<T, S> sorted(std::function<int(T, T)> comparator) {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this, comparator](iterators::Iterator<S> &source) {
-          auto inter = dMapper_(source);
-          std::vector<T> result;
-          while (inter->hasNext()) {
-            result.emplace_back(inter->next().value());
-          }
-          std::sort(result.begin(), result.end(), comparator);
-          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(result);
+          auto input = dMapper_(source)->release();
+          std::sort(input.begin(), input.end(), comparator);
+          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(input));
         };
     return Stream<T, S>(dSource_, newMapper);
   }
@@ -290,12 +273,12 @@ struct Stream {
   Stream<T, S> distinct() {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this](iterators::Iterator<S> &source) {
-          auto inter = dMapper_(source);
+          auto input = dMapper_(source)->release();
           std::set<T> result;
-          while (inter->hasNext()) {
-            result.emplace(inter->next().value());
+          for (auto &&element : input) {
+            result.emplace(std::move(element));
           }
-          return std::make_unique<iterators::ListIteratorView<std::set<T>>>(result);
+          return std::make_unique<iterators::ListIteratorView<std::set<T>>>(std::move(result));
         };
     return Stream<T, S>(dSource_, newMapper);
   }
@@ -307,13 +290,9 @@ struct Stream {
   Stream<T, S> reverse() {
     std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
         [*this](iterators::Iterator<S> &source) {
-          auto inter = dMapper_(source);
-          std::vector<T> result;
-          while (inter->hasNext()) {
-            result.emplace_back(inter->next().value());
-          }
-          std::reverse(result.begin(), result.end());
-          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(result);
+          auto input = dMapper_(source)->release();
+          std::reverse(input.begin(), input.end());
+          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(input));
         };
     return Stream<T, S>(dSource_, newMapper);
   }
@@ -352,7 +331,7 @@ struct Stream {
 
   template<typename Supplier, typename Accumulator, typename Finisher>
   auto collect(Collector<Supplier, Accumulator, Finisher> &&collector) {
-    std::vector<T> vec = std::move(toVector());
+    std::vector<T> vec = toVector();
     return collector.apply(vec);
   }
 
@@ -365,10 +344,10 @@ struct Stream {
    */
   T reduce(T identity, std::function<T(T, T)> binaryAccumulator) {
     dSource_->reset();
-    auto result = dMapper_(*dSource_);
+    auto result = dMapper_(*dSource_)->release();
     T output = identity;
-    while (result->hasNext()) {
-      output = binaryAccumulator(output, result->next().value());
+    for (auto &&element : result) {
+      output = binaryAccumulator(output, std::move(element));
     }
     return output;
   }
@@ -379,12 +358,8 @@ struct Stream {
    */
   size_t count() {
     dSource_->reset();
-    auto result = dMapper_(*dSource_);
-    size_t count = 0;
-    while (result->hasNext()) {
-      count++;
-    }
-    return count;
+    auto result = dMapper_(*dSource_)->release();
+    return result.size();
   }
 
   /**
@@ -396,9 +371,9 @@ struct Stream {
   template<typename Consumer>
   void forEach(Consumer &&consumer) {
     dSource_->reset();
-    auto result = dMapper_(*dSource_);
-    while (result->hasNext()) {
-      consumer(result->next().value());
+    auto result = dMapper_(*dSource_)->release();
+    for (auto &&element : result) {
+      consumer(T(std::move(element)));
     }
   }
 
@@ -453,21 +428,21 @@ struct Stream {
   template<typename Container>
   inline auto to() {
     dSource_->reset();
-    auto inter = dMapper_(*dSource_);
-    Container result;
-    while (inter->hasNext()) {
-      result.emplace_back(inter->next().value());
+    auto elements = dMapper_(*dSource_)->release();
+    if constexpr (std::is_same_v<Container, std::vector<T>>) {
+      return elements;
+    } else {
+      return Container(std::make_move_iterator(elements.begin()), std::make_move_iterator(elements.end()));
     }
-    return result;
   }
 
   template<typename Container>
   inline auto toSetImpl() {
     dSource_->reset();
-    auto inter = dMapper_(*dSource_);
+    auto elements = dMapper_(*dSource_)->release();
     Container result;
-    while (inter->hasNext()) {
-      result.emplace(inter->next().value());
+    for (auto &&element : elements) {
+      result.emplace(std::move(element));
     }
     return result;
   }
