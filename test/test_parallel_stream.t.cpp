@@ -5,9 +5,12 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <future>
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
+#include <limits>
 #include <list>
+#include <memory>
 #include <mutex>
 #include <numeric>
 #include <set>
@@ -382,4 +385,203 @@ TEST(ParallelStream, exceptionsWhileCombiningReachTheCaller) {
   auto stream = Stream<int>(input.begin(), input.end()).parallel(4);
   EXPECT_THROW(stream.collect(failing()), std::runtime_error);
   EXPECT_EQ(stream.collect(Collectors::toSet<int>()).size(), 20000);
+}
+
+namespace {
+/// Keeps the only worker of a pool busy until destroyed.
+class BusyWorker {
+ public:
+  explicit BusyWorker(ThreadPool &pool) {
+    dCaller_ = std::thread([this, &pool] {
+      pool.run(2, 2, [this](size_t, const ThreadPool::Job &) {
+        dMeeting_.meet();
+        dReleased_.wait();
+        return true;
+      });
+    });
+    dMeeting_.meet();
+  }
+
+  ~BusyWorker() {
+    dRelease_.set_value();
+    dCaller_.join();
+  }
+
+ private:
+  Meeting dMeeting_{3};// the caller, the worker and the thread creating this
+  std::promise<void> dRelease_;
+  std::shared_future<void> dReleased_ = dRelease_.get_future().share();
+  std::thread dCaller_;
+};
+
+/// Collects the threads that call add().
+class ThreadIds {
+ public:
+  void add() {
+    const std::lock_guard<std::mutex> lock(dMutex_);
+    dIds_.insert(std::this_thread::get_id());
+  }
+
+  const std::set<std::thread::id> &get() const { return dIds_; }
+
+ private:
+  std::set<std::thread::id> dIds_;
+  std::mutex dMutex_;
+};
+}// namespace
+
+TEST_P(ParallelStreamTest, ownPoolGivesTheSameResults) {
+  ThreadPool pool(threads);
+  auto sequential = Stream<int>(input.begin(), input.end());
+  const auto check = [&](const auto &operation) { EXPECT_EQ(operation(sequential), operation(sequential.parallel(pool))); };
+  const auto twice = [](int x) { return x * 2L; };
+  const auto odd = [](long x) { return x % 4 == 2; };
+  check([&](auto stream) { return stream.map(twice).filter(odd).toVector(); });
+  check([&](auto stream) { return stream.map(twice).filter(odd).sum(); });
+  check([&](auto stream) { return stream.map(twice).filter(odd).count(); });
+  check([&](auto stream) { return stream.map(twice).find([](long x) { return x > 5000; }); });
+  check([&](auto stream) { return stream.map(twice).allMatch([](long x) { return x < 5000; }); });
+  check([&](auto stream) { return stream.map(twice).sorted(std::greater<>()).map(twice).toVector(); });
+  check([&](auto stream) { return stream.map(twice).skip(3).limit(50).toVector(); });
+  check([&](auto stream) { return stream.map(twice).collect(Collectors::toSet<long>()); });
+  check([&](auto stream) { return stream.map(twice).collect(Collectors::groupingBy<long>([](long x) { return x % 7; }, Collectors::counting())); });
+}
+
+TEST(ParallelStream, usesTheThreadsOfItsPool) {
+  ThreadPool pool(2);
+  auto input = numbers(1000);
+  Meeting meeting(3);
+  ThreadIds ids;
+  auto stream = Stream<int>(input.begin(), input.end());
+  const auto record = [&](int x) {
+    ids.add();
+    return x;
+  };
+  // before and after the call, and within operations that need all elements
+  EXPECT_EQ(stream.map([&](int x) {
+                    meeting.meet();
+                    return record(x);
+                  })
+                .parallel(pool)
+                .sum(),
+            499500);
+  EXPECT_EQ(meeting.threads(), 3);
+  for (int i = 0; i < 50; i++) {
+    EXPECT_EQ(stream.parallel(pool).map(record).sorted(std::less<>()).map(record).count(), 1000);
+    EXPECT_EQ(stream.parallel(pool).map(record).collect(Collectors::toSet<int>()).size(), 1000);
+  }
+  EXPECT_EQ(ids.get().size(), 3);
+  EXPECT_EQ(ids.get().count(std::this_thread::get_id()), 1);
+}
+
+TEST(ParallelStream, streamsUsingTheSamePoolShareItsLimit) {
+  ThreadPool pool(2);
+  auto input = numbers(2000);
+  ThreadIds ids;
+  std::atomic<int> correct{0};
+  std::vector<std::thread> callers;
+  for (int caller = 0; caller < 5; caller++) {
+    callers.emplace_back([&] {
+      ids.add();
+      for (int i = 0; i < 20; i++) {
+        const auto count = Stream<int>(input.begin(), input.end()).parallel(pool).filter([&](int x) {
+                                                                                   ids.add();
+                                                                                   return x % 2 == 0;
+                                                                                 })
+                               .count();
+        correct += count == 1000 ? 1 : 0;
+      }
+    });
+  }
+  for (auto &caller : callers) {
+    caller.join();
+  }
+  EXPECT_EQ(correct, 100);
+  EXPECT_LE(ids.get().size(), 5 + 2);
+}
+
+TEST(ParallelStream, theLastCallOfParallelCounts) {
+  ThreadPool none(0);
+  ThreadPool pool(1);
+  auto input = numbers(100);
+  const auto threadsOf = [&](const auto &select, size_t expected) {
+    Meeting meeting(expected);
+    select(Stream<int>(input.begin(), input.end())).map([&](int x) {
+                                                     meeting.meet();
+                                                     return x;
+                                                   })
+        .count();
+    return meeting.threads();
+  };
+  EXPECT_EQ(threadsOf([&](const auto &stream) { return stream.parallel(none); }, 1), 1);
+  EXPECT_EQ(threadsOf([&](const auto &stream) { return stream.parallel(4).parallel(none); }, 1), 1);
+  EXPECT_EQ(threadsOf([&](const auto &stream) { return stream.parallel(none).parallel(pool); }, 2), 2);
+  EXPECT_EQ(threadsOf([&](const auto &stream) { return stream.parallel(none).parallel(3); }, 3), 3);
+  EXPECT_EQ(threadsOf([&](const auto &stream) { return stream.parallel(pool).parallel(1); }, 1), 1);
+}
+
+TEST(ParallelStream, poolsAreIndependentOfEachOther) {
+  ThreadPool busy(1);
+  ThreadPool idle(1);
+  const BusyWorker worker(busy);
+  auto input = numbers(100);
+  Meeting meeting(2);
+  EXPECT_EQ(Stream<int>(input.begin(), input.end()).parallel(idle).map([&](int x) {
+                                                                    meeting.meet();
+                                                                    return x;
+                                                                  })
+                .sum(),
+            4950);
+  EXPECT_EQ(meeting.threads(), 2);
+  // without a free worker, the calling thread does everything
+  EXPECT_EQ(Stream<int>(input.begin(), input.end()).parallel(busy).sum(), 4950);
+}
+
+TEST(ParallelStream, canBeNestedInASmallPool) {
+  ThreadPool pool(1);
+  auto input = numbers(64);
+  // every thread needs its own stream, as copies share the position in the source
+  const auto makeStream = [&] { return Stream<int>(input.begin(), input.end()).parallel(pool); };
+  EXPECT_EQ(makeStream().map([&](int x) { return x * makeStream().map([](int y) { return y; }).sum(); }).sum(), 2016 * 2016);
+}
+
+TEST(ParallelStream, ownPoolSurvivesExceptions) {
+  ThreadPool pool(3);
+  auto input = numbers(1000);
+  auto stream = Stream<int>(input.begin(), input.end()).parallel(pool);
+  auto failing = stream.map([](int x) { return x >= 10 ? throw std::runtime_error(std::to_string(x)) : x; });
+  for (int i = 0; i < 20; i++) {
+    try {
+      failing.sum();
+      FAIL();
+    } catch (const std::runtime_error &error) {
+      EXPECT_STREQ(error.what(), "10");
+    }
+  }
+  EXPECT_EQ(stream.sum(), 499500);
+}
+
+TEST(ThreadPool, limitsItsThreads) {
+  EXPECT_EQ(ThreadPool(0).maxThreads(), 1);
+  EXPECT_EQ(ThreadPool(4).maxThreads(), 5);
+  EXPECT_EQ(ThreadPool(std::numeric_limits<size_t>::max()).maxThreads(), 257);
+  EXPECT_EQ(ThreadPool().maxThreads(), ThreadPool::hardwareThreads());
+
+  ThreadPool pool(1);
+  ThreadIds ids;
+  pool.run(1000, 16, [&](size_t, const ThreadPool::Job &) {
+    ids.add();
+    return true;
+  });
+  EXPECT_LE(ids.get().size(), 2);
+}
+
+TEST(ThreadPool, forgetsFinishedJobsWhileItsThreadsAreBusy) {
+  ThreadPool pool(1);
+  const auto token = std::make_shared<int>(0);
+  const BusyWorker worker(pool);
+  for (int i = 0; i < 5000; i++) {
+    pool.run(2, 2, [token](size_t, const ThreadPool::Job &) { return true; });
+  }
+  EXPECT_LT(token.use_count(), 2000);
 }

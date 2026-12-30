@@ -1,7 +1,7 @@
 var searchData=
 [
   ['tail_0',['tail',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#a37ea3f0ad0606ae9a5ee61a0a0caba2b',1,'aalbatross::utils::streams::Stream::tail()'],['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#afe762ef95d70e521bb51a6f644f5d932',1,'aalbatross::utils::streams::UBStream::tail()']]],
-  ['threadpool_1',['ThreadPool',['../classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#af7822f40b4d86d5c77b39cc79acd091d',1,'aalbatross::utils::streams::ThreadPool::ThreadPool()=default'],['../classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a3db509ad969e407c8b3d6395aa824037',1,'aalbatross::utils::streams::ThreadPool::ThreadPool(const ThreadPool &amp;)=delete']]],
+  ['threadpool_1',['ThreadPool',['../classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#af7822f40b4d86d5c77b39cc79acd091d',1,'aalbatross::utils::streams::ThreadPool::ThreadPool()=default'],['../classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a5c311f94bc4db46ca8e8d172a59b1b99',1,'aalbatross::utils::streams::ThreadPool::ThreadPool(std::size_t workers)'],['../classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a3db509ad969e407c8b3d6395aa824037',1,'aalbatross::utils::streams::ThreadPool::ThreadPool(const ThreadPool &amp;)=delete']]],
   ['tocontainer_2',['toContainer',['../structaalbatross_1_1utils_1_1streams_1_1_collectors.html#a15ef8d44a51a4929fddebd3263c23212',1,'aalbatross::utils::streams::Collectors']]],
   ['todeque_3',['toDeque',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#a5b4567e0515bde107a0c817351a94939',1,'aalbatross::utils::streams::Stream']]],
   ['tolist_4',['toList',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad644574f4c70aec870341838989565ee',1,'aalbatross::utils::streams::Stream']]],

@@ -157,7 +157,7 @@ From iterators</h2>
 <div class="line"><span class="keyword">auto</span> total = <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">streams::Stream&lt;int&gt;</a>(std::begin(array), std::end(array)).<a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a3056ce762ea6e06c418f646ec9e71ec3">sum</a>();</div>
 <div class="line"><span class="comment">// total: 6</span></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream</a></div><div class="ttdoc">A sequence of elements supporting sequential and parallel aggregate operations on bound container.</div><div class="ttdef"><b>Definition</b> stream.h:36</div></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a3056ce762ea6e06c418f646ec9e71ec3"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a3056ce762ea6e06c418f646ec9e71ec3">aalbatross::utils::streams::Stream::sum</a></div><div class="ttdeci">T sum()</div><div class="ttdoc">Sum of all the elements in this stream.</div><div class="ttdef"><b>Definition</b> stream.h:407</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a3056ce762ea6e06c418f646ec9e71ec3"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a3056ce762ea6e06c418f646ec9e71ec3">aalbatross::utils::streams::Stream::sum</a></div><div class="ttdeci">T sum()</div><div class="ttdoc">Sum of all the elements in this stream.</div><div class="ttdef"><b>Definition</b> stream.h:422</div></div>
 </div><!-- fragment --><p> A stream refers to its source and does not copy it. The container must exist as long as the stream is used.</p>
 <h2><a class="anchor" id="autotoc_md25"></a>
 From streamable collections</h2>
@@ -194,7 +194,7 @@ Keeping a copy with view</h2>
 <div class="line"><span class="keyword">auto</span> view = makeView();</div>
 <div class="line"><span class="keyword">auto</span> output = view.stream().map([](<span class="keywordtype">int</span> element) { <span class="keywordflow">return</span> element * 10; }).toVector();</div>
 <div class="line"><span class="comment">// output: {10, 20, 30}</span></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a618f2ae42a37d92f0e58b171c6e4e19e"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a618f2ae42a37d92f0e58b171c6e4e19e">aalbatross::utils::streams::Stream::view</a></div><div class="ttdeci">View view()</div><div class="ttdoc">Creates Stream View which copies internal iterator.</div><div class="ttdef"><b>Definition</b> stream.h:569</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a618f2ae42a37d92f0e58b171c6e4e19e"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a618f2ae42a37d92f0e58b171c6e4e19e">aalbatross::utils::streams::Stream::view</a></div><div class="ttdeci">View view()</div><div class="ttdoc">Creates Stream View which copies internal iterator.</div><div class="ttdef"><b>Definition</b> stream.h:584</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md28"></a>
 From a file</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -427,7 +427,7 @@ When to use it</h2>
 <div class="line">};</div>
 <div class="line"><span class="keyword">auto</span> primes = <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">streams::Stream&lt;int&gt;</a>(candidates.begin(), candidates.end()).<a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad72ee20ac0da47fd8860615be6c1c720">parallel</a>().filter(isPrime).count();</div>
 <div class="line"><span class="comment">// primes: 2262</span></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_ad72ee20ac0da47fd8860615be6c1c720"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad72ee20ac0da47fd8860615be6c1c720">aalbatross::utils::streams::Stream::parallel</a></div><div class="ttdeci">Stream&lt; T, S &gt; parallel(const size_t threads=0) const</div><div class="ttdoc">Returns a stream with the same elements that may process them on several threads. This applies to all...</div><div class="ttdef"><b>Definition</b> stream.h:113</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_ad72ee20ac0da47fd8860615be6c1c720"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad72ee20ac0da47fd8860615be6c1c720">aalbatross::utils::streams::Stream::parallel</a></div><div class="ttdeci">Stream&lt; T, S &gt; parallel(const size_t threads=0) const</div><div class="ttdef"><b>Definition</b> stream.h:113</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md52"></a>
 What runs in parallel</h2>
 <table class="markdownTable">
@@ -507,9 +507,28 @@ Exceptions</h2>
 <div class="line">}</div>
 <div class="line"><span class="comment">// message: &quot;not a number: two&quot;</span></div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md55"></a>
+Using your own thread pool</h2>
+<p>All parallel streams share one pool, which starts threads when they are first needed and reuses them. Pass a <code>ThreadPool</code> to use other threads:</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line"><a class="code hl_class" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">streams::ThreadPool</a> pool(4);</div>
+<div class="line"><a class="code hl_class" href="structaalbatross_1_1utils_1_1collection_1_1_s_vector.html">collection::SVector</a> data{1, 2, 3, 4};</div>
+<div class="line"><span class="keyword">auto</span> sum = data.<a class="code hl_function" href="structaalbatross_1_1utils_1_1collection_1_1_s_vector.html#adf25770a991ee0d95a2a02f11b562780">stream</a>().parallel(pool).map([](<span class="keywordtype">int</span> element) { <span class="keywordflow">return</span> element * element; }).sum();</div>
+<div class="line"><span class="keyword">auto</span> large = data.stream().parallel(pool).filter([](<span class="keywordtype">int</span> element) { <span class="keywordflow">return</span> element &gt; 2; }).toVector();</div>
+<div class="line"><span class="comment">// sum: 30</span></div>
+<div class="line"><span class="comment">// large: {3, 4}</span></div>
+<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_thread_pool_html"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">aalbatross::utils::streams::ThreadPool</a></div><div class="ttdoc">Threads for parallel streams. They are started when first needed, reused afterwards,...</div><div class="ttdef"><b>Definition</b> threadpool.h:28</div></div>
+</div><!-- fragment --><p>This does not make a single stream faster, but it lets you</p>
+<ul>
+<li>limit the threads of several streams together: <code>parallel(4)</code> limits only one stream, while a pool of 4 never has more than 4 threads, however many streams use it at the same time</li>
+<li>keep work apart, so that slow background work does not take threads away from other streams</li>
+<li>decide when the threads end: the destructor of the pool stops them, while the shared ones exist until the program ends.</li>
+</ul>
+<p>Each thread that runs a stream takes part in the work, in addition to the threads of the pool. A stream using a pool of 4 runs on up to 5 threads, and with <code>ThreadPool pool(0)</code> it runs on the calling thread only. If <code>parallel</code> is called more than once, the last call counts.</p>
+<p>The pool has to outlive the streams that use it. Several threads may use the same pool at the same time, but each of them needs its own stream: a stream and its copies share their position in the source.</p>
+<h2><a class="anchor" id="autotoc_md56"></a>
 Linking</h2>
 <p>Programs using streams may have to be linked with the thread library, for example with <code>-pthread</code>. The CMake target <code>streams4cpp</code> does this.</p>
-<h1><a class="anchor" id="autotoc_md56"></a>
+<h1><a class="anchor" id="autotoc_md57"></a>
 Collectors</h1>
 <p>Collectors are reductions for common tasks. They can be combined with each other, and work with <code>Stream</code> and <code>UBStream</code>. Some of the examples use these blog posts:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -529,10 +548,10 @@ Collectors</h1>
 <div class="line">    {<span class="stringliteral">&quot;First steps&quot;</span>, <span class="stringliteral">&quot;Ada&quot;</span>, GUIDE, 30},</div>
 <div class="line">    {<span class="stringliteral">&quot;Conference&quot;</span>, <span class="stringliteral">&quot;Bob&quot;</span>, NEWS, 6}};</div>
 </div><!-- fragment --><p><a class="anchor" id="group-by"></a></p>
-<h2><a class="anchor" id="autotoc_md57"></a>
+<h2><a class="anchor" id="autotoc_md58"></a>
 Group by</h2>
 <p><code>groupingByOrdered</code> returns a <code>std::map</code>, and <code>groupingBy</code> a <code>std::unordered_map</code>, which is faster if the order of the keys does not matter. The type of the elements has to be given.</p>
-<h3><a class="anchor" id="autotoc_md58"></a>
+<h3><a class="anchor" id="autotoc_md59"></a>
 Group by on Single Column</h3>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line">std::map&lt;BlogPostType, std::vector&lt;BlogPost&gt;&gt; byType = posts.stream().collect(</div>
@@ -541,7 +560,7 @@ Group by on Single Column</h3>
 <div class="line"><span class="keyword">auto</span> firstGuide = byType[GUIDE][0].title;</div>
 <div class="line"><span class="comment">// guides: 2</span></div>
 <div class="line"><span class="comment">// firstGuide: &quot;Fast loops&quot;</span></div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md59"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md60"></a>
 Group by on Several Columns</h3>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">auto</span> byTypeAndAuthor = posts.stream().collect(</div>
@@ -549,7 +568,7 @@ Group by on Several Columns</h3>
 <div class="line"><span class="keyword">auto</span> newsByAda = byTypeAndAuthor[{NEWS, <span class="stringliteral">&quot;Ada&quot;</span>}][0].title;</div>
 <div class="line"><span class="comment">// newsByAda: &quot;Release 2&quot;</span></div>
 </div><!-- fragment --><p> With <code>groupingBy</code>, such a key needs a hash function, which can be passed after the other arguments.</p>
-<h3><a class="anchor" id="autotoc_md60"></a>
+<h3><a class="anchor" id="autotoc_md61"></a>
 Process the groups</h3>
 <p>A second collector processes the elements of every group:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -567,7 +586,7 @@ Process the groups</h3>
 <div class="line">    Collectors::groupingByOrdered&lt;BlogPost&gt;([](<span class="keyword">const</span> BlogPost &amp;post) { <span class="keywordflow">return</span> post.author; },</div>
 <div class="line">                                            Collectors::mapping([](<span class="keyword">const</span> BlogPost &amp;post) { <span class="keywordflow">return</span> post.title; }, Collectors::joining(<span class="stringliteral">&quot;, &quot;</span>))));</div>
 <div class="line"><span class="comment">// titlesByAuthor: {&quot;Ada&quot;: &quot;Release 2, New laptop, First steps&quot;, &quot;Bob&quot;: &quot;Fast loops, Conference&quot;}</span></div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md61"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md62"></a>
 Cascading Group by</h3>
 <p>The second collector may group again:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -575,7 +594,7 @@ Cascading Group by</h3>
 <div class="line">    Collectors::groupingByOrdered&lt;BlogPost&gt;([](<span class="keyword">const</span> BlogPost &amp;post) { <span class="keywordflow">return</span> post.author; },</div>
 <div class="line">                                            Collectors::groupingByOrdered&lt;BlogPost&gt;([](<span class="keyword">const</span> BlogPost &amp;post) { <span class="keywordflow">return</span> post.type; }, Collectors::counting())));</div>
 <div class="line"><span class="comment">// countByAuthorAndType: {&quot;Ada&quot;: {0: 1, 1: 1, 2: 1}, &quot;Bob&quot;: {0: 1, 2: 1}}</span></div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md62"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md63"></a>
 Partitioning by</h2>
 <p>Groups by a condition, into a <code>std::unordered_map&lt;bool, ...&gt;</code>:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -590,13 +609,13 @@ Partitioning by</h2>
 <div class="line"><span class="keyword">auto</span> sides = counts.size();</div>
 <div class="line"><span class="comment">// sides: 1</span></div>
 </div><!-- fragment --><p> A side without elements is missing in the result, as in the second example, where no element is above 100.</p>
-<h2><a class="anchor" id="autotoc_md63"></a>
+<h2><a class="anchor" id="autotoc_md64"></a>
 Mapping</h2>
 <p>Applies a function before another collector, which is most useful inside of <code>groupingBy</code>:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">auto</span> authors = posts.stream().collect(Collectors::mapping([](<span class="keyword">const</span> BlogPost &amp;post) { <span class="keywordflow">return</span> post.author; }, Collectors::toSet&lt;std::string&gt;()));</div>
 <div class="line"><span class="comment">// authors: {&quot;Ada&quot;, &quot;Bob&quot;}</span></div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md64"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md65"></a>
 Collecting and Then</h2>
 <p>Applies a function to the result of another collector:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -614,7 +633,7 @@ Collecting and Then</h2>
 <div class="line"><span class="keyword">auto</span> adaBest = summaries[<span class="stringliteral">&quot;Ada&quot;</span>].best;</div>
 <div class="line"><span class="comment">// adaCount: 3</span></div>
 <div class="line"><span class="comment">// adaBest: &quot;First steps&quot;</span></div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md65"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md66"></a>
 Joining string</h2>
 <p>The parameters are the delimiter, a space by default, a prefix and a suffix:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -625,13 +644,13 @@ Joining string</h2>
 <div class="line"><span class="comment">// joined1: &quot;apple boy cat&quot;</span></div>
 <div class="line"><span class="comment">// joined2: &quot;apple,boy,cat&quot;</span></div>
 <div class="line"><span class="comment">// joined3: &quot;[apple, boy, cat]&quot;</span></div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md66"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md67"></a>
 Counting</h2>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">auto</span> count = posts.stream().collect(Collectors::counting());</div>
 <div class="line"><span class="comment">// count: 5</span></div>
 </div><!-- fragment --><p><a class="anchor" id="summing"></a></p>
-<h2><a class="anchor" id="autotoc_md67"></a>
+<h2><a class="anchor" id="autotoc_md68"></a>
 Summing</h2>
 <p><code>summingLong</code> converts every value to <code>long</code>, and <code>summingDouble</code> to <code>double</code>:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -640,7 +659,7 @@ Summing</h2>
 <div class="line"><span class="keyword">auto</span> sum2 = data.stream().collect(Collectors::summingLong([](<span class="keywordtype">double</span> element) { <span class="keywordflow">return</span> element; }));</div>
 <div class="line"><span class="comment">// sum1: 7.5</span></div>
 <div class="line"><span class="comment">// sum2: 6</span></div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md68"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md69"></a>
 Averaging</h2>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><a class="code hl_class" href="structaalbatross_1_1utils_1_1collection_1_1_s_vector.html">collection::SVector</a> data{12, 2, 13, 4, 5};</div>
@@ -648,7 +667,7 @@ Averaging</h2>
 <div class="line"><span class="comment">// average: 7.2</span></div>
 </div><!-- fragment --><p> The average of no elements is not a number, which <code>std::isnan</code> can check.</p>
 <p><a class="anchor" id="smallest-and-largest"></a></p>
-<h2><a class="anchor" id="autotoc_md69"></a>
+<h2><a class="anchor" id="autotoc_md70"></a>
 Smallest and largest</h2>
 <p><code>minBy</code> and <code>maxBy</code> compare elements with a function. The result is empty if there are no elements, and the first one if several are equal.</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -657,7 +676,7 @@ Smallest and largest</h2>
 <div class="line"><span class="keyword">auto</span> fewest = posts.stream().collect(Collectors::minBy&lt;BlogPost&gt;(byLikes))-&gt;title;</div>
 <div class="line"><span class="comment">// most: &quot;Fast loops&quot;</span></div>
 <div class="line"><span class="comment">// fewest: &quot;Conference&quot;</span></div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md70"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md71"></a>
 Reducing</h2>
 <p>Like <a class="el" href="md_doc_2_user_guide.html#reduce">reduce</a>, but can be combined with other collectors, and used with <code>UBStream</code>:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -666,7 +685,7 @@ Reducing</h2>
 <div class="line">    [](<span class="keywordtype">int</span> element) { <span class="keywordflow">return</span> element % 2 == 0; }, Collectors::reducing&lt;int&gt;(1, [](<span class="keywordtype">int</span> a, <span class="keywordtype">int</span> b) { <span class="keywordflow">return</span> a * b; })));</div>
 <div class="line"><span class="comment">// products: {false: 15, true: 48}</span></div>
 </div><!-- fragment --><p><a class="anchor" id="collect-as-containers"></a></p>
-<h2><a class="anchor" id="autotoc_md71"></a>
+<h2><a class="anchor" id="autotoc_md72"></a>
 Collect as containers</h2>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><a class="code hl_class" href="structaalbatross_1_1utils_1_1collection_1_1_s_vector.html">collection::SVector</a> data{3, 1, 2, 3};</div>
@@ -676,7 +695,7 @@ Collect as containers</h2>
 <div class="line"><span class="comment">// vector: {3, 1, 2, 3}</span></div>
 <div class="line"><span class="comment">// set: {1, 2, 3}</span></div>
 <div class="line"><span class="comment">// descending: {3, 2, 1}</span></div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md72"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md73"></a>
 Collect as any container</h3>
 <p><code>toContainer</code> adds the elements to a copy of the given container:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -685,7 +704,7 @@ Collect as any container</h3>
 <div class="line"><span class="keyword">auto</span> extended = data.stream().collect(Collectors::toContainer(std::deque&lt;int&gt;{0, 0}));</div>
 <div class="line"><span class="comment">// list: {3, 1, 2, 3}</span></div>
 <div class="line"><span class="comment">// extended: {0, 0, 3, 1, 2, 3}</span></div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md73"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md74"></a>
 Collect as map</h3>
 <p>The parameters are functions returning the key and the value. If a key occurs several times, the last value is used, unless a third function combines them. It starts with a default value, such as 0:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -696,7 +715,7 @@ Collect as map</h3>
 <div class="line">                                                                [](<span class="keywordtype">int</span> a, <span class="keywordtype">int</span> b) { <span class="keywordflow">return</span> a + b; }));</div>
 <div class="line"><span class="comment">// lastTitle: {&quot;Ada&quot;: &quot;First steps&quot;, &quot;Bob&quot;: &quot;Conference&quot;}</span></div>
 <div class="line"><span class="comment">// likes: {&quot;Ada&quot;: 65, &quot;Bob&quot;: 46}</span></div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md74"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md75"></a>
 Write your own Collector</h2>
 <p>A <code>streams::Collector</code> consists of three functions: one creating a container, one adding an element to it, and one turning it into the result. An optional fourth function adds a container with later elements to one with earlier elements, and may run on several threads at the same time, for different containers. With it, <a class="el" href="md_doc_2_user_guide.html#parallel-streams">parallel streams</a> fill several containers at the same time. Without it, collecting takes place on the calling thread.</p>
 <p>This finds the smallest and largest element at once:</p>
@@ -722,7 +741,7 @@ Write your own Collector</h2>
 <div class="line"><span class="comment">// range: (2, 13)</span></div>
 <div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_collector_html"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">aalbatross::utils::streams::Collector</a></div><div class="ttdoc">A mutable reduction operation that accumulates input elements into a mutable result container,...</div><div class="ttdef"><b>Definition</b> collector.h:95</div></div>
 </div><!-- fragment --><p> The first function must return an empty container, as it is called once for every part of the source.</p>
-<h1><a class="anchor" id="autotoc_md75"></a>
+<h1><a class="anchor" id="autotoc_md76"></a>
 Common Mistakes</h1>
 <ul>
 <li><b>The source is gone.</b> A stream refers to its container. Do not create streams of temporary containers, and do not add or remove elements while a stream uses them. Use <a class="el" href="md_doc_2_user_guide.html#keeping-a-copy-with-view">view</a> if the source may change.</li>

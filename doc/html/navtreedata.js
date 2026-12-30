@@ -89,31 +89,32 @@ var NAVTREE =
         [ "What runs in parallel", "md_doc_2_user_guide.html#autotoc_md52", null ],
         [ "Writing safe functions", "md_doc_2_user_guide.html#autotoc_md53", null ],
         [ "Exceptions", "md_doc_2_user_guide.html#autotoc_md54", null ],
-        [ "Linking", "md_doc_2_user_guide.html#autotoc_md55", null ]
+        [ "Using your own thread pool", "md_doc_2_user_guide.html#autotoc_md55", null ],
+        [ "Linking", "md_doc_2_user_guide.html#autotoc_md56", null ]
       ] ],
-      [ "Collectors", "md_doc_2_user_guide.html#autotoc_md56", [
-        [ "Group by", "md_doc_2_user_guide.html#autotoc_md57", [
-          [ "Group by on Single Column", "md_doc_2_user_guide.html#autotoc_md58", null ],
-          [ "Group by on Several Columns", "md_doc_2_user_guide.html#autotoc_md59", null ],
-          [ "Process the groups", "md_doc_2_user_guide.html#autotoc_md60", null ],
-          [ "Cascading Group by", "md_doc_2_user_guide.html#autotoc_md61", null ]
+      [ "Collectors", "md_doc_2_user_guide.html#autotoc_md57", [
+        [ "Group by", "md_doc_2_user_guide.html#autotoc_md58", [
+          [ "Group by on Single Column", "md_doc_2_user_guide.html#autotoc_md59", null ],
+          [ "Group by on Several Columns", "md_doc_2_user_guide.html#autotoc_md60", null ],
+          [ "Process the groups", "md_doc_2_user_guide.html#autotoc_md61", null ],
+          [ "Cascading Group by", "md_doc_2_user_guide.html#autotoc_md62", null ]
         ] ],
-        [ "Partitioning by", "md_doc_2_user_guide.html#autotoc_md62", null ],
-        [ "Mapping", "md_doc_2_user_guide.html#autotoc_md63", null ],
-        [ "Collecting and Then", "md_doc_2_user_guide.html#autotoc_md64", null ],
-        [ "Joining string", "md_doc_2_user_guide.html#autotoc_md65", null ],
-        [ "Counting", "md_doc_2_user_guide.html#autotoc_md66", null ],
-        [ "Summing", "md_doc_2_user_guide.html#autotoc_md67", null ],
-        [ "Averaging", "md_doc_2_user_guide.html#autotoc_md68", null ],
-        [ "Smallest and largest", "md_doc_2_user_guide.html#autotoc_md69", null ],
-        [ "Reducing", "md_doc_2_user_guide.html#autotoc_md70", null ],
-        [ "Collect as containers", "md_doc_2_user_guide.html#autotoc_md71", [
-          [ "Collect as any container", "md_doc_2_user_guide.html#autotoc_md72", null ],
-          [ "Collect as map", "md_doc_2_user_guide.html#autotoc_md73", null ]
+        [ "Partitioning by", "md_doc_2_user_guide.html#autotoc_md63", null ],
+        [ "Mapping", "md_doc_2_user_guide.html#autotoc_md64", null ],
+        [ "Collecting and Then", "md_doc_2_user_guide.html#autotoc_md65", null ],
+        [ "Joining string", "md_doc_2_user_guide.html#autotoc_md66", null ],
+        [ "Counting", "md_doc_2_user_guide.html#autotoc_md67", null ],
+        [ "Summing", "md_doc_2_user_guide.html#autotoc_md68", null ],
+        [ "Averaging", "md_doc_2_user_guide.html#autotoc_md69", null ],
+        [ "Smallest and largest", "md_doc_2_user_guide.html#autotoc_md70", null ],
+        [ "Reducing", "md_doc_2_user_guide.html#autotoc_md71", null ],
+        [ "Collect as containers", "md_doc_2_user_guide.html#autotoc_md72", [
+          [ "Collect as any container", "md_doc_2_user_guide.html#autotoc_md73", null ],
+          [ "Collect as map", "md_doc_2_user_guide.html#autotoc_md74", null ]
         ] ],
-        [ "Write your own Collector", "md_doc_2_user_guide.html#autotoc_md74", null ]
+        [ "Write your own Collector", "md_doc_2_user_guide.html#autotoc_md75", null ]
       ] ],
-      [ "Common Mistakes", "md_doc_2_user_guide.html#autotoc_md75", null ]
+      [ "Common Mistakes", "md_doc_2_user_guide.html#autotoc_md76", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -143,8 +144,8 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"processor_8h.html",
-"structaalbatross_1_1utils_1_1streams_1_1_consumer_processor.html#a9b12a511728e88e92de50dc22daf1982"
+"namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a8def9cce6280638311e0864f0b0853a2",
+"structaalbatross_1_1utils_1_1streams_1_1_consumer_processor.html#a619df543b2b70951414869b9e5978733"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';
