@@ -20,6 +20,8 @@ Streams differ from collections in several ways:
 ## Documentation
 Refer [documentation](https://aalbatross.github.io/streams4cpp/doc/html/index.html) for detailed API review.
 
+See [the comparison with loops and C++ ranges](doc/Comparison.md) for when to use streams4cpp, and [the benchmarks](doc/Benchmark.md) for its performance.
+
 ## Illustrative Examples
 ### Word Count in a File
 Counting frequency of each word in the file.
