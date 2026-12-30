@@ -77,10 +77,44 @@ struct Collectors final {
     return position->second;
   }
 
+  /// Collector around a downstream one. It can only combine its states if the downstream collector can.
+  template<typename Downstream, typename Supplier, typename Accumulator, typename Finisher, typename Combiner>
+  static auto nesting(Supplier supplier, Accumulator accumulator, Finisher finisher, Combiner combiner) {
+    if constexpr (IsCombining<Downstream>::value) {
+      return streams::Collector{std::move(supplier), std::move(accumulator), std::move(finisher), std::move(combiner)};
+    } else {
+      return streams::Collector{std::move(supplier), std::move(accumulator), std::move(finisher)};
+    }
+  }
+
+  /// Lets lambdas that are only used with combining accumulators compile with the others.
+  template<typename Accumulator, typename State>
+  static void combineWith(const Accumulator &accumulate, State &state, State &&later) {
+    accumulate.combine(state, std::move(later));
+  }
+
+  /// The element that is better than all before it.
+  template<typename T, typename Better>
+  static auto selecting(Better isBetter) {
+    const auto select = [isBetter](std::optional<T> &best, const T &candidate) {
+      if (!best || isBetter(candidate, *best)) {
+        best.emplace(candidate);
+      }
+    };
+    return streams::Collector{[] { return std::optional<T>(); },
+                              [select](std::optional<T> &best, const auto &element) { select(best, element); },
+                              [](std::optional<T> &best) { return std::move(best); },
+                              [select](std::optional<T> &best, std::optional<T> &&later) {
+                                if (later) {
+                                  select(best, *later);
+                                }
+                              }};
+  }
+
  public:
   /**
   * \fn auto averaging(TypeToDouble &&mapper)
-  * \brief Returns a Collector that produces the arithmetic mean of a double-valued function applied to the input elements. If no elements are present, the result is 0.
+  * \brief Returns a Collector that produces the arithmetic mean of a double-valued function applied to the input elements. If no elements are present, the result is not a number (NaN).
   * @tparam TypeToDouble a function extracting the property to be averaged
   * @param mapper
   * @return a Collector that produces the arithmetic mean of a derived property
@@ -95,12 +129,16 @@ struct Collectors final {
                               },
                               [](State &state) -> double {
                                 return state.first / static_cast<double>(state.second);
+                              },
+                              [](State &state, State &&later) {
+                                state.first += later.first;
+                                state.second += later.second;
                               }};
   }
 
   /**
   * \fn auto averaging()
-  * \brief Returns a Collector that produces the arithmetic mean of the input elements. If no elements are present, the result is 0.
+  * \brief Returns a Collector that produces the arithmetic mean of the input elements. If no elements are present, the result is not a number (NaN).
   * @return a Collector that produces the arithmetic mean of a derived property
   */
   static auto averaging() {
@@ -115,7 +153,8 @@ struct Collectors final {
   static auto counting() {
     return streams::Collector{[] { return size_t{0}; },
                               [](size_t &count, const auto &) { ++count; },
-                              [](size_t &count) -> size_t { return count; }};
+                              [](size_t &count) -> size_t { return count; },
+                              [](size_t &count, size_t &&later) { count += later; }};
   }
 
   /**
@@ -131,7 +170,8 @@ struct Collectors final {
                               [mapper](long &sum, const auto &element) {
                                 sum += static_cast<long>(mapper(element));
                               },
-                              [](long &sum) -> long { return sum; }};
+                              [](long &sum) -> long { return sum; },
+                              [](long &sum, long &&later) { sum += later; }};
   }
 
   /**
@@ -147,7 +187,8 @@ struct Collectors final {
                               [mapper](double &sum, const auto &element) {
                                 sum += static_cast<double>(mapper(element));
                               },
-                              [](double &sum) -> double { return sum; }};
+                              [](double &sum) -> double { return sum; },
+                              [](double &sum, double &&later) { sum += later; }};
   }
 
   /**
@@ -191,7 +232,13 @@ struct Collectors final {
                               [mapper](Groups &groups, const T &element) {
                                 groups.try_emplace(mapper(element)).first->second.emplace_back(element);
                               },
-                              [](Groups &groups) { return std::move(groups); }};
+                              [](Groups &groups) { return std::move(groups); },
+                              [](Groups &groups, Groups &&later) {
+                                groups.merge(later);// leaves the groups that exist in both
+                                for (auto &group : later) {
+                                  detail::append(groups.find(group.first)->second, group.second);
+                                }
+                              }};
   }
 
   /**
@@ -224,6 +271,11 @@ struct Collectors final {
                                   result.emplace(std::move(group.first), std::move(group.second));
                                 }
                                 return result;
+                              },
+                              [](Groups &groups, Groups &&later) {
+                                for (auto &group : later) {
+                                  detail::append(groups.stateFor(std::move(group.first), [] { return std::vector<T>(); }), group.second);
+                                }
                               }};
   }
 
@@ -256,18 +308,24 @@ struct Collectors final {
     using State = StateOf<Supplier>;
     using GroupAllocator = Rebind<Allocator, std::pair<const K, State>>;
     using Groups = std::map<K, State, Compare, GroupAllocator>;
-    return streams::Collector{[cmp, allocator] { return Groups(cmp, GroupAllocator(allocator)); },
-                              [mapper, supply = collector.supplier(), accumulate = collector.accumulator()](Groups &groups, const T &element) {
-                                accumulate(stateFor(groups, mapper(element), supply), element);
-                              },
-                              [cmp, finish = collector.finisher()](Groups &groups) {
-                                using X = std::decay_t<decltype(finish(std::declval<State &>()))>;
-                                std::map<K, X, Compare> result(cmp);
-                                for (auto &group : groups) {
-                                  result.emplace_hint(result.end(), group.first, finish(group.second));
-                                }
-                                return result;
-                              }};
+    return nesting<Accumulator>([cmp, allocator] { return Groups(cmp, GroupAllocator(allocator)); },
+                                [mapper, supply = collector.supplier(), accumulate = collector.accumulator()](Groups &groups, const T &element) {
+                                  accumulate(stateFor(groups, mapper(element), supply), element);
+                                },
+                                [cmp, finish = collector.finisher()](Groups &groups) {
+                                  using X = std::decay_t<decltype(finish(std::declval<State &>()))>;
+                                  std::map<K, X, Compare> result(cmp);
+                                  for (auto &group : groups) {
+                                    result.emplace_hint(result.end(), group.first, finish(group.second));
+                                  }
+                                  return result;
+                                },
+                                [accumulate = collector.accumulator()](Groups &groups, auto &&later) {
+                                  groups.merge(later);// leaves the groups that exist in both
+                                  for (auto &group : later) {
+                                    combineWith(accumulate, groups.find(group.first)->second, std::move(group.second));
+                                  }
+                                });
   }
 
   /**
@@ -301,18 +359,30 @@ struct Collectors final {
   static auto groupingBy(Classifier &&mapper, Collector<Supplier, Accumulator, Finisher> &&collector, const Hash &hash = Hash(), const KeyEqual &keyEqual = KeyEqual(), const Allocator &allocator = Allocator()) {
     using State = StateOf<Supplier>;
     using Groups = GroupTable<K, State, Hash, KeyEqual, Allocator>;
-    return streams::Collector{[hash, keyEqual, allocator] { return Groups(hash, keyEqual, allocator); },
-                              [mapper, supply = collector.supplier(), accumulate = collector.accumulator()](Groups &groups, const T &element) {
-                                accumulate(groups.stateFor(mapper(element), supply), element);
-                              },
-                              [hash, keyEqual, finish = collector.finisher()](Groups &groups) {
-                                using X = std::decay_t<decltype(finish(std::declval<State &>()))>;
-                                std::unordered_map<K, X, Hash, KeyEqual> result(groups.size(), hash, keyEqual);
-                                for (auto &group : groups) {
-                                  result.emplace(std::move(group.first), finish(group.second));
-                                }
-                                return result;
-                              }};
+    return nesting<Accumulator>([hash, keyEqual, allocator] { return Groups(hash, keyEqual, allocator); },
+                                [mapper, supply = collector.supplier(), accumulate = collector.accumulator()](Groups &groups, const T &element) {
+                                  accumulate(groups.stateFor(mapper(element), supply), element);
+                                },
+                                [hash, keyEqual, finish = collector.finisher()](Groups &groups) {
+                                  using X = std::decay_t<decltype(finish(std::declval<State &>()))>;
+                                  std::unordered_map<K, X, Hash, KeyEqual> result(groups.size(), hash, keyEqual);
+                                  for (auto &group : groups) {
+                                    result.emplace(std::move(group.first), finish(group.second));
+                                  }
+                                  return result;
+                                },
+                                [accumulate = collector.accumulator()](Groups &groups, auto &&later) {
+                                  for (auto &group : later) {
+                                    bool added = false;
+                                    State &state = groups.stateFor(std::move(group.first), [&] {
+                                      added = true;
+                                      return std::move(group.second);
+                                    });
+                                    if (!added) {
+                                      combineWith(accumulate, state, std::move(group.second));
+                                    }
+                                  }
+                                });
   }
 
   /**
@@ -326,8 +396,9 @@ struct Collectors final {
   static auto joining(std::string delimiter = " ", std::string prefix = "", std::string suffix = "") {
     // second is true once an element has been appended
     using State = std::pair<std::string, bool>;
+    const size_t prefixSize = prefix.size();
     return streams::Collector{[prefix = std::move(prefix)] { return State{prefix, false}; },
-                              [delimiter = std::move(delimiter)](State &state, const auto &element) {
+                              [delimiter](State &state, const auto &element) {
                                 if (state.second) {
                                   state.first += delimiter;
                                 }
@@ -341,6 +412,14 @@ struct Collectors final {
                               [suffix = std::move(suffix)](State &state) -> std::string {
                                 state.first += suffix;
                                 return std::move(state.first);
+                              },
+                              [delimiter, prefixSize](State &state, State &&later) {
+                                if (!state.second) {
+                                  state = std::move(later);
+                                } else if (later.second) {
+                                  state.first += delimiter;
+                                  state.first.append(later.first, prefixSize);
+                                }
                               }};
   }
 
@@ -354,14 +433,7 @@ struct Collectors final {
    */
   template<typename T, typename Comparator>
   static auto maxBy(Comparator &&comp) {
-    return streams::Collector{[] { return std::vector<T>(); },
-                              [](std::vector<T> &intermediate, const auto &element) {
-                                intermediate.emplace_back(element);
-                              },
-                              [comp](std::vector<T> &intermediate) -> std::optional<T> {
-                                auto iterator = std::max_element(intermediate.begin(), intermediate.end(), comp);
-                                return iterator != intermediate.end() ? std::optional<T>(*iterator) : std::nullopt;
-                              }};
+    return selecting<T>([comp](const T &candidate, const T &best) { return comp(best, candidate); });
   }
   /**
    * \fn auto minBy(Comparator &&comp)
@@ -373,14 +445,7 @@ struct Collectors final {
    */
   template<typename T, typename Comparator>
   static auto minBy(Comparator &&comp) {
-    return streams::Collector{[] { return std::vector<T>(); },
-                              [](std::vector<T> &intermediate, const auto &element) {
-                                intermediate.emplace_back(element);
-                              },
-                              [comp](std::vector<T> &intermediate) -> std::optional<T> {
-                                auto iterator = std::min_element(intermediate.begin(), intermediate.end(), comp);
-                                return iterator != intermediate.end() ? std::optional<T>(*iterator) : std::nullopt;
-                              }};
+    return selecting<T>([comp](const T &candidate, const T &best) { return comp(candidate, best); });
   }
 
   /**
@@ -407,6 +472,11 @@ struct Collectors final {
                                   }
                                 }
                                 return result;
+                              },
+                              [](Parts &parts, Parts &&later) {
+                                for (size_t i = 0; i < parts.size(); i++) {
+                                  detail::append(parts[i], later[i]);
+                                }
                               }};
   }
 
@@ -428,24 +498,36 @@ struct Collectors final {
     // a side stays empty until an element belongs to it, so the result only has the sides that were seen
     using State = StateOf<Supplier>;
     using Parts = std::array<std::optional<State>, 2>;
-    return streams::Collector{[] { return Parts{}; },
-                              [predicate, supply = downstream.supplier(), accumulate = downstream.accumulator()](Parts &parts, const auto &element) {
-                                auto &part = parts[predicate(element) ? 1 : 0];
-                                if (!part) {
-                                  part.emplace(supply());
-                                }
-                                accumulate(*part, element);
-                              },
-                              [finish = downstream.finisher()](Parts &parts) {
-                                using X = std::decay_t<decltype(finish(std::declval<State &>()))>;
-                                std::unordered_map<bool, X> result;
-                                for (size_t i = 0; i < parts.size(); i++) {
-                                  if (parts[i]) {
-                                    result.emplace(i == 1, finish(*parts[i]));
+    return nesting<Accumulator>([] { return Parts{}; },
+                                [predicate, supply = downstream.supplier(), accumulate = downstream.accumulator()](Parts &parts, const auto &element) {
+                                  auto &part = parts[predicate(element) ? 1 : 0];
+                                  if (!part) {
+                                    part.emplace(supply());
                                   }
-                                }
-                                return result;
-                              }};
+                                  accumulate(*part, element);
+                                },
+                                [finish = downstream.finisher()](Parts &parts) {
+                                  using X = std::decay_t<decltype(finish(std::declval<State &>()))>;
+                                  std::unordered_map<bool, X> result;
+                                  for (size_t i = 0; i < parts.size(); i++) {
+                                    if (parts[i]) {
+                                      result.emplace(i == 1, finish(*parts[i]));
+                                    }
+                                  }
+                                  return result;
+                                },
+                                [accumulate = downstream.accumulator()](Parts &parts, auto &&later) {
+                                  for (size_t i = 0; i < parts.size(); i++) {
+                                    if (!later[i]) {
+                                      continue;
+                                    }
+                                    if (parts[i]) {
+                                      combineWith(accumulate, *parts[i], std::move(*later[i]));
+                                    } else {
+                                      parts[i].emplace(std::move(*later[i]));
+                                    }
+                                  }
+                                });
   }
   /**
    * \fn auto mapping(Mapper &&mapper, Collector<Supplier, Accumulator, Finisher> &&downstream)
@@ -463,11 +545,7 @@ struct Collectors final {
    */
   template<typename Mapper, typename Supplier, typename Accumulator, typename Finisher>
   static auto mapping(Mapper &&mapper, Collector<Supplier, Accumulator, Finisher> &&downstream) {
-    return streams::Collector{downstream.supplier(),
-                              [mapper, accumulate = downstream.accumulator()](StateOf<Supplier> &intermediate, const auto &element) {
-                                accumulate(intermediate, mapper(element));
-                              },
-                              downstream.finisher()};
+    return nesting<Accumulator>(downstream.supplier(), [mapper, accumulate = downstream.accumulator()](StateOf<Supplier> &intermediate, const auto &element) { accumulate(intermediate, mapper(element)); }, downstream.finisher(), [accumulate = downstream.accumulator()](StateOf<Supplier> &intermediate, auto &&later) { combineWith(accumulate, intermediate, std::move(later)); });
   }
 
   /**
@@ -483,8 +561,9 @@ struct Collectors final {
                                 intermediate.emplace_back(element);
                               },
                               [](std::vector<T> &intermediate) {
-                                return intermediate;
-                              }};
+                                return std::move(intermediate);
+                              },
+                              [](std::vector<T> &intermediate, std::vector<T> &&later) { detail::append(intermediate, later); }};
   }
 
   /**
@@ -505,8 +584,9 @@ struct Collectors final {
                                 intermediate.emplace(element);
                               },
                               [](std::set<T, Compare, Allocator> &intermediate) {
-                                return intermediate;
-                              }};
+                                return std::move(intermediate);
+                              },
+                              [](std::set<T, Compare, Allocator> &intermediate, std::set<T, Compare, Allocator> &&later) { intermediate.merge(later); }};
   }
 
   /**
@@ -553,7 +633,8 @@ struct Collectors final {
                                   result[keyMapper(item)] = valueMapper(item);
                                 }
                                 return result;
-                              }};
+                              },
+                              [](std::vector<T> &intermediate, std::vector<T> &&later) { detail::append(intermediate, later); }};
   }
 
   /**
@@ -590,7 +671,8 @@ struct Collectors final {
                                 }
 
                                 return result;
-                              }};
+                              },
+                              [](std::vector<T> &intermediate, std::vector<T> &&later) { detail::append(intermediate, later); }};
   }
 
   /**
@@ -603,26 +685,29 @@ struct Collectors final {
    */
   template<typename T, typename BinaryOp>
   static auto reducing(BinaryOp &&binaryOp) {
-    return streams::Collector{
-        [] { return std::vector<T>(); },
-        [](std::vector<T> &intermediate, const auto &element) {
-          intermediate.emplace_back(element);
-        },
-        [binaryOp](std::vector<T> &intermediate) {
-          return std::reduce(intermediate.begin(), intermediate.end(), T{}, binaryOp);
-        }};
+    return reducing<T>(T{}, std::forward<BinaryOp>(binaryOp));
   }
 
   template<typename T, typename BinaryOp>
   static auto reducing(T identity, BinaryOp &&binaryOp) {
-    return streams::Collector{
-        [] { return std::vector<T>(); },
-        [](std::vector<T> &intermediate, const auto &element) {
-          intermediate.emplace_back(element);
-        },
-        [identity, binaryOp](std::vector<T> &intermediate) {
-          return std::reduce(intermediate.begin(), intermediate.end(), identity, binaryOp);
-        }};
+    // empty until there is an element, as the identity must only be used once
+    using State = std::optional<T>;
+    const auto add = [binaryOp](State &state, const T &element) {
+      if (state) {
+        T result = binaryOp(*state, element);
+        state.emplace(std::move(result));
+      } else {
+        state.emplace(element);
+      }
+    };
+    return streams::Collector{[] { return State(); },
+                              [add](State &state, const auto &element) { add(state, element); },
+                              [identity, binaryOp](State &state) -> T { return state ? T(binaryOp(identity, *state)) : identity; },
+                              [add](State &state, State &&later) {
+                                if (later) {
+                                  add(state, *later);
+                                }
+                              }};
   }
 };
 }// namespace aalbatross::utils::streams

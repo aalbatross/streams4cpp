@@ -1,10 +1,13 @@
 #ifndef INCLUDED_STREAMS4CPP_GROUPTABLE_H_
 #define INCLUDED_STREAMS4CPP_GROUPTABLE_H_
 
+#include "collector.h"
+
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -97,5 +100,11 @@ class GroupTable {
   std::vector<Slot> dSlots_;
   unsigned dShift_ = 32 - INITIAL_BITS;
 };
+
+namespace detail {
+template<typename K, typename State, typename Hash, typename KeyEqual, typename Allocator>
+struct MaxCombinedByWorkers<GroupTable<K, State, Hash, KeyEqual, Allocator>>
+    : std::integral_constant<std::size_t, std::is_trivially_destructible_v<State> ? 4096 : 0> {};
+}// namespace detail
 }// namespace aalbatross::utils::streams
 #endif// INCLUDED_STREAMS4CPP_GROUPTABLE_H_

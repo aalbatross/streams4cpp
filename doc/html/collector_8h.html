@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.1.0</span>
+   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.2.0</span>
    </div>
    <div id="projectbrief">Functional streaming in C++.</div>
   </td>
@@ -92,17 +92,38 @@ $(document).ready(function(){initNavTree('collector_8h.html',''); initResizable(
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
-<a href="#namespaces">Namespaces</a>  </div>
+<a href="#namespaces">Namespaces</a> &#124;
+<a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">collector.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;functional&gt;</code><br />
+<div class="textblock"><code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
+<code>#include &lt;limits&gt;</code><br />
+<code>#include &lt;map&gt;</code><br />
+<code>#include &lt;set&gt;</code><br />
+<code>#include &lt;type_traits&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div>
 <p><a href="collector_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html">aalbatross::utils::streams::CombiningAccumulator&lt; Accumulator, Combiner &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accumulator of a collector that can also combine two result containers, which lets parallel streams fill several of them at the same time. Created by passing a fourth function to the constructor of <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a>.  <a href="classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_is_combining.html">aalbatross::utils::streams::IsCombining&lt; Accumulator &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a collector with this accumulator can combine result containers.  <a href="structaalbatross_1_1utils_1_1streams_1_1_is_combining.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_is_combining_3_01_combining_accumulator_3_01_accumulator_00_01_combiner_01_4_01_4.html">aalbatross::utils::streams::IsCombining&lt; CombiningAccumulator&lt; Accumulator, Combiner &gt; &gt;</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers.html">aalbatross::utils::streams::detail::MaxCombinedByWorkers&lt; State &gt;</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers_3_01std_1_1set_3_01_tfb6a0c2d3e72ce97d806207d80b081c1.html">aalbatross::utils::streams::detail::MaxCombinedByWorkers&lt; std::set&lt; T, Compare, Allocator &gt; &gt;</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers_3_01std_1_1map_3_01_kfa6c8e896c1a797f535e7edf8d3210d2.html">aalbatross::utils::streams::detail::MaxCombinedByWorkers&lt; std::map&lt; K, State, Compare, Allocator &gt; &gt;</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">aalbatross::utils::streams::Collector&lt; Supplier, Accumulator, Finisher &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A mutable reduction operation that accumulates input elements into a mutable result container, optionally transforming the accumulated result into a final representation after all input elements have been processed. A <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> is specified by three functions that work together to accumulate entries into a mutable result container, and optionally perform a final transform on the result. They are:  <a href="classaalbatross_1_1utils_1_1streams_1_1_collector.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -117,6 +138,18 @@ Namespaces</h2></td></tr>
 <tr class="memitem:namespaceaalbatross_1_1utils_1_1streams"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams.html">aalbatross::utils::streams</a></td></tr>
 <tr class="memdesc:namespaceaalbatross_1_1utils_1_1streams"><td class="mdescLeft">&#160;</td><td class="mdescRight">Classes to support functional-style operations on streams of elements, such as map-reduce transformations on collections. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:namespaceaalbatross_1_1utils_1_1streams_1_1detail"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html">aalbatross::utils::streams::detail</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a8def9cce6280638311e0864f0b0853a2"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
+<tr class="memitem:a8def9cce6280638311e0864f0b0853a2"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a8def9cce6280638311e0864f0b0853a2">aalbatross::utils::streams::detail::append</a> (std::vector&lt; T &gt; &amp;result, std::vector&lt; T &gt; &amp;elements)</td></tr>
+<tr class="memdesc:a8def9cce6280638311e0864f0b0853a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Move the elements to the end of result.  <br /></td></tr>
+<tr class="separator:a8def9cce6280638311e0864f0b0853a2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a40b0fd2643891936669db455b5752033"><td class="memTemplParams" colspan="2">template&lt;typename Supplier , typename Accumulator , typename Finisher , typename Combiner &gt; </td></tr>
+<tr class="memitem:a40b0fd2643891936669db455b5752033"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams.html#a40b0fd2643891936669db455b5752033">aalbatross::utils::streams::Collector</a> (Supplier, Accumulator, Finisher, Combiner) -&gt; <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">Collector</a>&lt; Supplier, <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html">CombiningAccumulator</a>&lt; Accumulator, Combiner &gt;, Finisher &gt;</td></tr>
+<tr class="separator:a40b0fd2643891936669db455b5752033"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

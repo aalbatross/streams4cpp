@@ -21,6 +21,7 @@ var searchData=
   ['_7esumap_18',['~SUMap',['../structaalbatross_1_1utils_1_1collection_1_1_s_u_map.html#abffca61dc766bf55b0668a0326481b82',1,'aalbatross::utils::collection::SUMap']]],
   ['_7esuset_19',['~SUSet',['../structaalbatross_1_1utils_1_1collection_1_1_s_u_set.html#ab584ba3c758da44e2d656897fde918f2',1,'aalbatross::utils::collection::SUSet']]],
   ['_7esvector_20',['~SVector',['../structaalbatross_1_1utils_1_1collection_1_1_s_vector.html#a1f4dd77672da7d6f086cb807a68b5d0e',1,'aalbatross::utils::collection::SVector']]],
-  ['_7eview_21',['~View',['../structaalbatross_1_1utils_1_1streams_1_1_stream_1_1_view.html#a94e14d3f0b72394b6e9913ad3659d049',1,'aalbatross::utils::streams::Stream::View']]],
-  ['_7evisitor_22',['~Visitor',['../structaalbatross_1_1utils_1_1iterators_1_1_visitor.html#a906653b38bde551d47a6099bc57c3443',1,'aalbatross::utils::iterators::Visitor']]]
+  ['_7ethreadpool_21',['~ThreadPool',['../classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a26fa8a8682e19ae3614ef821518040e5',1,'aalbatross::utils::streams::ThreadPool']]],
+  ['_7eview_22',['~View',['../structaalbatross_1_1utils_1_1streams_1_1_stream_1_1_view.html#a94e14d3f0b72394b6e9913ad3659d049',1,'aalbatross::utils::streams::Stream::View']]],
+  ['_7evisitor_23',['~Visitor',['../structaalbatross_1_1utils_1_1iterators_1_1_visitor.html#a906653b38bde551d47a6099bc57c3443',1,'aalbatross::utils::iterators::Visitor']]]
 ];

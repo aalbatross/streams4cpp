@@ -4,14 +4,17 @@
 #include "aalbatross/utils/iterators/listiterator.h"
 #include "aalbatross/utils/iterators/listiterator_view.h"
 #include "collector.h"
+#include "threadpool.h"
 
 #include <algorithm>
+#include <atomic>
 #include <deque>
 #include <functional>
 #include <iterator>
 #include <list>
 #include <map>
 #include <memory>
+#include <numeric>
 #include <optional>
 #include <set>
 #include <type_traits>
@@ -76,11 +79,12 @@ struct Stream {
 
   Stream(std::shared_ptr<iterators::Iterator<S>> source,
          std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> mapper)
-      : dStage_([mapper = std::move(mapper)](iterators::Iterator<S> &input, const Sink &sink) {
+      : dStage_([mapper = std::move(mapper)](iterators::Iterator<S> &input, const Sink &sink, size_t) {
           auto elements = mapper(input)->release();
           sink(elements);
         }),
-        dSource_(std::move(source)) {}
+        dSource_(std::move(source)),
+        dSplittable_(false) {}
 
   explicit Stream(std::shared_ptr<iterators::Iterator<S>> &&source) : dSource_(std::forward<std::shared_ptr<iterators::Iterator<S>>>(source)) {
     static_assert(std::is_same_v<T, S>, "a stream without a mapper yields the elements of its source");
@@ -89,6 +93,27 @@ struct Stream {
   template<typename Iter>
   explicit Stream(Iter &&begin, Iter &&end) : dSource_(std::make_shared<iterators::ListIterator<Iter>>(std::forward<Iter>(begin), std::forward<Iter>(end))) {
     static_assert(std::is_same_v<T, S>, "a stream without a mapper yields the elements of its source");
+  }
+
+  /**
+   * \fn Stream<T, S> parallel(size_t threads)
+   * \brief Returns a stream with the same elements that may process them on several threads. This applies to all operations of the stream, including the ones before this call.
+   *
+   * Results have the same order as without this call. The source must be a vector or an array, others are processed sequentially, as are streams using limit or skip.
+   * With sorted, distinct and reverse only the operations before the first of them run in parallel.
+   *
+   * Functions passed to map, filter, reduce, find and the match operations are called from several threads at the same time, so they must not modify shared data without synchronization.
+   * The same goes for the functions given to Collectors, and to a Collector that can combine its result containers.
+   * The functions passed to forEach and sorted are only called by the calling thread.
+   * If functions throw, the calling thread receives the exception from the earliest part of the source that failed.
+   * Distributing the work takes time: this helps with many elements or slow functions, and makes short computations slower.
+   * @param threads maximum number of threads to use including the calling one, 0 to use what the hardware supports, 1 to process sequentially.
+   * @return Stream object with the same elements and operations.
+   */
+  [[nodiscard]] Stream<T, S> parallel(const size_t threads = 0) const {
+    auto result = *this;
+    result.dThreads_ = threads == 0 ? ThreadPool::hardwareThreads() : threads;
+    return result;
   }
 
   /**
@@ -111,12 +136,21 @@ struct Stream {
   template<typename Predicate>
   bool anyMatch(Predicate &&predicate) {
     dSource_->reset();
-    bool found = false;
-    run(*dSource_, [&](std::vector<T> &chunk) {
-      found = std::any_of(chunk.cbegin(), chunk.cend(), std::ref(predicate));
-      return !found;
-    });
-    return found;
+    const auto matchesIn = [&](iterators::Iterator<S> &source, const auto &isNeeded) {
+      bool found = false;
+      run(source, [&](std::vector<T> &chunk) {
+        found = std::any_of(chunk.cbegin(), chunk.cend(), std::ref(predicate));
+        return !found && isNeeded();
+      });
+      return found;
+    };
+    const auto unprepared = [](size_t) {};
+    if (const auto stopped = runSlices(*dSource_, dThreads_, unprepared, [&](size_t, iterators::Iterator<S> &slice, const auto &isNeeded) {
+          return !matchesIn(slice, isNeeded);
+        })) {
+      return *stopped;
+    }
+    return matchesIn(*dSource_, [] { return true; });
   }
 
   /**
@@ -146,14 +180,21 @@ struct Stream {
    */
   std::optional<T> tail() {
     dSource_->reset();
-    std::optional<T> result;
-    run(*dSource_, [&](std::vector<T> &chunk) {
-      if (!chunk.empty()) {
-        result.emplace(std::move(chunk.back()));
-      }
-      return true;
-    });
-    return result;
+    const auto lastOf = [this](iterators::Iterator<S> &source) {
+      std::optional<T> result;
+      run(source, [&](std::vector<T> &chunk) {
+        if (!chunk.empty()) {
+          result.emplace(std::move(chunk.back()));
+        }
+        return true;
+      });
+      return result;
+    };
+    if (auto partials = mapSlices<T>(lastOf)) {
+      const auto last = std::find_if(partials->rbegin(), partials->rend(), [](const auto &partial) { return partial.has_value(); });
+      return last != partials->rend() ? std::move(*last) : std::nullopt;
+    }
+    return lastOf(*dSource_);
   }
 
   /**
@@ -165,15 +206,29 @@ struct Stream {
   template<typename Predicate>
   std::optional<T> find(Predicate &&predicate) {
     dSource_->reset();
-    std::optional<T> result;
-    run(*dSource_, [&](std::vector<T> &chunk) {
-      const auto position = std::find_if(chunk.cbegin(), chunk.cend(), std::ref(predicate));
-      if (position != chunk.cend()) {
-        result.emplace(*position);
-      }
-      return !result.has_value();
-    });
-    return result;
+    const auto findIn = [&](iterators::Iterator<S> &source, const auto &isNeeded) {
+      std::optional<T> result;
+      run(source, [&](std::vector<T> &chunk) {
+        const auto position = std::find_if(chunk.cbegin(), chunk.cend(), std::ref(predicate));
+        if (position != chunk.cend()) {
+          result.emplace(*position);
+        }
+        return !result.has_value() && isNeeded();
+      });
+      return result;
+    };
+    std::vector<std::optional<T>> partials;
+    const auto prepare = [&](size_t slices) { partials.resize(slices); };
+    if (runSlices(*dSource_, dThreads_, prepare, [&](size_t index, iterators::Iterator<S> &slice, const auto &isNeeded) {
+          if (auto found = findIn(slice, isNeeded)) {
+            partials[index].emplace(std::move(*found));
+          }
+          return !partials[index].has_value();
+        })) {
+      const auto first = std::find_if(partials.begin(), partials.end(), [](const auto &partial) { return partial.has_value(); });
+      return first != partials.end() ? std::move(*first) : std::nullopt;
+    }
+    return findIn(*dSource_, [] { return true; });
   }
 
   /**
@@ -206,9 +261,9 @@ struct Stream {
   template<typename Fun>
   auto map(Fun &&mapper) {
     using E = std::decay_t<std::invoke_result_t<Fun, T>>;
-    return Stream<E, S>(typename Stream<E, S>::FromStage{}, dSource_, [*this, mapper](iterators::Iterator<S> &source, const typename Stream<E, S>::Sink &sink) {
+    return Stream<E, S>(typename Stream<E, S>::FromStage{}, dSource_, dThreads_, dSplittable_, [*this, mapper](iterators::Iterator<S> &source, const typename Stream<E, S>::Sink &sink, size_t threads) {
       std::vector<E> result;
-      run(source, [&](std::vector<T> &chunk) {
+      run(source, threads, [&](std::vector<T> &chunk) {
         if constexpr (std::is_arithmetic_v<E>) {
           // assigning in place, unlike appending, can be vectorized
           result.resize(chunk.size());
@@ -235,8 +290,8 @@ struct Stream {
    */
   template<typename Predicate>
   Stream<T, S> filter(Predicate &&predicate) {
-    return Stream<T, S>(FromStage{}, dSource_, [*this, predicate](iterators::Iterator<S> &source, const Sink &sink) {
-      run(source, [&](std::vector<T> &chunk) {
+    return Stream<T, S>(FromStage{}, dSource_, dThreads_, dSplittable_, [*this, predicate](iterators::Iterator<S> &source, const Sink &sink, size_t threads) {
+      run(source, threads, [&](std::vector<T> &chunk) {
         keepMatching(chunk, predicate);
         return chunk.empty() || sink(chunk);
       });
@@ -250,12 +305,12 @@ struct Stream {
    * @return Stream object returning elements of the provided size.
    */
   Stream<T, S> limit(const size_t count) {
-    return Stream<T, S>(FromStage{}, dSource_, [*this, count](iterators::Iterator<S> &source, const Sink &sink) {
+    return Stream<T, S>(FromStage{}, dSource_, dThreads_, false, [*this, count](iterators::Iterator<S> &source, const Sink &sink, size_t threads) {
       if (count == 0) {
         return;
       }
       size_t missing = count;
-      run(source, [&](std::vector<T> &chunk) {
+      run(source, threads, [&](std::vector<T> &chunk) {
         while (chunk.size() > missing) {
           chunk.pop_back();
         }
@@ -272,9 +327,9 @@ struct Stream {
    * @return new stream with skipped elements from stream.
    */
   Stream<T, S> skip(const size_t count) {
-    return Stream<T, S>(FromStage{}, dSource_, [*this, count](iterators::Iterator<S> &source, const Sink &sink) {
+    return Stream<T, S>(FromStage{}, dSource_, dThreads_, false, [*this, count](iterators::Iterator<S> &source, const Sink &sink, size_t threads) {
       size_t excess = count;
-      run(source, [&](std::vector<T> &chunk) {
+      run(source, threads, [&](std::vector<T> &chunk) {
         if (excess == 0) {
           return sink(chunk);
         }
@@ -293,8 +348,8 @@ struct Stream {
    * @return new stream
    */
   Stream<T, S> sorted(std::function<int(T, T)> comparator) {
-    return Stream<T, S>(FromStage{}, dSource_, [*this, comparator = std::move(comparator)](iterators::Iterator<S> &source, const Sink &sink) {
-      auto elements = elementsOf(source);
+    return Stream<T, S>(FromStage{}, dSource_, dThreads_, false, [*this, comparator = std::move(comparator)](iterators::Iterator<S> &source, const Sink &sink, size_t threads) {
+      auto elements = elementsOf(source, threads);
       std::sort(elements.begin(), elements.end(), comparator);
       sink(elements);
     });
@@ -305,8 +360,8 @@ struct Stream {
    * @return new stream with unique elements.
    */
   Stream<T, S> distinct() {
-    return Stream<T, S>(FromStage{}, dSource_, [*this](iterators::Iterator<S> &source, const Sink &sink) {
-      auto elements = elementsOf(source);
+    return Stream<T, S>(FromStage{}, dSource_, dThreads_, false, [*this](iterators::Iterator<S> &source, const Sink &sink, size_t threads) {
+      auto elements = elementsOf(source, threads);
       std::set<T> unique;
       insertAll(unique, elements);
       elements = std::vector<T>(unique.begin(), unique.end());
@@ -319,8 +374,8 @@ struct Stream {
    * @return a new stream representing original stream elements in reverse order.
    */
   Stream<T, S> reverse() {
-    return Stream<T, S>(FromStage{}, dSource_, [*this](iterators::Iterator<S> &source, const Sink &sink) {
-      auto elements = elementsOf(source);
+    return Stream<T, S>(FromStage{}, dSource_, dThreads_, false, [*this](iterators::Iterator<S> &source, const Sink &sink, size_t threads) {
+      auto elements = elementsOf(source, threads);
       std::reverse(elements.begin(), elements.end());
       sink(elements);
     });
@@ -357,9 +412,22 @@ struct Stream {
   template<typename Supplier, typename Accumulator, typename Finisher>
   auto collect(Collector<Supplier, Accumulator, Finisher> &&collector) {
     using State = std::decay_t<std::invoke_result_t<const Supplier &>>;
+    dSource_->reset();
+    if constexpr (IsCombining<Accumulator>::value) {
+      if (auto partials = accumulateSlices<State>(collector)) {
+        const auto accumulator = collector.accumulator();
+        State &container = *partials->front();
+        for (size_t i = 1; i < partials->size(); i++) {
+          if (auto &later = (*partials)[i]) {
+            accumulator.combine(container, std::move(*later));
+            later.reset();
+          }
+        }
+        return collector.finisher()(container);
+      }
+    }
     if constexpr (std::is_same_v<T, S> && std::is_invocable_v<const Accumulator &, State &, const T &>) {
       if (!dStage_) {
-        dSource_->reset();
         if (const auto [first, count] = dSource_->remainingSpan(); first != nullptr) {
           return collector.apply(first, first + count);
         }
@@ -367,8 +435,7 @@ struct Stream {
     }
     const auto accumulate = collector.accumulator();
     auto container = collector.supplier()();
-    dSource_->reset();
-    run(*dSource_, [&](std::vector<T> &chunk) {
+    runInOrder([&](std::vector<T> &chunk) {
       for (auto &&element : chunk) {
         accumulate(container, element);
       }
@@ -380,6 +447,7 @@ struct Stream {
   /**
    * \fn T reduce(T identity, std::function<T(T, T)> binaryAccumulator)
    * \brief Performs a reduction on the elements of this stream, using the provided identity value and an associative accumulation function, and returns the reduced value.
+   * A parallel stream depends on the function being associative. Sums of floating point numbers may therefore differ slightly from a sequential stream.
    * @param identity the identity value for the accumulating function
    * @param binaryAccumulator an associative, non-interfering, stateless function for combining two values
    * @return the result of the reduction
@@ -388,6 +456,30 @@ struct Stream {
   T reduce(T identity, BinaryAccumulator &&binaryAccumulator) {
     dSource_->reset();
     T output = std::move(identity);
+    const auto reduceSlice = [&](iterators::Iterator<S> &slice) {
+      std::optional<T> partial;
+      run(slice, [&](std::vector<T> &chunk) {
+        auto element = chunk.begin();
+        if (element != chunk.end()) {
+          // start with an element, as the identity must only be used once
+          T current = partial.has_value() ? T(std::move(*partial)) : T(std::move(*element++));
+          for (; element != chunk.end(); ++element) {
+            current = binaryAccumulator(current, T(std::move(*element)));
+          }
+          partial.emplace(std::move(current));
+        }
+        return true;
+      });
+      return partial;
+    };
+    if (auto partials = mapSlices<T>(reduceSlice)) {
+      for (auto &partial : *partials) {
+        if (partial.has_value()) {
+          output = binaryAccumulator(output, T(std::move(*partial)));
+        }
+      }
+      return output;
+    }
     run(*dSource_, [&](std::vector<T> &chunk) {
       for (auto &&element : chunk) {
         output = binaryAccumulator(output, T(std::move(element)));
@@ -403,12 +495,18 @@ struct Stream {
    */
   size_t count() {
     dSource_->reset();
-    size_t result = 0;
-    run(*dSource_, [&](std::vector<T> &chunk) {
-      result += chunk.size();
-      return true;
-    });
-    return result;
+    const auto countIn = [this](iterators::Iterator<S> &source) {
+      size_t result = 0;
+      run(source, [&](std::vector<T> &chunk) {
+        result += chunk.size();
+        return true;
+      });
+      return result;
+    };
+    if (const auto partials = mapSlices<size_t>([&](iterators::Iterator<S> &slice) { return std::optional<size_t>(countIn(slice)); })) {
+      return std::accumulate(partials->begin(), partials->end(), size_t{0}, [](size_t total, const auto &partial) { return total + *partial; });
+    }
+    return countIn(*dSource_);
   }
 
   /**
@@ -420,7 +518,7 @@ struct Stream {
   template<typename Consumer>
   void forEach(Consumer &&consumer) {
     dSource_->reset();
-    run(*dSource_, [&](std::vector<T> &chunk) {
+    runInOrder([&](std::vector<T> &chunk) {
       for (auto &&element : chunk) {
         consumer(T(std::move(element)));
       }
@@ -478,17 +576,24 @@ struct Stream {
 
   /// Receives the elements in chunks, which it may modify or move from. Returns false to stop.
   using Sink = std::function<bool(std::vector<T> &)>;
-  /// Pushes the elements of the source through the intermediate operations into the sink.
-  using Stage = std::function<void(iterators::Iterator<S> &, const Sink &)>;
+  /// Pushes the elements of the source through the intermediate operations into the sink, which is only called by
+  /// the calling thread. Operations that need all elements at once may use the given number of threads to get them.
+  using Stage = std::function<void(iterators::Iterator<S> &, const Sink &, size_t)>;
   struct FromStage {};
 
   /// Large enough to make the calls between stages negligible, small enough to stay in the CPU cache.
   static constexpr size_t CHUNK_SIZE = std::clamp<size_t>(16384 / sizeof(S), 16, 2048);
 
-  Stream(FromStage, std::shared_ptr<iterators::Iterator<S>> source, Stage stage) : dStage_(std::move(stage)), dSource_(std::move(source)) {}
+  Stream(FromStage, std::shared_ptr<iterators::Iterator<S>> source, size_t threads, bool splittable, Stage stage)
+      : dStage_(std::move(stage)), dSource_(std::move(source)), dThreads_(threads), dSplittable_(splittable) {}
+
+  /// More slices than threads, as some threads and some elements are slower than others.
+  static constexpr size_t SLICES_PER_THREAD = 4;
 
   Stage dStage_;// empty if there is no intermediate operation
   std::shared_ptr<iterators::Iterator<S>> dSource_;
+  size_t dThreads_ = 1;
+  bool dSplittable_ = true;// whether every operation treats each element independently of the others
 
   /// Move elements into the set. Expecting each one right after the previous makes ascending runs cheap,
   /// but slows down unordered input, so stop doing that once wrong guesses outnumber the right ones.
@@ -510,7 +615,9 @@ struct Stream {
   }
 
   /// Run the pipeline.
-  void run(iterators::Iterator<S> &source, const Sink &sink) const {
+  void run(iterators::Iterator<S> &source, const Sink &sink) const { run(source, dThreads_, sink); }
+
+  void run(iterators::Iterator<S> &source, size_t threads, const Sink &sink) const {
     if constexpr (std::is_same_v<T, S>) {
       if (!dStage_) {
         std::vector<T> chunk;
@@ -518,37 +625,197 @@ struct Stream {
         return;
       }
     }
-    dStage_(source, sink);
+    dStage_(source, sink, threads);
   }
 
-  std::vector<T> elementsOf(iterators::Iterator<S> &source) const {
+  /**
+   * Split the source into slices that several threads can process at the same time, each with its own iterator.
+   * @param prepare called with the number of slices before processing them
+   * @param process called with the index of a slice, its iterator, and a function telling whether its result is still needed. Returns false if later slices are not needed.
+   * @return whether a slice made later ones unnecessary, or empty with nothing consumed if the source must be processed sequentially
+   */
+  template<typename Prepare, typename Process>
+  std::optional<bool> runSlices(iterators::Iterator<S> &source, size_t threads, const Prepare &prepare, const Process &process) const {
+    if (threads <= 1 || !dSplittable_) {
+      return std::nullopt;
+    }
+    const std::pair<const S *, size_t> span = source.remainingSpan();
+    if (span.first == nullptr) {
+      return std::nullopt;
+    }
+    const size_t slices = threads < span.second / SLICES_PER_THREAD ? threads * SLICES_PER_THREAD : span.second;
+    prepare(slices);
+    const auto startOf = [&](size_t index) { return span.first + (span.second / slices * index + std::min(index, span.second % slices)); };
+    return ThreadPool::shared().run(slices, threads, [&](size_t index, const ThreadPool::Job &job) {
+      iterators::ListIterator<const S *> slice(startOf(index), startOf(index + 1));
+      return process(index, slice, [&job, index] { return job.isNeeded(index); });
+    });
+  }
+
+  /// Optional result of every slice in order, or empty if the source must be processed sequentially.
+  template<typename Partial, typename Process>
+  std::optional<std::vector<std::optional<Partial>>> mapSlices(const Process &process) const {
+    std::vector<std::optional<Partial>> partials;
+    const auto prepare = [&](size_t slices) { partials.resize(slices); };
+    if (!runSlices(*dSource_, dThreads_, prepare, [&](size_t index, iterators::Iterator<S> &slice, const auto &) {
+          if (std::optional<Partial> partial = process(slice)) {
+            partials[index].emplace(std::move(*partial));// unlike an assignment, works for types with const members
+          }
+          return true;
+        })) {
+      return std::nullopt;
+    }
+    return partials;
+  }
+
+  /// Run the pipeline, possibly in parallel, passing its results to the sink in order on the calling thread.
+  void runInOrder(const Sink &sink) const {
+    std::vector<std::vector<T>> partials;
+    if (dStage_ && gatherSlices(*dSource_, dThreads_, partials)) {
+      for (auto &partial : partials) {
+        if (!sink(partial)) {
+          return;
+        }
+        partial = std::vector<T>();
+      }
+      return;
+    }
+    run(*dSource_, sink);
+  }
+
+  /// Elements of every slice in order. Returns false if the source must be processed sequentially.
+  bool gatherSlices(iterators::Iterator<S> &source, size_t threads, std::vector<std::vector<T>> &partials) const {
+    const auto prepare = [&](size_t slices) { partials.resize(slices); };
+    return runSlices(source, threads, prepare, [&](size_t index, iterators::Iterator<S> &slice, const auto &isNeeded) {
+             std::vector<T> elements;
+             run(slice, [&](std::vector<T> &chunk) {
+               detail::append(elements, chunk);
+               return isNeeded();
+             });
+             partials[index] = std::move(elements);
+             return true;
+           })
+        .has_value();
+  }
+
+  std::vector<T> elementsOf(iterators::Iterator<S> &source, size_t threads) const {
     if (!dStage_) {
       if constexpr (std::is_same_v<T, S>) {
         return source.remaining();
       }
     }
     std::vector<T> result;
-    run(source, [&](std::vector<T> &chunk) {
-      if (result.empty()) {
-        result.swap(chunk);
-      } else if constexpr (std::is_trivially_copyable_v<T> && std::is_copy_assignable_v<T>) {
-        result.insert(result.end(), chunk.begin(), chunk.end());
-      } else {
-        for (auto &&element : chunk) {
-          result.emplace_back(std::move(element));
-        }
+    if (std::vector<std::vector<T>> partials; gatherSlices(source, threads, partials)) {
+      size_t total = 0;
+      for (const auto &partial : partials) {
+        total += partial.size();
       }
+      result.reserve(total);
+      for (auto &partial : partials) {
+        detail::append(result, partial);
+        partial = std::vector<T>();
+      }
+      return result;
+    }
+    run(source, threads, [&](std::vector<T> &chunk) {
+      detail::append(result, chunk);
       return true;
     });
     return result;
+  }
+
+  /**
+   * Result containers of all slices in order, or empty if the source must be processed sequentially.
+   * Neighbouring containers may have been combined into the first of them, which leaves the other one empty.
+   */
+  template<typename State, typename Supplier, typename Accumulator, typename Finisher>
+  std::optional<std::vector<std::optional<State>>> accumulateSlices(const Collector<Supplier, Accumulator, Finisher> &collector) const {
+    if constexpr (detail::MaxCombinedByWorkers<State>::value == 0) {
+      return mapSlices<State>([&](iterators::Iterator<S> &slice) { return accumulateSlice<State>(slice, collector); });
+    } else {
+      std::vector<std::optional<State>> partials;
+      std::unique_ptr<std::atomic<bool>[]> isNeighbourReady;
+      const auto prepare = [&](size_t slices) {
+        partials.resize(slices);
+        isNeighbourReady = std::make_unique<std::atomic<bool>[]>(slices);
+      };
+      const auto accumulator = collector.accumulator();
+      if (!runSlices(*dSource_, dThreads_, prepare, [&](size_t index, iterators::Iterator<S> &slice, const auto &) {
+            partials[index].emplace(std::move(*accumulateSlice<State>(slice, collector)));
+            // Combine neighbours, then neighbouring pairs, and so on. Of two neighbours, the one that is ready last continues.
+            for (size_t distance = 1; distance < partials.size(); distance *= 2) {
+              const size_t left = index & ~distance;
+              const size_t right = index | distance;
+              index = left;
+              if (right >= partials.size()) {
+                continue;
+              }
+              if (!isNeighbourReady[right].exchange(true, std::memory_order_acq_rel) || partials[left]->size() + partials[right]->size() > detail::MaxCombinedByWorkers<State>::value) {
+                break;
+              }
+              accumulator.combine(*partials[left], std::move(*partials[right]));
+              partials[right].reset();
+            }
+            return true;
+          })) {
+        return std::nullopt;
+      }
+      return partials;
+    }
+  }
+
+  // Reading in place and in chunks are separate functions, and both fill a local container before returning it.
+  // Otherwise compilers cannot tell who else may access the container, and generate slower code.
+  template<typename State, typename Supplier, typename Accumulator, typename Finisher>
+  std::optional<State> accumulateSlice(iterators::Iterator<S> &slice, const Collector<Supplier, Accumulator, Finisher> &collector) const {
+    if constexpr (std::is_same_v<T, S> && std::is_invocable_v<const Accumulator &, State &, const T &>) {
+      if (!dStage_) {
+        const std::pair<const T *, size_t> span = slice.remainingSpan();
+        const auto accumulate = collector.accumulator();
+        State container = collector.supplier()();
+        for (const T *element = span.first; element != span.first + span.second; ++element) {
+          accumulate(container, *element);
+        }
+        return std::optional<State>(std::move(container));
+      }
+    }
+    return accumulateChunks<State>(slice, collector);
+  }
+
+  template<typename State, typename Supplier, typename Accumulator, typename Finisher>
+  std::optional<State> accumulateChunks(iterators::Iterator<S> &source, const Collector<Supplier, Accumulator, Finisher> &collector) const {
+    const auto accumulate = collector.accumulator();
+    State container = collector.supplier()();
+    run(source, [&](std::vector<T> &chunk) {
+      for (auto &&element : chunk) {
+        accumulate(container, element);
+      }
+      return true;
+    });
+    return std::optional<State>(std::move(container));
   }
 
   /// First element that no other element is better than.
   template<typename Better>
   std::optional<T> best(const Better &isBetter) {
     dSource_->reset();
+    const auto bestIn = [&](iterators::Iterator<S> &source) { return bestOf(source, isBetter); };
+    if (auto partials = mapSlices<T>(bestIn)) {
+      std::optional<T> result;
+      for (auto &partial : *partials) {
+        if (partial.has_value() && (!result.has_value() || isBetter(*partial, *result))) {
+          result.emplace(std::move(*partial));
+        }
+      }
+      return result;
+    }
+    return bestIn(*dSource_);
+  }
+
+  template<typename Better>
+  std::optional<T> bestOf(iterators::Iterator<S> &source, const Better &isBetter) const {
     std::optional<T> result;
-    run(*dSource_, [&](std::vector<T> &chunk) {
+    run(source, [&](std::vector<T> &chunk) {
       if constexpr (std::is_arithmetic_v<T>) {
         if (!chunk.empty()) {
           // a local value, unlike the optional, lets the compiler vectorize the loop
@@ -595,7 +862,7 @@ struct Stream {
   template<typename Container>
   inline auto to() {
     dSource_->reset();
-    auto elements = elementsOf(*dSource_);
+    auto elements = elementsOf(*dSource_, dThreads_);
     if constexpr (std::is_same_v<Container, std::vector<T>>) {
       return elements;
     } else {
@@ -606,7 +873,7 @@ struct Stream {
   template<typename Container>
   inline auto toSetImpl() {
     dSource_->reset();
-    auto elements = elementsOf(*dSource_);
+    auto elements = elementsOf(*dSource_, dThreads_);
     Container result;
     if constexpr (std::is_same_v<Container, std::set<T>>) {
       insertAll(result, elements);

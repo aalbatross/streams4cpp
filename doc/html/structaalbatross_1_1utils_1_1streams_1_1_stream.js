@@ -19,6 +19,7 @@ var structaalbatross_1_1utils_1_1streams_1_1_stream =
     [ "max", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#a4ed1e8eed678c16e9ee842a76c8903b5", null ],
     [ "min", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#ae4e15086cc68db5fe31cc09e3c681f8d", null ],
     [ "noneMatch", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#a65ff74f111d51096cde006a9a2e645c7", null ],
+    [ "parallel", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad72ee20ac0da47fd8860615be6c1c720", null ],
     [ "reduce", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#af96bf81a4843952361126219b80e61c5", null ],
     [ "reverse", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#a25f3163bac8029ba1221b87081496f4a", null ],
     [ "skip", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#a560be38689dad83d019977ecb0c0fd4a", null ],

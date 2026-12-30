@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.1.0</span>
+   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.2.0</span>
    </div>
    <div id="projectbrief">Functional streaming in C++.</div>
   </td>
@@ -93,7 +93,7 @@ $(document).ready(function(){initNavTree('md_doc_2_comparison.html',''); initRes
   <div class="headertitle"><div class="title">Comparison With Loops and C++ Ranges</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md6"></a>The same task can be written as a <code>for</code> loop, with C++20 ranges or with streams4cpp. This page compares their speed, their correctness pitfalls and when to choose which.</p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md7"></a>The same task can be written as a <code>for</code> loop, with C++20 ranges or with streams4cpp. This page compares their speed, their correctness pitfalls and when to choose which.</p>
 <div class="fragment"><div class="line"><span class="comment">// for loop</span></div>
 <div class="line"><span class="keywordtype">size_t</span> sum = 0;</div>
 <div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> element : data) {</div>
@@ -111,7 +111,7 @@ $(document).ready(function(){initNavTree('md_doc_2_comparison.html',''); initRes
 <div class="line"> </div>
 <div class="line"><span class="comment">// streams4cpp</span></div>
 <div class="line"><span class="keywordtype">size_t</span> sum = Stream&lt;size_t&gt;(data.begin(), data.end()).map(triple).filter(isEven).map(increment).sum();</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md7"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md8"></a>
 In Short</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -123,10 +123,10 @@ In Short</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">streams4cpp   </td><td class="markdownTableBodyNone">You need grouping, partitioning, joining or windows, are limited to C++17, or want pipelines with a simple type   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md8"></a>
+<h1><a class="anchor" id="autotoc_md9"></a>
 Benchmarks</h1>
 <p>CPU time, as the median of 5 runs, on an Apple M4 Pro with Apple clang 21 and a Release build. The fastest versions (within 5%) are in bold. The source is <a href="https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_comparison.b.cpp">benchmark_comparison.b.cpp</a>. Other compilers and standard libraries can rank these differently.</p>
-<h2><a class="anchor" id="autotoc_md9"></a>
+<h2><a class="anchor" id="autotoc_md10"></a>
 1 Million Elements, in Milliseconds</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -155,7 +155,7 @@ Benchmarks</h1>
 <li><b>streams4cpp wins grouping by many keys</b> because it accumulates in a more compact hash table than <code>std::unordered_map</code>. The loop is the straightforward version, and reserving space or using another hash table would speed it up.</li>
 <li>**<code>UBStream</code> handles one element at a time**, as it is meant for sources without an end. For data in memory, a loop is faster.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md10"></a>
+<h2><a class="anchor" id="autotoc_md11"></a>
 10 Elements, in Nanoseconds</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -166,7 +166,7 @@ Benchmarks</h1>
 <td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight"><b>48</b>   </td><td class="markdownTableBodyRight">54   </td><td class="markdownTableBodyRight">89   </td></tr>
 </table>
 <p>Building a stream allocates memory, which costs far more than processing a few elements. Avoid creating streams for tiny inputs in hot code.</p>
-<h2><a class="anchor" id="autotoc_md11"></a>
+<h2><a class="anchor" id="autotoc_md12"></a>
 On Linux With GCC</h2>
 <p>An Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 3 runs. Most conclusions are the same. The exception is joining strings, where streams4cpp is slower than the ranges instead of about equal.</p>
 <p>1 million elements, in milliseconds:</p>
@@ -199,9 +199,9 @@ On Linux With GCC</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight"><b>74</b>   </td><td class="markdownTableBodyRight"><b>77</b>   </td><td class="markdownTableBodyRight">189   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md12"></a>
+<h1><a class="anchor" id="autotoc_md13"></a>
 Correctness</h1>
-<h2><a class="anchor" id="autotoc_md13"></a>
+<h2><a class="anchor" id="autotoc_md14"></a>
 Pitfalls of Each Style</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -224,7 +224,22 @@ Pitfalls of Each Style</h2>
 <div class="line">  std::vector&lt;int&gt; data{1, 2, 3};</div>
 <div class="line">  <span class="keywordflow">return</span> Stream&lt;int&gt;(data.begin(), data.end()).map(triple);<span class="comment">// refers to data, which is destroyed here</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md14"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md15"></a>
+Several Threads</h2>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone"></th><th class="markdownTableHeadNone"><code>for</code> loop   </th><th class="markdownTableHeadNone">C++20 ranges   </th><th class="markdownTableHeadNone">streams4cpp    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">How   </td><td class="markdownTableBodyNone">Start threads, divide the data and combine the results yourself   </td><td class="markdownTableBodyNone">Not supported. The parallel algorithms of C++17 are separate, and missing in the library of Apple clang   </td><td class="markdownTableBodyNone"><code>parallel()</code>, for vectors and arrays    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Order of the results   </td><td class="markdownTableBodyNone">Up to you   </td><td class="markdownTableBodyNone">n/a   </td><td class="markdownTableBodyNone">The same as without <code>parallel()</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Exceptions   </td><td class="markdownTableBodyNone">Terminate the program unless caught in every thread   </td><td class="markdownTableBodyNone">n/a   </td><td class="markdownTableBodyNone">Passed on to the calling thread    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Your functions   </td><td class="markdownTableBodyNone">Must not modify shared data without synchronization   </td><td class="markdownTableBodyNone">n/a   </td><td class="markdownTableBodyNone">The same, except for <code>forEach</code>, which runs on the calling thread   </td></tr>
+</table>
+<p>See <a class="el" href="md_doc_2_benchmark.html">the benchmarks</a> for the speedup. The timings above use a single thread.</p>
+<h2><a class="anchor" id="autotoc_md16"></a>
 Fixed Issues</h2>
 <p>Versions up to commit <code>4477ec2</code> have these problems:</p>
 <table class="markdownTable">
@@ -247,7 +262,7 @@ Fixed Issues</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Benchmarks counted the elements of a single iteration   </td><td class="markdownTableBodyNone">Reported about 1.5M elements per second for everything   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md15"></a>
+<h1><a class="anchor" id="autotoc_md17"></a>
 Pros and Cons</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -257,9 +272,9 @@ Pros and Cons</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">C++20 ranges   </td><td class="markdownTableBodyNone">Standard, lazy, no setup allocation, stops exactly when needed   </td><td class="markdownTableBodyNone">Needs C++20, no grouping, <code>filter</code> can repeat work, slower than a loop in some chains, long error messages    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">streams4cpp   </td><td class="markdownTableBodyNone">Works with C++17, collectors for grouping, partitioning and joining, windows, a stream can be run repeatedly, simple type to return or store   </td><td class="markdownTableBodyNone">Extra dependency, setup cost per stream, does not vectorize across operations, <code>Stream</code> is not suited to interactive sources, holds iterators to the source   </td></tr>
+<td class="markdownTableBodyNone">streams4cpp   </td><td class="markdownTableBodyNone">Works with C++17, collectors for grouping, partitioning and joining, windows, several threads with <code>parallel()</code>, a stream can be run repeatedly, simple type to return or store   </td><td class="markdownTableBodyNone">Extra dependency, setup cost per stream, does not vectorize across operations, <code>Stream</code> is not suited to interactive sources, holds iterators to the source   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md16"></a>
+<h1><a class="anchor" id="autotoc_md18"></a>
 Running the Comparison</h1>
 <div class="fragment"><div class="line">% cmake --build release/. --target streams4cpp.compare.b</div>
 <div class="line">% ./release/benchmark/streams4cpp.compare.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true</div>

@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.1.0</span>
+   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.2.0</span>
    </div>
    <div id="projectbrief">Functional streaming in C++.</div>
   </td>
@@ -106,10 +106,10 @@ $(document).ready(function(){initNavTree('structaalbatross_1_1utils_1_1streams_1
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ac1da19b71f97b87e1f0a89a5e7ebd0e9"><td class="memTemplParams" colspan="2">template&lt;typename TypeToDouble &gt; </td></tr>
 <tr class="memitem:ac1da19b71f97b87e1f0a89a5e7ebd0e9"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#ac1da19b71f97b87e1f0a89a5e7ebd0e9">averaging</a> (TypeToDouble &amp;&amp;mapper)</td></tr>
-<tr class="memdesc:ac1da19b71f97b87e1f0a89a5e7ebd0e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> that produces the arithmetic mean of a double-valued function applied to the input elements. If no elements are present, the result is 0.  <br /></td></tr>
+<tr class="memdesc:ac1da19b71f97b87e1f0a89a5e7ebd0e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> that produces the arithmetic mean of a double-valued function applied to the input elements. If no elements are present, the result is not a number (NaN).  <br /></td></tr>
 <tr class="separator:ac1da19b71f97b87e1f0a89a5e7ebd0e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aafdf5d9200c9e19a9bf39209531f0519"><td class="memItemLeft" align="right" valign="top">static auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#aafdf5d9200c9e19a9bf39209531f0519">averaging</a> ()</td></tr>
-<tr class="memdesc:aafdf5d9200c9e19a9bf39209531f0519"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> that produces the arithmetic mean of the input elements. If no elements are present, the result is 0.  <br /></td></tr>
+<tr class="memdesc:aafdf5d9200c9e19a9bf39209531f0519"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> that produces the arithmetic mean of the input elements. If no elements are present, the result is not a number (NaN).  <br /></td></tr>
 <tr class="separator:aafdf5d9200c9e19a9bf39209531f0519"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5b62d73ad3a8fb422bf364a494373d02"><td class="memItemLeft" align="right" valign="top">static auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#a5b62d73ad3a8fb422bf364a494373d02">counting</a> ()</td></tr>
 <tr class="memdesc:a5b62d73ad3a8fb422bf364a494373d02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> accepting elements of type T that counts the number of input elements.  <br /></td></tr>
@@ -230,7 +230,7 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> that produces the arithmetic mean of the input elements. If no elements are present, the result is 0. </p>
+<p>Returns a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> that produces the arithmetic mean of the input elements. If no elements are present, the result is not a number (NaN). </p>
 <dl class="section return"><dt>Returns</dt><dd>a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> that produces the arithmetic mean of a derived property </dd></dl>
 
 </div>
@@ -261,7 +261,7 @@ template&lt;typename TypeToDouble &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Returns a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> that produces the arithmetic mean of a double-valued function applied to the input elements. If no elements are present, the result is 0. </p>
+<p>Returns a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> that produces the arithmetic mean of a double-valued function applied to the input elements. If no elements are present, the result is not a number (NaN). </p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">TypeToDouble</td><td>a function extracting the property to be averaged </td></tr>

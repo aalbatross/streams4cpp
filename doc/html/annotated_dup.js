@@ -19,19 +19,29 @@ var annotated_dup =
           [ "Visitor", "structaalbatross_1_1utils_1_1iterators_1_1_visitor.html", "structaalbatross_1_1utils_1_1iterators_1_1_visitor" ]
         ] ],
         [ "streams", "namespaceaalbatross_1_1utils_1_1streams.html", [
+          [ "detail", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html", [
+            [ "MaxCombinedByWorkers", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers.html", null ],
+            [ "MaxCombinedByWorkers< GroupTable< K, State, Hash, KeyEqual, Allocator > >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers_3_01_group_table_3_013f9a09622a16143280ad6b2de5707357.html", null ],
+            [ "MaxCombinedByWorkers< std::map< K, State, Compare, Allocator > >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers_3_01std_1_1map_3_01_kfa6c8e896c1a797f535e7edf8d3210d2.html", null ],
+            [ "MaxCombinedByWorkers< std::set< T, Compare, Allocator > >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers_3_01std_1_1set_3_01_tfb6a0c2d3e72ce97d806207d80b081c1.html", null ]
+          ] ],
           [ "Collector", "classaalbatross_1_1utils_1_1streams_1_1_collector.html", "classaalbatross_1_1utils_1_1streams_1_1_collector" ],
           [ "Collectors", "structaalbatross_1_1utils_1_1streams_1_1_collectors.html", null ],
+          [ "CombiningAccumulator", "classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html", "classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator" ],
           [ "ConsumerProcessor", "structaalbatross_1_1utils_1_1streams_1_1_consumer_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_consumer_processor" ],
           [ "FilterProcessor", "structaalbatross_1_1utils_1_1streams_1_1_filter_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_filter_processor" ],
           [ "FixedWindowProcessor", "structaalbatross_1_1utils_1_1streams_1_1_fixed_window_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_fixed_window_processor" ],
           [ "FlatMapProcessor", "structaalbatross_1_1utils_1_1streams_1_1_flat_map_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_flat_map_processor" ],
           [ "GroupTable", "classaalbatross_1_1utils_1_1streams_1_1_group_table.html", "classaalbatross_1_1utils_1_1streams_1_1_group_table" ],
+          [ "IsCombining", "structaalbatross_1_1utils_1_1streams_1_1_is_combining.html", null ],
+          [ "IsCombining< CombiningAccumulator< Accumulator, Combiner > >", "structaalbatross_1_1utils_1_1streams_1_1_is_combining_3_01_combining_accumulator_3_01_accumulator_00_01_combiner_01_4_01_4.html", null ],
           [ "LimitProcessor", "structaalbatross_1_1utils_1_1streams_1_1_limit_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_limit_processor" ],
           [ "MapProcessor", "structaalbatross_1_1utils_1_1streams_1_1_map_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_map_processor" ],
           [ "Processor", "structaalbatross_1_1utils_1_1streams_1_1_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_processor" ],
           [ "SkipProcessor", "structaalbatross_1_1utils_1_1streams_1_1_skip_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_skip_processor" ],
           [ "SlidingWindowProcessor", "structaalbatross_1_1utils_1_1streams_1_1_sliding_window_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_sliding_window_processor" ],
           [ "Stream", "structaalbatross_1_1utils_1_1streams_1_1_stream.html", "structaalbatross_1_1utils_1_1streams_1_1_stream" ],
+          [ "ThreadPool", "classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html", "classaalbatross_1_1utils_1_1streams_1_1_thread_pool" ],
           [ "UBStream", "structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html", "structaalbatross_1_1utils_1_1streams_1_1_u_b_stream" ]
         ] ]
       ] ]

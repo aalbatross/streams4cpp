@@ -11,3 +11,7 @@ target_link_libraries(${NAME} PUBLIC streams4cpp benchmark::benchmark benchmark:
 add_executable(streams4cpp.compare.b benchmark_comparison.b.cpp)
 set_target_properties(streams4cpp.compare.b PROPERTIES CXX_STANDARD 20)
 target_link_libraries(streams4cpp.compare.b PUBLIC streams4cpp benchmark::benchmark benchmark::benchmark_main)
+
+# parallel streams with different numbers of threads
+add_executable(streams4cpp.parallel.b benchmark_parallel.b.cpp)
+target_link_libraries(streams4cpp.parallel.b PUBLIC streams4cpp benchmark::benchmark benchmark::benchmark_main)
