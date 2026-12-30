@@ -5,7 +5,8 @@ Every benchmark processes 1 million elements per iteration. The source is
 See [Comparison](Comparison.md) for how streams4cpp performs next to loops and C++ ranges.
 
 ## Environment
-| | |
+
+| Part | Used |
 |---|---|
 | CPU | Apple M4 Pro |
 | OS | macOS 27.3.1 |

@@ -34,6 +34,7 @@ using streams::Collectors;
 Comments show results, with `{...}` for containers and `key: value` for the entries of maps.
 
 ### Stream or UBStream
+
 | | `streams::Stream` | `streams::UBStream` |
 |---|---|---|
 | Meant for | Data that is complete, such as containers | Data that keeps arriving, or never ends |
@@ -548,6 +549,7 @@ auto primes = streams::Stream<int>(candidates.begin(), candidates.end()).paralle
 ```
 
 ### What runs in parallel
+
 | Operation | With `parallel()` |
 |---|---|
 | `map`, `filter`, `peek` | On several threads |

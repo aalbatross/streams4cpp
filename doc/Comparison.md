@@ -23,6 +23,7 @@ size_t sum = Stream<size_t>(data.begin(), data.end()).map(triple).filter(isEven)
 ```
 
 ## In Short
+
 | Choose | When |
 |---|---|
 | `for` loop | Speed of simple arithmetic matters most, inputs are tiny, or the logic does not split into steps |
@@ -35,6 +36,7 @@ CPU time, as the median of 5 runs, on an Apple M4 Pro with Apple clang 21 and a 
 compilers and standard libraries can rank these differently.
 
 ### 1 Million Elements, in Milliseconds
+
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
 | `map`, `filter`, `map`, sum | **0.21** | 2.47 | 0.57 |
@@ -62,6 +64,7 @@ C++20 ranges have no counterpart for grouping and sliding windows, so those have
   is faster.
 
 ### 10 Elements, in Nanoseconds
+
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
 | `map`, `filter`, `map`, sum | **3** | 4 | 159 |
@@ -96,6 +99,7 @@ The exception is joining strings, where streams4cpp is slower than the ranges in
 
 ## Correctness
 ### Pitfalls of Each Style
+
 | Situation | `for` loop | C++20 ranges | streams4cpp |
 |---|---|---|---|
 | Source destroyed before use | Hard to get wrong: runs immediately | Undefined behavior: views refer to the source | Undefined behavior: streams refer to the source |
@@ -118,6 +122,7 @@ auto broken() {
 ```
 
 ### Several Threads
+
 | | `for` loop | C++20 ranges | streams4cpp |
 |---|---|---|---|
 | How | Start threads, divide the data and combine the results yourself | Not supported. The parallel algorithms of C++17 are separate, and missing in the library of Apple clang | `parallel()`, for vectors and arrays |
@@ -142,6 +147,7 @@ Versions up to commit `4477ec2` have these problems:
 | Benchmarks counted the elements of a single iteration | Reported about 1.5M elements per second for everything |
 
 ## Pros and Cons
+
 | | Pros | Cons |
 |---|---|---|
 | `for` loop | Fastest for simple work, no setup cost, easy to debug, full control over early exit | Steps get entangled, grouping and joining need boilerplate |
