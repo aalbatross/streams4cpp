@@ -173,6 +173,33 @@ EXPECT_EQ(stream.tail().value(), 50);
 EXPECT_EQ(stream.find([](auto num) { return num % 25 == 0; }).value(), 50);
 //input: 21, 20, 10, 16, 40, 50
 ```
+## Parallel Streams
+`parallel()` returns a stream that processes its elements on several threads. It applies to all operations, wherever it
+is called, and results keep their order.
+```c++
+collection::SVector data{12, 2, 13, 4, 5};
+auto roots = data.stream().parallel().map([](auto element) { return std::sqrt(element); }).toVector();
+// at most 4 threads, including the calling one
+double sum = data.stream().parallel(4).map([](auto element) { return std::sqrt(element); }).sum();
+```
+It helps with slow functions or many elements. Handing work to threads takes about 30 to 200 microseconds, so anything
+shorter gets slower.
+
+| Operation | With `parallel()` |
+|---|---|
+| `map`, `filter` | On several threads |
+| `reduce`, `sum`, `count`, `min`, `max`, `head`, `tail`, `find`, matches | On several threads |
+| `sorted`, `distinct`, `reverse` | Only the operations before the first of them use several threads |
+| `collect`, `forEach`, `groupedBy`, conversions to containers | `map` and `filter` use several threads, the rest the calling thread. The mapped elements are stored in between |
+| `limit`, `skip` | Operations before them use the calling thread |
+
+- Only vectors and arrays can be divided. Other sources work, but use the calling thread. `UBStream` has no `parallel()`.
+- Functions passed to `map`, `filter`, `reduce`, `find` and the matches run on several threads at the same time. They must
+  not modify shared data without synchronization.
+- The function passed to `reduce` must be associative. Sums of floating point numbers may differ in the last digits.
+- If functions throw, the calling thread receives the exception from the earliest part of the source that failed.
+- Programs may have to be linked with the thread library, for example with `-pthread`. The CMake target does this.
+
 ## Collectors
 Collectors are special set of reducers which provide some common pattern of reductions on stream.
 This section we provide examples of Collectors on Blogpost type.

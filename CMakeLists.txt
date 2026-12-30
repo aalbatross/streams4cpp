@@ -101,9 +101,15 @@ add_library(${PROJECT_NAME} INTERFACE
         aalbatross/utils/streams/collector.h
         aalbatross/utils/streams/grouptable.h
         aalbatross/utils/streams/processor.h
+        aalbatross/utils/streams/threadpool.h
         aalbatross/utils/streams/ub_stream.h )
 
 target_include_directories(${PROJECT_NAME} INTERFACE aalbatross/utils)
+
+# parallel streams
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+target_link_libraries(${PROJECT_NAME} INTERFACE Threads::Threads)
 
 install(DIRECTORY aalbatross DESTINATION include/)
 add_subdirectory(test)
