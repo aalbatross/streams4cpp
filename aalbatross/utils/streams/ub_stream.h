@@ -4,10 +4,15 @@
 #include "collector.h"
 #include "processor.h"
 
+#include <cstddef>
+#include <deque>
 #include <functional>
+#include <list>
 #include <memory>
 #include <optional>
+#include <set>
 #include <type_traits>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -291,17 +296,79 @@ struct UBStream {
   }
 
   /**
-   *
-   * @return
+   * \fn size_t count()
+   * \brief Returns the count of elements in this stream. This only returns if the stream ends.
+   * @return number of elements
    */
-  std::vector<T> toVector() {
-    std::vector<T> result;
-    start([&](auto &&element) {
-      result.emplace_back(std::forward<decltype(element)>(element));
+  size_t count() {
+    size_t result = 0;
+    start([&](auto &&) {
+      ++result;
       return true;
     });
     return result;
   }
+
+  /**
+   * \fn T sum()
+   * \brief Sum of all the elements in this stream. This only returns if the stream ends.
+   * @return sum, or T{} if the stream is empty
+   */
+  T sum() {
+    return reduce(T{}, [](const auto &x_1, const auto &y_1) { return x_1 + y_1; });
+  }
+
+  /**
+   * \fn T reduce(T identity, std::function<T(T, T)> binaryAccumulator)
+   * \brief Combines the elements of this stream in order, starting with the identity value. This only returns if the stream ends.
+   * @param identity first value, and the result if the stream is empty
+   * @param binaryAccumulator function combining the result so far with the next element
+   * @return the result of the reduction
+   */
+  template<typename BinaryAccumulator>
+  T reduce(T identity, BinaryAccumulator &&binaryAccumulator) {
+    T output = std::move(identity);
+    start([&](auto &&element) {
+      output = binaryAccumulator(output, std::forward<decltype(element)>(element));
+      return true;
+    });
+    return output;
+  }
+
+  /**
+   * \fn std::vector<T> toVector()
+   * \brief Returns a vector of the elements in this stream. This only returns if the stream ends.
+   * @return stream as std::vector
+   */
+  std::vector<T> toVector() { return toSequence<std::vector<T>>(); }
+
+  /**
+   * \fn std::list<T> toList()
+   * \brief Returns a list of the elements in this stream. This only returns if the stream ends.
+   * @return stream as std::list
+   */
+  std::list<T> toList() { return toSequence<std::list<T>>(); }
+
+  /**
+   * \fn std::deque<T> toDeque()
+   * \brief Returns a deque of the elements in this stream. This only returns if the stream ends.
+   * @return stream as std::deque
+   */
+  std::deque<T> toDeque() { return toSequence<std::deque<T>>(); }
+
+  /**
+   * \fn std::set<T> toSet()
+   * \brief Returns an ordered set of the elements in this stream. This only returns if the stream ends.
+   * @return stream as std::set
+   */
+  std::set<T> toSet() { return toUnique<std::set<T>>(); }
+
+  /**
+   * \fn std::unordered_set<T> toUnorderedSet()
+   * \brief Returns an unordered set of the elements in this stream. This only returns if the stream ends.
+   * @return stream as std::unordered_set
+   */
+  std::unordered_set<T> toUnorderedSet() { return toUnique<std::unordered_set<T>>(); }
 
   /**
    * \fn auto collect(Collector<Supplier, Accumulator, Finisher> &&collector)
@@ -362,6 +429,26 @@ struct UBStream {
   void start(Function &&function) {
     dSourceData_->reset();
     visit(*dSourceData_, std::forward<Function>(function));
+  }
+
+  template<typename Container>
+  Container toSequence() {
+    Container result;
+    start([&](auto &&element) {
+      result.emplace_back(std::forward<decltype(element)>(element));
+      return true;
+    });
+    return result;
+  }
+
+  template<typename Container>
+  Container toUnique() {
+    Container result;
+    start([&](auto &&element) {
+      result.insert(std::forward<decltype(element)>(element));
+      return true;
+    });
+    return result;
   }
 
   /// Run a list of processors, which exchange type erased elements and cannot stop the source themselves.

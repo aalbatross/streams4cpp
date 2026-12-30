@@ -1,4 +1,5 @@
 #include <aalbatross/utils/streams/collectors.h>
+#include <aalbatross/utils/streams/stream.h>
 #include <aalbatross/utils/streams/ub_stream.h>
 
 #include <gmock/gmock.h>
@@ -171,6 +172,65 @@ TEST(UBStreamTestFixture, StringsAndEmptyResults) {
   EXPECT_FALSE(nothing.tail().has_value());
   EXPECT_FALSE(nothing.max().has_value());
   EXPECT_FALSE(nothing.min().has_value());
+}
+
+TEST(UBStreamTestFixture, ReductionsAndContainersMatchStream) {
+  for (const int size : {0, 1, 2, 5000}) {
+    std::vector<int> data;
+    for (int i = 0; i < size; i++) {
+      data.push_back(i * 7919 % 1000);
+    }
+    const auto check = [&](const auto &operation) {
+      const auto twice = [](int element) { return element * 2L; };
+      const auto large = [](long element) { return element > 500; };
+      auto bounded = streams::Stream<int>(data.begin(), data.end());
+      auto unbounded = streams::UBStream<int>(data.begin(), data.end());
+      auto boundedChain = bounded.map(twice).filter(large);
+      auto unboundedChain = unbounded.map(twice).filter(large);
+      for (int i = 0; i < 2; i++) {// streams can be used again
+        EXPECT_EQ(operation(unbounded), operation(bounded));
+        EXPECT_EQ(operation(unboundedChain), operation(boundedChain));
+      }
+    };
+    check([](auto &stream) { return stream.count(); });
+    check([](auto &stream) { return stream.sum(); });
+    // depends on the order
+    check([](auto &stream) { return stream.reduce(7, [](auto a, auto b) { return (a * 31 + b) % 1009; }); });
+    check([](auto &stream) { return stream.toVector(); });
+    check([](auto &stream) { return stream.toList(); });
+    check([](auto &stream) { return stream.toDeque(); });
+    check([](auto &stream) { return stream.toSet(); });
+    check([](auto &stream) { return stream.toUnorderedSet(); });
+  }
+}
+
+TEST(UBStreamTestFixture, ReductionsOfStringsAndWindows) {
+  std::vector<std::string> data{"a", "b", "c", "b"};
+  const auto original = data;
+  streams::UBStream<std::string> stream(data.begin(), data.end());
+  EXPECT_EQ(stream.sum(), "abcb");
+  EXPECT_EQ(stream.reduce(">", [](const std::string &a, const std::string &b) { return a + b; }), ">abcb");
+  EXPECT_THAT(stream.toSet(), ::testing::ElementsAre("a", "b", "c"));
+  EXPECT_THAT(stream.toList(), ::testing::ElementsAre("a", "b", "c", "b"));
+  EXPECT_EQ(data, original);
+
+  EXPECT_EQ(stream.sliding(2).count(), 3);
+  const auto windows = stream.sliding(2).toDeque();
+  ASSERT_EQ(windows.size(), 3);
+  EXPECT_THAT(windows[2], ::testing::ElementsAre("c", "b"));
+  EXPECT_EQ(stream.fixed(2).toSet().size(), 2);
+}
+
+TEST(UBStreamTestFixture, ReductionsReadOnlyWhatLimitNeeds) {
+  auto source = std::make_shared<CountingSource>();
+  streams::UBStream<int> stream{std::shared_ptr<iterators::Iterator<int>>(source)};
+  EXPECT_EQ(stream.limit(4).sum(), 10);
+  EXPECT_EQ(source->read, 4);
+  EXPECT_EQ(stream.limit(5).count(), 5);
+  EXPECT_EQ(source->read, 5);
+  EXPECT_EQ(stream.limit(5).reduce(1, [](int a, int b) { return a * b; }), 120);
+  EXPECT_THAT(stream.map([](int element) { return element % 3; }).limit(6).toSet(), ::testing::ElementsAre(0, 1, 2));
+  EXPECT_EQ(source->read, 6);
 }
 
 struct RepeatProcessor final : public streams::Processor {

@@ -39,8 +39,8 @@ Comments show results, with `{...}` for containers and `key: value` for the entr
 | Meant for | Data that is complete, such as containers | Data that keeps arriving, or never ends |
 | Processes | Chunks of up to 2,048 elements | One element at a time, as soon as it is read |
 | Speed | Faster | Slower, see [the benchmarks](Benchmark.md) |
-| Both have | `map`, `filter`, `skip`, `limit`, `head`, `tail`, `find`, matches, `min`, `max`, `forEach`, `toVector`, `collect` | |
-| Only here | `sorted`, `distinct`, `reverse`, `reduce`, `sum`, `count`, `groupedBy`, `toSet`, `toList` and others, `view`, `parallel` | `flatten`, `sliding`, `fixed` |
+| Both have | `map`, `filter`, `skip`, `limit`, `head`, `tail`, `find`, matches, `min`, `max`, `sum`, `count`, `reduce`, `forEach`, `toVector`, `toSet` and others, `collect` | |
+| Only here | `sorted`, `distinct`, `reverse`, `groupedBy`, `view`, `parallel` | `flatten`, `sliding`, `fixed` |
 
 See [Comparison](Comparison.md) for how both compare with loops and C++ ranges.
 
@@ -246,12 +246,13 @@ auto output = stream.fixed(3).toVector();
 <a name="reductions"></a>
 
 ## Reductions
-Reductions process the stream and return a result.
+Reductions process the stream and return a result. Only the matches, `head` and `find` can stop early. All others read every
+element, so on a source without an end, use `limit` before them.
 
 <a name="reduce"></a>
 
 ### Reduce
-Combines all elements with a function, starting with an initial value. Only for `Stream`.
+Combines all elements with a function, starting with an initial value.
 
 ```c++
 collection::SVector data{1, 2, 3, 4, 5};
@@ -260,8 +261,6 @@ auto product = data.stream().reduce(1, [](int a, int b) { return a * b; });
 ```
 
 ### Sum and Count
-Only for `Stream`. With `UBStream`, use [the collectors](#summing).
-
 ```c++
 collection::SVector data{12, 2, 13, 4, 5};
 auto sum = data.stream().sum();
@@ -324,7 +323,7 @@ auto text = out.str();
 ```
 
 ### Containers
-`Stream` has `toVector`, `toList`, `toDeque`, `toSet` and `toUnorderedSet`. `UBStream` has `toVector`. For other containers
+`toVector`, `toList`, `toDeque`, `toSet` and `toUnorderedSet` return the elements in a container. For other containers
 see [Collect as containers](#collect-as-containers).
 
 ```c++
@@ -653,7 +652,7 @@ auto fewest = posts.stream().collect(Collectors::minBy<BlogPost>(byLikes))->titl
 ```
 
 ### Reducing
-Like [reduce](#reduce), but can be combined with other collectors, and used with `UBStream`:
+Like [reduce](#reduce), but can be combined with other collectors:
 
 ```c++
 collection::SVector data{1, 2, 3, 4, 5, 6};
