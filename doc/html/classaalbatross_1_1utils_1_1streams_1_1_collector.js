@@ -2,6 +2,7 @@ var classaalbatross_1_1utils_1_1streams_1_1_collector =
 [
     [ "~Collector", "classaalbatross_1_1utils_1_1streams_1_1_collector.html#a3e3d3a05cabaa664dd7f6a46fb387c7f", null ],
     [ "Collector", "classaalbatross_1_1utils_1_1streams_1_1_collector.html#aa034fe49c8d74c8d34932086f49fee09", null ],
+    [ "Collector", "classaalbatross_1_1utils_1_1streams_1_1_collector.html#ae5e9e46558cba1d3e97463b7a64e4cd4", null ],
     [ "Collector", "classaalbatross_1_1utils_1_1streams_1_1_collector.html#ae05a2359c0e92c5f410f61d835fcb648", null ],
     [ "Collector", "classaalbatross_1_1utils_1_1streams_1_1_collector.html#a65c1748d9225b740507593396e85aa6e", null ],
     [ "accumulator", "classaalbatross_1_1utils_1_1streams_1_1_collector.html#ad8795190eac10eb4811fc340a2f0c310", null ],

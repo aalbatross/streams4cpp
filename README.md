@@ -14,6 +14,7 @@ Streams differ from collections in several ways:
 ## Features
 
 - **Stream**: Perform map/reduce operation on the bounded/ unbounded data containers or Iterators.
+- **Parallel Streams**: Process vectors and arrays on several threads with `parallel()`, keeping the order of the results.
 - **Streamable Collection**: Streamable STL containers supporting functional style transforms.
 - **Collectors**: Implementations of Collector that implement various useful common reduction operations.
 

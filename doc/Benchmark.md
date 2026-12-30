@@ -136,9 +136,70 @@ comparison.
 | `UBStream`: `fixed(10)`, `map`, `toVector` | 30.91 | 5.26 | 5.9x |
 | `UBStream`: `sliding(10)`, `map`, `toVector` | 170.70 | 12.40 | 13.8x |
 
+## Parallel Streams
+Speedup of `parallel()` over the same stream without it, for 1 million elements. Times are elapsed time, as the median of
+5 runs. The slow function takes about 12 nanoseconds per element on the Mac and 70 on the Xeon. The source is
+[benchmark_parallel.b.cpp](https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_parallel.b.cpp).
+
+Apple M4 Pro, 14 cores of which 10 are fast:
+
+| Operation | Sequential (ms) | 2 threads | 4 threads | 8 threads | 14 threads |
+|---|---:|---:|---:|---:|---:|
+| `map` with a slow function, `sum` | 11.88 | 1.9x | 3.5x | 6.8x | 8.2x |
+| `map` with a slow function, `filter`, `toVector` | 11.95 | 1.9x | 3.4x | 6.4x | 7.5x |
+| `map` with a slow function, `find`, match at 90% | 6.90 | 1.7x | 3.1x | 5.5x | 8.4x |
+| `map` to string, `toVector` | 7.46 | 1.4x | 2.1x | 2.9x | 3.1x |
+| `map`, `filter`, `sum` | 0.423 | 1.6x | 2.7x | 4.1x | 4.2x |
+| `summingDouble` with a slow function | 11.89 | 1.9x | 3.6x | 6.8x | 8.3x |
+| `averaging` | 0.505 | 1.7x | 2.9x | 4.6x | 4.4x |
+| `map` to string, `joining` | 12.41 | 1.9x | 3.4x | 6.0x | 7.5x |
+| `toSet`, 1,000 distinct values | 5.90 | 1.8x | 2.9x | 3.4x | 2.1x |
+| `groupingBy` + `averaging`, 10 keys | 1.76 | 1.9x | 3.5x | 6.1x | 7.4x |
+| `groupingBy`, 10 keys | 2.54 | 1.8x | 3.1x | 4.6x | 5.0x |
+| `groupingBy` + `averaging`, 1M unique keys | 19.76 | 1.0x | 1.1x | 1.1x | 1.1x |
+
+Intel Xeon Platinum 8173M, 112 threads, GCC 15.2:
+
+| Operation | Sequential (ms) | 2 threads | 4 threads | 8 threads | 112 threads |
+|---|---:|---:|---:|---:|---:|
+| `map` with a slow function, `sum` | 74.16 | 2.0x | 4.0x | 6.6x | 43.0x |
+| `map` with a slow function, `filter`, `toVector` | 81.20 | 1.6x | 2.4x | 3.4x | 17.7x |
+| `map` with a slow function, `find`, match at 90% | 42.80 | 1.5x | 2.2x | 2.9x | 38.3x |
+| `map` to string, `toVector` | 68.23 | 1.6x | 2.1x | 2.7x | 5.8x |
+| `map`, `filter`, `sum` | 1.45 | 0.9x | 1.4x | 2.1x | 3.6x |
+| `summingDouble` with a slow function | 69.82 | 1.6x | 2.5x | 3.6x | 55.3x |
+| `averaging` | 1.19 | 1.1x | 1.5x | 2.2x | 2.8x |
+| `map` to string, `joining` | 32.09 | 1.1x | 1.4x | 1.9x | 7.4x |
+| `toSet`, 1,000 distinct values | 32.11 | 1.3x | 1.8x | 2.1x | 1.0x |
+| `groupingBy` + `averaging`, 10 keys | 4.61 | 1.1x | 1.6x | 2.3x | 4.6x |
+| `groupingBy`, 10 keys | 5.50 | 1.1x | 1.4x | 1.8x | 2.2x |
+| `groupingBy` + `averaging`, 1M unique keys | 99.70 | 0.8x | 0.9x | 0.9x | 1.0x |
+
+- Slow functions gain the most. Results that take a lot of memory, such as strings, gain less.
+- More threads can be slower, as there are more partial results to combine. With `toSet`, 8 threads were the fastest.
+- Combining a million groups takes as long as grouping on one thread, so there is nothing to gain.
+
+Handing the work to other threads takes time, so short computations get slower. In microseconds, with 4 threads:
+
+| Summing | Mac, sequential | Mac, parallel | Xeon, sequential | Xeon, parallel |
+|---|---:|---:|---:|---:|
+| Slow function, 100 elements | 1.3 | 29.1 | 7.2 | 164 |
+| Slow function, 1,000 elements | 12.0 | 33.0 | 71.4 | 177 |
+| Slow function, 10,000 elements | 119 | 68.6 | 700 | 579 |
+| Slow function, 100,000 elements | 1,198 | 369 | 6,982 | 4,404 |
+| Fast function, 100 elements | 0.1 | 25.5 | 0.4 | 180 |
+| Fast function, 1,000 elements | 0.5 | 27.8 | 1.8 | 165 |
+| Fast function, 10,000 elements | 4.4 | 29.1 | 14.2 | 174 |
+| Fast function, 100,000 elements | 44.0 | 39.0 | 139 | 212 |
+
 ## Running the Benchmarks
 Configure a Release build as described in the [README](../README.md), then run:
 ```commandline
 % cmake --build release/. --target streams4cpp.b
 % ./release/benchmark/streams4cpp.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true
+```
+And for parallel streams:
+```commandline
+% cmake --build release/. --target streams4cpp.parallel.b
+% ./release/benchmark/streams4cpp.parallel.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true
 ```

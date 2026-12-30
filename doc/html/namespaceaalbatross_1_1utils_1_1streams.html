@@ -91,7 +91,9 @@ $(document).ready(function(){initNavTree('namespaceaalbatross_1_1utils_1_1stream
 
 <div class="header">
   <div class="summary">
-<a href="#nested-classes">Classes</a>  </div>
+<a href="#namespaces">Namespaces</a> &#124;
+<a href="#nested-classes">Classes</a> &#124;
+<a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">aalbatross::utils::streams Namespace Reference</div></div>
 </div><!--header-->
 <div class="contents">
@@ -99,6 +101,11 @@ $(document).ready(function(){initNavTree('namespaceaalbatross_1_1utils_1_1stream
 <p>Classes to support functional-style operations on streams of elements, such as map-reduce transformations on collections.  
 <a href="namespaceaalbatross_1_1utils_1_1streams.html#details">More...</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:namespaceaalbatross_1_1utils_1_1streams_1_1detail"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html">detail</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">Collector</a></td></tr>
@@ -106,6 +113,9 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html">Collectors</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Implementations of <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> that implement various useful reduction operations, such as accumulating elements into collections, summarizing elements according to various criteria, etc.  <a href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html">CombiningAccumulator</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accumulator of a collector that can also combine two result containers, which lets parallel streams fill several of them at the same time. Created by passing a fourth function to the constructor of <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a>.  <a href="classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_consumer_processor.html">ConsumerProcessor</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unbound stream processor derived from <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_processor.html" title="Unbound stream processor base class for all Streaming Processors.">Processor</a>, applies Consumer function to incoming streaming inputs.  <a href="structaalbatross_1_1utils_1_1streams_1_1_consumer_processor.html#details">More...</a><br /></td></tr>
@@ -121,6 +131,11 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insert-only hash table used to accumulate one state per key while grouping.  <a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_is_combining.html">IsCombining</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a collector with this accumulator can combine result containers.  <a href="structaalbatross_1_1utils_1_1streams_1_1_is_combining.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_is_combining_3_01_combining_accumulator_3_01_accumulator_00_01_combiner_01_4_01_4.html">IsCombining&lt; CombiningAccumulator&lt; Accumulator, Combiner &gt; &gt;</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_limit_processor.html">LimitProcessor</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unbound stream processor derived from <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_processor.html" title="Unbound stream processor base class for all Streaming Processors.">Processor</a>, limits the incoming stream to provided size.  <a href="structaalbatross_1_1utils_1_1streams_1_1_limit_processor.html#details">More...</a><br /></td></tr>
@@ -140,16 +155,68 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A sequence of elements supporting sequential and parallel aggregate operations on bound container.  <a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">ThreadPool</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Threads shared by all parallel streams. They are started when first needed and reused afterwards.  <a href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A sequence of elements supporting sequential and parallel aggregate operations on unbounded stream.  <a href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a40b0fd2643891936669db455b5752033"><td class="memTemplParams" colspan="2">template&lt;typename Supplier , typename Accumulator , typename Finisher , typename Combiner &gt; </td></tr>
+<tr class="memitem:a40b0fd2643891936669db455b5752033"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams.html#a40b0fd2643891936669db455b5752033">Collector</a> (Supplier, Accumulator, Finisher, Combiner) -&gt; <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">Collector</a>&lt; Supplier, <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html">CombiningAccumulator</a>&lt; Accumulator, Combiner &gt;, Finisher &gt;</td></tr>
+<tr class="separator:a40b0fd2643891936669db455b5752033"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Classes to support functional-style operations on streams of elements, such as map-reduce transformations on collections. </p>
 <p>Streams differ from collections in several ways:</p>
 <p>No storage. A stream is not a data structure that stores elements; instead, it conveys elements from a source such as a data structure, an array, a generator function, or an I/O channel, through a pipeline of computational operations. Functional in nature. An operation on a stream produces a result, but does not modify its source. For example, filtering a <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html" title="A sequence of elements supporting sequential and parallel aggregate operations on bound container.">Stream</a> obtained from a collection produces a new <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html" title="A sequence of elements supporting sequential and parallel aggregate operations on bound container.">Stream</a> without the filtered elements, rather than removing elements from the source collection. Laziness-seeking. Many stream operations, such as filtering, mapping, or duplicate removal, can be implemented lazily, exposing opportunities for optimization. For example, "find the first String with three consecutive vowels" need not examine all the input strings. <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html" title="A sequence of elements supporting sequential and parallel aggregate operations on bound container.">Stream</a> operations are divided into intermediate (Stream-producing) operations and terminal (value- or side-effect-producing) operations. Intermediate operations are always lazy. Possibly unbounded. While collections have a finite size, streams need not. Short-circuiting operations such as limit(n) or findFirst() can allow computations on infinite streams to complete in finite time. Consumable. The elements of a stream are only visited once during the life of a stream. Like an Iterator, a new stream must be generated to revisit the same elements of the source.</p>
 <p>:::: </p>
-</div></div><!-- contents -->
+</div><h2 class="groupheader">Function Documentation</h2>
+<a id="a40b0fd2643891936669db455b5752033" name="a40b0fd2643891936669db455b5752033"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a40b0fd2643891936669db455b5752033">&#9670;&#160;</a></span>Collector()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Supplier , typename Accumulator , typename Finisher , typename Combiner &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">aalbatross::utils::streams::Collector</a> </td>
+          <td>(</td>
+          <td class="paramtype">Supplier&#160;</td>
+          <td class="paramname">, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Accumulator&#160;</td>
+          <td class="paramname">, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Finisher&#160;</td>
+          <td class="paramname">, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Combiner&#160;</td>
+          <td class="paramname">&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> -&gt;  <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">Collector</a>&lt; Supplier, <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html">CombiningAccumulator</a>&lt; Accumulator, Combiner &gt;, Finisher &gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->

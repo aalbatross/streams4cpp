@@ -320,9 +320,98 @@ Results on Linux With GCC</h1>
 <td class="markdownTableBodyNone"><code>UBStream</code>: <code>sliding(10)</code>, <code>map</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">170.70   </td><td class="markdownTableBodyRight">12.40   </td><td class="markdownTableBodyRight">13.8x   </td></tr>
 </table>
 <h1><a class="anchor" id="autotoc_md5"></a>
+Parallel Streams</h1>
+<p>Speedup of <code>parallel()</code> over the same stream without it, for 1 million elements. Times are elapsed time, as the median of 5 runs. The slow function takes about 12 nanoseconds per element on the Mac and 70 on the Xeon. The source is <a href="https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_parallel.b.cpp">benchmark_parallel.b.cpp</a>.</p>
+<p>Apple M4 Pro, 14 cores of which 10 are fast:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Operation   </th><th class="markdownTableHeadRight">Sequential (ms)   </th><th class="markdownTableHeadRight">2 threads   </th><th class="markdownTableHeadRight">4 threads   </th><th class="markdownTableHeadRight">8 threads   </th><th class="markdownTableHeadRight">14 threads    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code> with a slow function, <code>sum</code>   </td><td class="markdownTableBodyRight">11.88   </td><td class="markdownTableBodyRight">1.9x   </td><td class="markdownTableBodyRight">3.5x   </td><td class="markdownTableBodyRight">6.8x   </td><td class="markdownTableBodyRight">8.2x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code> with a slow function, <code>filter</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">11.95   </td><td class="markdownTableBodyRight">1.9x   </td><td class="markdownTableBodyRight">3.4x   </td><td class="markdownTableBodyRight">6.4x   </td><td class="markdownTableBodyRight">7.5x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code> with a slow function, <code>find</code>, match at 90%   </td><td class="markdownTableBodyRight">6.90   </td><td class="markdownTableBodyRight">1.7x   </td><td class="markdownTableBodyRight">3.1x   </td><td class="markdownTableBodyRight">5.5x   </td><td class="markdownTableBodyRight">8.4x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code> to string, <code>toVector</code>   </td><td class="markdownTableBodyRight">7.46   </td><td class="markdownTableBodyRight">1.4x   </td><td class="markdownTableBodyRight">2.1x   </td><td class="markdownTableBodyRight">2.9x   </td><td class="markdownTableBodyRight">3.1x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">0.423   </td><td class="markdownTableBodyRight">1.6x   </td><td class="markdownTableBodyRight">2.7x   </td><td class="markdownTableBodyRight">4.1x   </td><td class="markdownTableBodyRight">4.2x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>summingDouble</code> with a slow function   </td><td class="markdownTableBodyRight">11.89   </td><td class="markdownTableBodyRight">1.9x   </td><td class="markdownTableBodyRight">3.6x   </td><td class="markdownTableBodyRight">6.8x   </td><td class="markdownTableBodyRight">8.3x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>averaging</code>   </td><td class="markdownTableBodyRight">0.505   </td><td class="markdownTableBodyRight">1.7x   </td><td class="markdownTableBodyRight">2.9x   </td><td class="markdownTableBodyRight">4.6x   </td><td class="markdownTableBodyRight">4.4x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code> to string, <code>joining</code>   </td><td class="markdownTableBodyRight">12.41   </td><td class="markdownTableBodyRight">1.9x   </td><td class="markdownTableBodyRight">3.4x   </td><td class="markdownTableBodyRight">6.0x   </td><td class="markdownTableBodyRight">7.5x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>toSet</code>, 1,000 distinct values   </td><td class="markdownTableBodyRight">5.90   </td><td class="markdownTableBodyRight">1.8x   </td><td class="markdownTableBodyRight">2.9x   </td><td class="markdownTableBodyRight">3.4x   </td><td class="markdownTableBodyRight">2.1x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 10 keys   </td><td class="markdownTableBodyRight">1.76   </td><td class="markdownTableBodyRight">1.9x   </td><td class="markdownTableBodyRight">3.5x   </td><td class="markdownTableBodyRight">6.1x   </td><td class="markdownTableBodyRight">7.4x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>groupingBy</code>, 10 keys   </td><td class="markdownTableBodyRight">2.54   </td><td class="markdownTableBodyRight">1.8x   </td><td class="markdownTableBodyRight">3.1x   </td><td class="markdownTableBodyRight">4.6x   </td><td class="markdownTableBodyRight">5.0x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 1M unique keys   </td><td class="markdownTableBodyRight">19.76   </td><td class="markdownTableBodyRight">1.0x   </td><td class="markdownTableBodyRight">1.1x   </td><td class="markdownTableBodyRight">1.1x   </td><td class="markdownTableBodyRight">1.1x   </td></tr>
+</table>
+<p>Intel Xeon Platinum 8173M, 112 threads, GCC 15.2:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Operation   </th><th class="markdownTableHeadRight">Sequential (ms)   </th><th class="markdownTableHeadRight">2 threads   </th><th class="markdownTableHeadRight">4 threads   </th><th class="markdownTableHeadRight">8 threads   </th><th class="markdownTableHeadRight">112 threads    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code> with a slow function, <code>sum</code>   </td><td class="markdownTableBodyRight">74.16   </td><td class="markdownTableBodyRight">2.0x   </td><td class="markdownTableBodyRight">4.0x   </td><td class="markdownTableBodyRight">6.6x   </td><td class="markdownTableBodyRight">43.0x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code> with a slow function, <code>filter</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">81.20   </td><td class="markdownTableBodyRight">1.6x   </td><td class="markdownTableBodyRight">2.4x   </td><td class="markdownTableBodyRight">3.4x   </td><td class="markdownTableBodyRight">17.7x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code> with a slow function, <code>find</code>, match at 90%   </td><td class="markdownTableBodyRight">42.80   </td><td class="markdownTableBodyRight">1.5x   </td><td class="markdownTableBodyRight">2.2x   </td><td class="markdownTableBodyRight">2.9x   </td><td class="markdownTableBodyRight">38.3x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code> to string, <code>toVector</code>   </td><td class="markdownTableBodyRight">68.23   </td><td class="markdownTableBodyRight">1.6x   </td><td class="markdownTableBodyRight">2.1x   </td><td class="markdownTableBodyRight">2.7x   </td><td class="markdownTableBodyRight">5.8x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">1.45   </td><td class="markdownTableBodyRight">0.9x   </td><td class="markdownTableBodyRight">1.4x   </td><td class="markdownTableBodyRight">2.1x   </td><td class="markdownTableBodyRight">3.6x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>summingDouble</code> with a slow function   </td><td class="markdownTableBodyRight">69.82   </td><td class="markdownTableBodyRight">1.6x   </td><td class="markdownTableBodyRight">2.5x   </td><td class="markdownTableBodyRight">3.6x   </td><td class="markdownTableBodyRight">55.3x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>averaging</code>   </td><td class="markdownTableBodyRight">1.19   </td><td class="markdownTableBodyRight">1.1x   </td><td class="markdownTableBodyRight">1.5x   </td><td class="markdownTableBodyRight">2.2x   </td><td class="markdownTableBodyRight">2.8x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code> to string, <code>joining</code>   </td><td class="markdownTableBodyRight">32.09   </td><td class="markdownTableBodyRight">1.1x   </td><td class="markdownTableBodyRight">1.4x   </td><td class="markdownTableBodyRight">1.9x   </td><td class="markdownTableBodyRight">7.4x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>toSet</code>, 1,000 distinct values   </td><td class="markdownTableBodyRight">32.11   </td><td class="markdownTableBodyRight">1.3x   </td><td class="markdownTableBodyRight">1.8x   </td><td class="markdownTableBodyRight">2.1x   </td><td class="markdownTableBodyRight">1.0x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 10 keys   </td><td class="markdownTableBodyRight">4.61   </td><td class="markdownTableBodyRight">1.1x   </td><td class="markdownTableBodyRight">1.6x   </td><td class="markdownTableBodyRight">2.3x   </td><td class="markdownTableBodyRight">4.6x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>groupingBy</code>, 10 keys   </td><td class="markdownTableBodyRight">5.50   </td><td class="markdownTableBodyRight">1.1x   </td><td class="markdownTableBodyRight">1.4x   </td><td class="markdownTableBodyRight">1.8x   </td><td class="markdownTableBodyRight">2.2x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 1M unique keys   </td><td class="markdownTableBodyRight">99.70   </td><td class="markdownTableBodyRight">0.8x   </td><td class="markdownTableBodyRight">0.9x   </td><td class="markdownTableBodyRight">0.9x   </td><td class="markdownTableBodyRight">1.0x   </td></tr>
+</table>
+<ul>
+<li>Slow functions gain the most. Results that take a lot of memory, such as strings, gain less.</li>
+<li>More threads can be slower, as there are more partial results to combine. With <code>toSet</code>, 8 threads were the fastest.</li>
+<li>Combining a million groups takes as long as grouping on one thread, so there is nothing to gain.</li>
+</ul>
+<p>Handing the work to other threads takes time, so short computations get slower. In microseconds, with 4 threads:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Summing   </th><th class="markdownTableHeadRight">Mac, sequential   </th><th class="markdownTableHeadRight">Mac, parallel   </th><th class="markdownTableHeadRight">Xeon, sequential   </th><th class="markdownTableHeadRight">Xeon, parallel    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Slow function, 100 elements   </td><td class="markdownTableBodyRight">1.3   </td><td class="markdownTableBodyRight">29.1   </td><td class="markdownTableBodyRight">7.2   </td><td class="markdownTableBodyRight">164    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Slow function, 1,000 elements   </td><td class="markdownTableBodyRight">12.0   </td><td class="markdownTableBodyRight">33.0   </td><td class="markdownTableBodyRight">71.4   </td><td class="markdownTableBodyRight">177    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Slow function, 10,000 elements   </td><td class="markdownTableBodyRight">119   </td><td class="markdownTableBodyRight">68.6   </td><td class="markdownTableBodyRight">700   </td><td class="markdownTableBodyRight">579    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Slow function, 100,000 elements   </td><td class="markdownTableBodyRight">1,198   </td><td class="markdownTableBodyRight">369   </td><td class="markdownTableBodyRight">6,982   </td><td class="markdownTableBodyRight">4,404    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Fast function, 100 elements   </td><td class="markdownTableBodyRight">0.1   </td><td class="markdownTableBodyRight">25.5   </td><td class="markdownTableBodyRight">0.4   </td><td class="markdownTableBodyRight">180    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Fast function, 1,000 elements   </td><td class="markdownTableBodyRight">0.5   </td><td class="markdownTableBodyRight">27.8   </td><td class="markdownTableBodyRight">1.8   </td><td class="markdownTableBodyRight">165    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Fast function, 10,000 elements   </td><td class="markdownTableBodyRight">4.4   </td><td class="markdownTableBodyRight">29.1   </td><td class="markdownTableBodyRight">14.2   </td><td class="markdownTableBodyRight">174    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Fast function, 100,000 elements   </td><td class="markdownTableBodyRight">44.0   </td><td class="markdownTableBodyRight">39.0   </td><td class="markdownTableBodyRight">139   </td><td class="markdownTableBodyRight">212   </td></tr>
+</table>
+<h1><a class="anchor" id="autotoc_md6"></a>
 Running the Benchmarks</h1>
 <p>Configure a Release build as described in the <a class="el" href="index.html#md__r_e_a_d_m_e">README</a>, then run: </p><div class="fragment"><div class="line">% cmake --build release/. --target streams4cpp.b</div>
 <div class="line">% ./release/benchmark/streams4cpp.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true</div>
+</div><!-- fragment --><p> And for parallel streams: </p><div class="fragment"><div class="line">% cmake --build release/. --target streams4cpp.parallel.b</div>
+<div class="line">% ./release/benchmark/streams4cpp.parallel.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true</div>
 </div><!-- fragment --> </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->
