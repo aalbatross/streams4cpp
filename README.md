@@ -128,6 +128,10 @@ for (const auto &employee : employees) {
 - git
 
 ### Installation Steps
+If you have not used conan before, create its default profile once:
+```commandline
+% conan profile detect
+```
 Run the following command to get the library installed:
 ```commandline
 % git clone https://github.com/aalbatross/streams4cpp.git

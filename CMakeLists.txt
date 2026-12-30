@@ -19,6 +19,9 @@ conan_cmake_install(PATH_OR_REFERENCE ${CMAKE_CURRENT_SOURCE_DIR}
                     REMOTE conancenter
                     SETTINGS ${settings})
 
+# conan writes the package files used by find_package to its output folder
+list(PREPEND CMAKE_PREFIX_PATH ${CMAKE_BINARY_DIR})
+
 
 file(GLOB_RECURSE ALL_SOURCE_FILES ${PROJECT_SOURCE_DIR}/aalbatross/utils/*.h)
 file(GLOB ALL_TEST_FILES ${PROJECT_SOURCE_DIR}/test/*.cpp)
