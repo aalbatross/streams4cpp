@@ -1,8 +1,6 @@
 var namespaceaalbatross_1_1utils_1_1streams =
 [
-    [ "detail", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html", [
-      [ "append", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a8def9cce6280638311e0864f0b0853a2", null ]
-    ] ],
+    [ "detail", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html", "namespaceaalbatross_1_1utils_1_1streams_1_1detail" ],
     [ "Collector", "classaalbatross_1_1utils_1_1streams_1_1_collector.html", "classaalbatross_1_1utils_1_1streams_1_1_collector" ],
     [ "Collectors", "structaalbatross_1_1utils_1_1streams_1_1_collectors.html", null ],
     [ "CombiningAccumulator", "classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html", "classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator" ],

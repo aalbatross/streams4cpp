@@ -11,6 +11,12 @@ var hierarchy =
       [ "aalbatross::utils::streams::IsCombining< Accumulator >", "structaalbatross_1_1utils_1_1streams_1_1_is_combining.html", null ]
     ] ],
     [ "aalbatross::utils::streams::GroupTable< K, State, Hash, KeyEqual, Allocator >", "classaalbatross_1_1utils_1_1streams_1_1_group_table.html", null ],
+    [ "std::integral_constant", null, [
+      [ "aalbatross::utils::streams::detail::MaxCombinedByWorkers< State >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers.html", null ],
+      [ "aalbatross::utils::streams::detail::MaxCombinedByWorkers< GroupTable< K, State, Hash, KeyEqual, Allocator > >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers_3_01_group_table_3_013f9a09622a16143280ad6b2de5707357.html", null ],
+      [ "aalbatross::utils::streams::detail::MaxCombinedByWorkers< std::map< K, State, Compare, Allocator > >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers_3_01std_1_1map_3_01_kfa6c8e896c1a797f535e7edf8d3210d2.html", null ],
+      [ "aalbatross::utils::streams::detail::MaxCombinedByWorkers< std::set< T, Compare, Allocator > >", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_max_combined_by_workers_3_01std_1_1set_3_01_tfb6a0c2d3e72ce97d806207d80b081c1.html", null ]
+    ] ],
     [ "aalbatross::utils::iterators::Iterator< T >", "structaalbatross_1_1utils_1_1iterators_1_1_iterator.html", [
       [ "aalbatross::utils::iterators::ListIterator< typename std::vector< S >::iterator >", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html", null ],
       [ "aalbatross::utils::iterators::ListIterator< Iter, T >", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html", null ],

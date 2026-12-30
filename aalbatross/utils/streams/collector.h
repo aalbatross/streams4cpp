@@ -1,7 +1,10 @@
 #ifndef INCLUDED_STREAMS4CPP_COLLECTOR_H_
 #define INCLUDED_STREAMS4CPP_COLLECTOR_H_
+#include <cstddef>
 #include <functional>
-#include <iterator>
+#include <limits>
+#include <map>
+#include <set>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -40,6 +43,22 @@ template<typename Accumulator, typename Combiner>
 struct IsCombining<CombiningAccumulator<Accumulator, Combiner>> : std::true_type {};
 
 namespace detail {
+/**
+ * Up to how many elements two result containers may have together for the threads of a parallel stream to combine them.
+ * Larger ones are combined by the calling thread, as are containers without a function size(), for which this is 0.
+ *
+ * Combining on several threads pays off if the result is hardly larger than one of the containers, as with sets, or
+ * if elements are moved without allocating memory. Appending strings and vectors on several threads was much slower.
+ */
+template<typename State>
+struct MaxCombinedByWorkers : std::integral_constant<std::size_t, 0> {};
+template<typename T, typename Compare, typename Allocator>
+struct MaxCombinedByWorkers<std::set<T, Compare, Allocator>> : std::integral_constant<std::size_t, std::numeric_limits<std::size_t>::max()> {};
+// groups that need to be destroyed probably own memory, such as vectors and strings
+template<typename K, typename State, typename Compare, typename Allocator>
+struct MaxCombinedByWorkers<std::map<K, State, Compare, Allocator>>
+    : std::integral_constant<std::size_t, std::is_trivially_destructible_v<State> ? std::numeric_limits<std::size_t>::max() : 0> {};
+
 /// Move the elements to the end of result.
 template<typename T>
 void append(std::vector<T> &result, std::vector<T> &elements) {
@@ -65,7 +84,7 @@ void append(std::vector<T> &result, std::vector<T> &elements) {
  * performing an optional final transform on the container (finisher())
  *
  * A fourth function, void(State &state, State &&later), is optional. It adds a result container to one holding the elements
- * before it. With it, parallel streams fill several containers at the same time, calling the supplier and accumulator from several threads.
+ * before it. With it, parallel streams fill several containers at the same time, calling these functions from several threads.
  * The supplier must then return an empty container, as it is called more than once.
  *
  * @tparam Supplier Function for creation of a new result container

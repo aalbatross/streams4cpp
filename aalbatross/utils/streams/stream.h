@@ -7,6 +7,7 @@
 #include "threadpool.h"
 
 #include <algorithm>
+#include <atomic>
 #include <deque>
 #include <functional>
 #include <iterator>
@@ -413,13 +414,14 @@ struct Stream {
     using State = std::decay_t<std::invoke_result_t<const Supplier &>>;
     dSource_->reset();
     if constexpr (IsCombining<Accumulator>::value) {
-      if (auto partials = mapSlices<State>([&](iterators::Iterator<S> &slice) { return accumulateSlice<State>(slice, collector); })) {
+      if (auto partials = accumulateSlices<State>(collector)) {
         const auto accumulator = collector.accumulator();
         State &container = *partials->front();
         for (size_t i = 1; i < partials->size(); i++) {
-          auto &later = (*partials)[i];
-          accumulator.combine(container, std::move(*later));
-          later.reset();
+          if (auto &later = (*partials)[i]) {
+            accumulator.combine(container, std::move(*later));
+            later.reset();
+          }
         }
         return collector.finisher()(container);
       }
@@ -720,6 +722,46 @@ struct Stream {
       return true;
     });
     return result;
+  }
+
+  /**
+   * Result containers of all slices in order, or empty if the source must be processed sequentially.
+   * Neighbouring containers may have been combined into the first of them, which leaves the other one empty.
+   */
+  template<typename State, typename Supplier, typename Accumulator, typename Finisher>
+  std::optional<std::vector<std::optional<State>>> accumulateSlices(const Collector<Supplier, Accumulator, Finisher> &collector) const {
+    if constexpr (detail::MaxCombinedByWorkers<State>::value == 0) {
+      return mapSlices<State>([&](iterators::Iterator<S> &slice) { return accumulateSlice<State>(slice, collector); });
+    } else {
+      std::vector<std::optional<State>> partials;
+      std::unique_ptr<std::atomic<bool>[]> isNeighbourReady;
+      const auto prepare = [&](size_t slices) {
+        partials.resize(slices);
+        isNeighbourReady = std::make_unique<std::atomic<bool>[]>(slices);
+      };
+      const auto accumulator = collector.accumulator();
+      if (!runSlices(*dSource_, dThreads_, prepare, [&](size_t index, iterators::Iterator<S> &slice, const auto &) {
+            partials[index].emplace(std::move(*accumulateSlice<State>(slice, collector)));
+            // Combine neighbours, then neighbouring pairs, and so on. Of two neighbours, the one that is ready last continues.
+            for (size_t distance = 1; distance < partials.size(); distance *= 2) {
+              const size_t left = index & ~distance;
+              const size_t right = index | distance;
+              index = left;
+              if (right >= partials.size()) {
+                continue;
+              }
+              if (!isNeighbourReady[right].exchange(true, std::memory_order_acq_rel) || partials[left]->size() + partials[right]->size() > detail::MaxCombinedByWorkers<State>::value) {
+                break;
+              }
+              accumulator.combine(*partials[left], std::move(*partials[right]));
+              partials[right].reset();
+            }
+            return true;
+          })) {
+        return std::nullopt;
+      }
+      return partials;
+    }
   }
 
   // Reading in place and in chunks are separate functions, and both fill a local container before returning it.

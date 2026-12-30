@@ -156,8 +156,8 @@ From iterators</h2>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">int</span> array[] = {1, 2, 3};</div>
 <div class="line"><span class="keyword">auto</span> total = <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">streams::Stream&lt;int&gt;</a>(std::begin(array), std::end(array)).<a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a3056ce762ea6e06c418f646ec9e71ec3">sum</a>();</div>
 <div class="line"><span class="comment">// total: 6</span></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream</a></div><div class="ttdoc">A sequence of elements supporting sequential and parallel aggregate operations on bound container.</div><div class="ttdef"><b>Definition</b> stream.h:35</div></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a3056ce762ea6e06c418f646ec9e71ec3"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a3056ce762ea6e06c418f646ec9e71ec3">aalbatross::utils::streams::Stream::sum</a></div><div class="ttdeci">T sum()</div><div class="ttdoc">Sum of all the elements in this stream.</div><div class="ttdef"><b>Definition</b> stream.h:406</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream</a></div><div class="ttdoc">A sequence of elements supporting sequential and parallel aggregate operations on bound container.</div><div class="ttdef"><b>Definition</b> stream.h:36</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a3056ce762ea6e06c418f646ec9e71ec3"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a3056ce762ea6e06c418f646ec9e71ec3">aalbatross::utils::streams::Stream::sum</a></div><div class="ttdeci">T sum()</div><div class="ttdoc">Sum of all the elements in this stream.</div><div class="ttdef"><b>Definition</b> stream.h:407</div></div>
 </div><!-- fragment --><p> A stream refers to its source and does not copy it. The container must exist as long as the stream is used.</p>
 <h2><a class="anchor" id="autotoc_md25"></a>
 From streamable collections</h2>
@@ -194,7 +194,7 @@ Keeping a copy with view</h2>
 <div class="line"><span class="keyword">auto</span> view = makeView();</div>
 <div class="line"><span class="keyword">auto</span> output = view.stream().map([](<span class="keywordtype">int</span> element) { <span class="keywordflow">return</span> element * 10; }).toVector();</div>
 <div class="line"><span class="comment">// output: {10, 20, 30}</span></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a618f2ae42a37d92f0e58b171c6e4e19e"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a618f2ae42a37d92f0e58b171c6e4e19e">aalbatross::utils::streams::Stream::view</a></div><div class="ttdeci">View view()</div><div class="ttdoc">Creates Stream View which copies internal iterator.</div><div class="ttdef"><b>Definition</b> stream.h:567</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a618f2ae42a37d92f0e58b171c6e4e19e"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a618f2ae42a37d92f0e58b171c6e4e19e">aalbatross::utils::streams::Stream::view</a></div><div class="ttdeci">View view()</div><div class="ttdoc">Creates Stream View which copies internal iterator.</div><div class="ttdef"><b>Definition</b> stream.h:569</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md28"></a>
 From a file</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -427,7 +427,7 @@ When to use it</h2>
 <div class="line">};</div>
 <div class="line"><span class="keyword">auto</span> primes = <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">streams::Stream&lt;int&gt;</a>(candidates.begin(), candidates.end()).<a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad72ee20ac0da47fd8860615be6c1c720">parallel</a>().filter(isPrime).count();</div>
 <div class="line"><span class="comment">// primes: 2262</span></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_ad72ee20ac0da47fd8860615be6c1c720"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad72ee20ac0da47fd8860615be6c1c720">aalbatross::utils::streams::Stream::parallel</a></div><div class="ttdeci">Stream&lt; T, S &gt; parallel(const size_t threads=0) const</div><div class="ttdoc">Returns a stream with the same elements that may process them on several threads. This applies to all...</div><div class="ttdef"><b>Definition</b> stream.h:112</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_ad72ee20ac0da47fd8860615be6c1c720"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad72ee20ac0da47fd8860615be6c1c720">aalbatross::utils::streams::Stream::parallel</a></div><div class="ttdeci">Stream&lt; T, S &gt; parallel(const size_t threads=0) const</div><div class="ttdoc">Returns a stream with the same elements that may process them on several threads. This applies to all...</div><div class="ttdef"><b>Definition</b> stream.h:113</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md52"></a>
 What runs in parallel</h2>
 <table class="markdownTable">
@@ -440,7 +440,7 @@ What runs in parallel</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>sorted</code>, <code>distinct</code>, <code>reverse</code>   </td><td class="markdownTableBodyNone">Only the operations before the first of them use several threads    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>collect</code> with <code>Collectors</code>, except <code>toContainer</code>   </td><td class="markdownTableBodyNone">On several threads. The partial results are combined on the calling thread    </td></tr>
+<td class="markdownTableBodyNone"><code>collect</code> with <code>Collectors</code>, except <code>toContainer</code>   </td><td class="markdownTableBodyNone">On several threads. Partial results are combined on the calling thread, sets and small groups also on the others    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>collect</code> with <code>toContainer</code>, <code>forEach</code>, <code>groupedBy</code>, conversions such as <code>toVector()</code>   </td><td class="markdownTableBodyNone"><code>map</code> and <code>filter</code> use several threads, the rest the calling thread. The mapped elements are stored in between    </td></tr>
 <tr class="markdownTableRowEven">
@@ -454,7 +454,7 @@ What runs in parallel</h2>
 <div class="line"><span class="comment">// sum: 55</span></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1collection_1_1_s_set_html"><div class="ttname"><a href="structaalbatross_1_1utils_1_1collection_1_1_s_set.html">aalbatross::utils::collection::SSet</a></div><div class="ttdoc">Streamable Set class extends STL Set and implements StreamableCollection interface.</div><div class="ttdef"><b>Definition</b> streamableset.h:23</div></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1collection_1_1_s_set_html_a19dcaeb02c76cb5e05c82bfaca06f74d"><div class="ttname"><a href="structaalbatross_1_1utils_1_1collection_1_1_s_set.html#a19dcaeb02c76cb5e05c82bfaca06f74d">aalbatross::utils::collection::SSet::stream</a></div><div class="ttdeci">streams::Stream&lt; Key, Key &gt; stream() override</div><div class="ttdoc">Create stream from the underlying container.</div><div class="ttdef"><b>Definition</b> streamableset.h:36</div></div>
-</div><!-- fragment --><p>Grouping gains the most when there are few groups. With about as many groups as elements, combining them takes as long as grouping on one thread.</p>
+</div><!-- fragment --><p>Grouping gains the most when there are few groups. With about as many groups as elements, combining them takes as long as grouping on one thread. The same goes for <code>toSet</code>: it gains with many duplicates, but with 100,000 distinct values among a million elements it was up to twice as slow as without <code>parallel()</code>.</p>
 <h2><a class="anchor" id="autotoc_md53"></a>
 Writing safe functions</h2>
 <p>Functions passed to <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>find</code>, the matches and <code>Collectors</code> run on several threads at the same time. They must not modify shared data without synchronization. Often a collector does the same without shared data:</p>
@@ -698,7 +698,7 @@ Collect as map</h3>
 <div class="line"><span class="comment">// likes: {&quot;Ada&quot;: 65, &quot;Bob&quot;: 46}</span></div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md74"></a>
 Write your own Collector</h2>
-<p>A <code>streams::Collector</code> consists of three functions: one creating a container, one adding an element to it, and one turning it into the result. An optional fourth function adds a container with later elements to one with earlier elements. With it, <a class="el" href="md_doc_2_user_guide.html#parallel-streams">parallel streams</a> fill several containers at the same time. Without it, collecting takes place on the calling thread.</p>
+<p>A <code>streams::Collector</code> consists of three functions: one creating a container, one adding an element to it, and one turning it into the result. An optional fourth function adds a container with later elements to one with earlier elements, and may run on several threads at the same time, for different containers. With it, <a class="el" href="md_doc_2_user_guide.html#parallel-streams">parallel streams</a> fill several containers at the same time. Without it, collecting takes place on the calling thread.</p>
 <p>This finds the smallest and largest element at once:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">struct </span>Range {</div>
@@ -720,7 +720,7 @@ Write your own Collector</h2>
 <div class="line"><a class="code hl_class" href="structaalbatross_1_1utils_1_1collection_1_1_s_vector.html">collection::SVector</a> data{12, 2, 13, 4, 5};</div>
 <div class="line"><span class="keyword">auto</span> range = data.<a class="code hl_function" href="structaalbatross_1_1utils_1_1collection_1_1_s_vector.html#adf25770a991ee0d95a2a02f11b562780">stream</a>().parallel().collect(toRange());</div>
 <div class="line"><span class="comment">// range: (2, 13)</span></div>
-<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_collector_html"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">aalbatross::utils::streams::Collector</a></div><div class="ttdoc">A mutable reduction operation that accumulates input elements into a mutable result container,...</div><div class="ttdef"><b>Definition</b> collector.h:76</div></div>
+<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_collector_html"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">aalbatross::utils::streams::Collector</a></div><div class="ttdoc">A mutable reduction operation that accumulates input elements into a mutable result container,...</div><div class="ttdef"><b>Definition</b> collector.h:95</div></div>
 </div><!-- fragment --><p> The first function must return an empty container, as it is called once for every part of the source.</p>
 <h1><a class="anchor" id="autotoc_md75"></a>
 Common Mistakes</h1>

@@ -10,6 +10,7 @@
 #include <list>
 #include <mutex>
 #include <numeric>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -350,4 +351,35 @@ TEST(ParallelStream, customCollectorsMayHaveAStateThatCannotBeMoved) {
   EXPECT_EQ(stream.collect(count()), 5000);
   EXPECT_EQ(stream.map([](int x) { return x; }).collect(count()), 5000);
   EXPECT_EQ(stream.map([](int x) { return x; }).parallel(4).collect(count()), 5000);
+}
+
+TEST_P(ParallelStreamTest, combiningSetsAndGroupsOfAnySize) {
+  // from a few small partial results to many that are too large for the worker threads
+  for (const int distinct : {3, 1000, 7000, 40001}) {
+    const auto collect = [&](const auto &makeCollector) {
+      compare([&](auto stream) { return stream.map([=](int x) { return static_cast<int>((x * 7919L) % distinct); }).collect(makeCollector()); });
+    };
+    const auto same = [](int x) { return x; };
+    // equal by their last digits, so the first one has to be kept
+    const auto less = [](int a, int b) { return a % 1000 < b % 1000; };
+    collect([&] { return Collectors::toSet<int>(); });
+    collect([&] { return Collectors::collectingAndThen(Collectors::toSet<int, decltype(less)>(less), [](const auto &set) { return std::vector<int>(set.begin(), set.end()); }); });
+    collect([&] { return Collectors::groupingBy<int>(same, Collectors::counting()); });
+    collect([&] { return Collectors::groupingBy<int>(same, Collectors::toVector<int>()); });
+    collect([&] { return Collectors::groupingByOrdered<int>(same, Collectors::summingLong(same)); });
+    collect([&] { return Collectors::groupingByOrdered<int>(same, Collectors::maxBy<int>(std::less<>())); });
+  }
+}
+
+TEST(ParallelStream, exceptionsWhileCombiningReachTheCaller) {
+  auto input = numbers(20000);
+  const auto failing = [] {
+    return Collector{[] { return std::set<int>(); },
+                     [](std::set<int> &state, int x) { state.insert(x); },
+                     [](std::set<int> &state) { return state.size(); },
+                     [](std::set<int> &, std::set<int> &&) { throw std::runtime_error("combine"); }};
+  };
+  auto stream = Stream<int>(input.begin(), input.end()).parallel(4);
+  EXPECT_THROW(stream.collect(failing()), std::runtime_error);
+  EXPECT_EQ(stream.collect(Collectors::toSet<int>()).size(), 20000);
 }

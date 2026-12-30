@@ -387,7 +387,7 @@ auto primes = streams::Stream<int>(candidates.begin(), candidates.end()).paralle
 | `map`, `filter` | On several threads |
 | `reduce`, `sum`, `count`, `min`, `max`, `head`, `tail`, `find`, matches | On several threads |
 | `sorted`, `distinct`, `reverse` | Only the operations before the first of them use several threads |
-| `collect` with `Collectors`, except `toContainer` | On several threads. The partial results are combined on the calling thread |
+| `collect` with `Collectors`, except `toContainer` | On several threads. Partial results are combined on the calling thread, sets and small groups also on the others |
 | `collect` with `toContainer`, `forEach`, `groupedBy`, conversions such as `toVector()` | `map` and `filter` use several threads, the rest the calling thread. The mapped elements are stored in between |
 | `limit`, `skip` | Operations before them use the calling thread |
 
@@ -402,7 +402,8 @@ auto sum = copy.stream().parallel().map([](int element) { return element * eleme
 ```
 
 Grouping gains the most when there are few groups. With about as many groups as elements, combining them takes as long as
-grouping on one thread.
+grouping on one thread. The same goes for `toSet`: it gains with many duplicates, but with 100,000 distinct values among a
+million elements it was up to twice as slow as without `parallel()`.
 
 ### Writing safe functions
 Functions passed to `map`, `filter`, `reduce`, `find`, the matches and `Collectors` run on several threads at the same time.
@@ -699,7 +700,8 @@ auto likes = posts.stream().collect(Collectors::toMap<BlogPost>([](const BlogPos
 
 ### Write your own Collector
 A `streams::Collector` consists of three functions: one creating a container, one adding an element to it, and one turning
-it into the result. An optional fourth function adds a container with later elements to one with earlier elements. With it,
+it into the result. An optional fourth function adds a container with later elements to one with earlier elements, and may
+run on several threads at the same time, for different containers. With it,
 [parallel streams](#parallel-streams) fill several containers at the same time. Without it, collecting takes place on the
 calling thread.
 
