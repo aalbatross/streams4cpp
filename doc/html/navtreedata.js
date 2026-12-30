@@ -61,75 +61,76 @@ var NAVTREE =
         [ "From iterators", "md_doc_2_user_guide.html#autotoc_md27", null ],
         [ "From streamable collections", "md_doc_2_user_guide.html#autotoc_md28", null ],
         [ "Using a stream several times", "md_doc_2_user_guide.html#autotoc_md29", null ],
-        [ "Keeping a copy with view", "md_doc_2_user_guide.html#autotoc_md30", null ],
-        [ "From a file", "md_doc_2_user_guide.html#autotoc_md31", null ],
-        [ "From a range or a function", "md_doc_2_user_guide.html#autotoc_md32", null ],
-        [ "From your own source", "md_doc_2_user_guide.html#autotoc_md33", null ]
+        [ "Storing a chain", "md_doc_2_user_guide.html#autotoc_md30", null ],
+        [ "Keeping a copy with view", "md_doc_2_user_guide.html#autotoc_md31", null ],
+        [ "From a file", "md_doc_2_user_guide.html#autotoc_md32", null ],
+        [ "From a range or a function", "md_doc_2_user_guide.html#autotoc_md33", null ],
+        [ "From your own source", "md_doc_2_user_guide.html#autotoc_md34", null ]
       ] ],
-      [ "Transformations", "md_doc_2_user_guide.html#autotoc_md34", [
-        [ "Map", "md_doc_2_user_guide.html#autotoc_md35", null ],
-        [ "Filter", "md_doc_2_user_guide.html#autotoc_md36", null ],
-        [ "Skip", "md_doc_2_user_guide.html#autotoc_md37", null ],
-        [ "Limit", "md_doc_2_user_guide.html#autotoc_md38", null ],
-        [ "Take While, Take Until and Skip While", "md_doc_2_user_guide.html#autotoc_md39", null ],
-        [ "Scan", "md_doc_2_user_guide.html#autotoc_md40", null ],
-        [ "Distinct Until Changed", "md_doc_2_user_guide.html#autotoc_md41", null ],
-        [ "Peek", "md_doc_2_user_guide.html#autotoc_md42", null ],
-        [ "Concat With and Start With", "md_doc_2_user_guide.html#autotoc_md43", null ],
-        [ "Zip With", "md_doc_2_user_guide.html#autotoc_md44", null ],
-        [ "Index", "md_doc_2_user_guide.html#autotoc_md45", null ],
-        [ "Default If Empty", "md_doc_2_user_guide.html#autotoc_md46", null ],
-        [ "Repeat", "md_doc_2_user_guide.html#autotoc_md47", null ],
-        [ "Distinct", "md_doc_2_user_guide.html#autotoc_md48", null ],
-        [ "Sorted", "md_doc_2_user_guide.html#autotoc_md49", null ],
-        [ "Reverse", "md_doc_2_user_guide.html#autotoc_md50", null ],
-        [ "Flatten", "md_doc_2_user_guide.html#autotoc_md51", null ],
-        [ "Sliding Window", "md_doc_2_user_guide.html#autotoc_md52", null ],
-        [ "Fixed Window", "md_doc_2_user_guide.html#autotoc_md53", null ],
-        [ "Buffer", "md_doc_2_user_guide.html#autotoc_md54", null ],
-        [ "Buffer Until and Buffer While", "md_doc_2_user_guide.html#autotoc_md55", null ]
+      [ "Transformations", "md_doc_2_user_guide.html#autotoc_md35", [
+        [ "Map", "md_doc_2_user_guide.html#autotoc_md36", null ],
+        [ "Filter", "md_doc_2_user_guide.html#autotoc_md37", null ],
+        [ "Skip", "md_doc_2_user_guide.html#autotoc_md38", null ],
+        [ "Limit", "md_doc_2_user_guide.html#autotoc_md39", null ],
+        [ "Take While, Take Until and Skip While", "md_doc_2_user_guide.html#autotoc_md40", null ],
+        [ "Scan", "md_doc_2_user_guide.html#autotoc_md41", null ],
+        [ "Distinct Until Changed", "md_doc_2_user_guide.html#autotoc_md42", null ],
+        [ "Peek", "md_doc_2_user_guide.html#autotoc_md43", null ],
+        [ "Concat With and Start With", "md_doc_2_user_guide.html#autotoc_md44", null ],
+        [ "Zip With", "md_doc_2_user_guide.html#autotoc_md45", null ],
+        [ "Index", "md_doc_2_user_guide.html#autotoc_md46", null ],
+        [ "Default If Empty", "md_doc_2_user_guide.html#autotoc_md47", null ],
+        [ "Repeat", "md_doc_2_user_guide.html#autotoc_md48", null ],
+        [ "Distinct", "md_doc_2_user_guide.html#autotoc_md49", null ],
+        [ "Sorted", "md_doc_2_user_guide.html#autotoc_md50", null ],
+        [ "Reverse", "md_doc_2_user_guide.html#autotoc_md51", null ],
+        [ "Flatten", "md_doc_2_user_guide.html#autotoc_md52", null ],
+        [ "Sliding Window", "md_doc_2_user_guide.html#autotoc_md53", null ],
+        [ "Fixed Window", "md_doc_2_user_guide.html#autotoc_md54", null ],
+        [ "Buffer", "md_doc_2_user_guide.html#autotoc_md55", null ],
+        [ "Buffer Until and Buffer While", "md_doc_2_user_guide.html#autotoc_md56", null ]
       ] ],
-      [ "Reductions", "md_doc_2_user_guide.html#autotoc_md56", [
-        [ "Reduce", "md_doc_2_user_guide.html#autotoc_md57", null ],
-        [ "Sum and Count", "md_doc_2_user_guide.html#autotoc_md58", null ],
-        [ "Min and Max", "md_doc_2_user_guide.html#autotoc_md59", null ],
-        [ "Match", "md_doc_2_user_guide.html#autotoc_md60", null ],
-        [ "Head, Tail and Find", "md_doc_2_user_guide.html#autotoc_md61", null ],
-        [ "For Each", "md_doc_2_user_guide.html#autotoc_md62", null ],
-        [ "Containers", "md_doc_2_user_guide.html#autotoc_md63", null ],
-        [ "Grouped By", "md_doc_2_user_guide.html#autotoc_md64", null ]
+      [ "Reductions", "md_doc_2_user_guide.html#autotoc_md57", [
+        [ "Reduce", "md_doc_2_user_guide.html#autotoc_md58", null ],
+        [ "Sum and Count", "md_doc_2_user_guide.html#autotoc_md59", null ],
+        [ "Min and Max", "md_doc_2_user_guide.html#autotoc_md60", null ],
+        [ "Match", "md_doc_2_user_guide.html#autotoc_md61", null ],
+        [ "Head, Tail and Find", "md_doc_2_user_guide.html#autotoc_md62", null ],
+        [ "For Each", "md_doc_2_user_guide.html#autotoc_md63", null ],
+        [ "Containers", "md_doc_2_user_guide.html#autotoc_md64", null ],
+        [ "Grouped By", "md_doc_2_user_guide.html#autotoc_md65", null ]
       ] ],
-      [ "Parallel Streams", "md_doc_2_user_guide.html#autotoc_md65", [
-        [ "When to use it", "md_doc_2_user_guide.html#autotoc_md66", null ],
-        [ "What runs in parallel", "md_doc_2_user_guide.html#autotoc_md67", null ],
-        [ "Writing safe functions", "md_doc_2_user_guide.html#autotoc_md68", null ],
-        [ "Exceptions", "md_doc_2_user_guide.html#autotoc_md69", null ],
-        [ "Using your own thread pool", "md_doc_2_user_guide.html#autotoc_md70", null ],
-        [ "Linking", "md_doc_2_user_guide.html#autotoc_md71", null ]
+      [ "Parallel Streams", "md_doc_2_user_guide.html#autotoc_md66", [
+        [ "When to use it", "md_doc_2_user_guide.html#autotoc_md67", null ],
+        [ "What runs in parallel", "md_doc_2_user_guide.html#autotoc_md68", null ],
+        [ "Writing safe functions", "md_doc_2_user_guide.html#autotoc_md69", null ],
+        [ "Exceptions", "md_doc_2_user_guide.html#autotoc_md70", null ],
+        [ "Using your own thread pool", "md_doc_2_user_guide.html#autotoc_md71", null ],
+        [ "Linking", "md_doc_2_user_guide.html#autotoc_md72", null ]
       ] ],
-      [ "Collectors", "md_doc_2_user_guide.html#autotoc_md72", [
-        [ "Group by", "md_doc_2_user_guide.html#autotoc_md73", [
-          [ "Group by on Single Column", "md_doc_2_user_guide.html#autotoc_md74", null ],
-          [ "Group by on Several Columns", "md_doc_2_user_guide.html#autotoc_md75", null ],
-          [ "Process the groups", "md_doc_2_user_guide.html#autotoc_md76", null ],
-          [ "Cascading Group by", "md_doc_2_user_guide.html#autotoc_md77", null ]
+      [ "Collectors", "md_doc_2_user_guide.html#autotoc_md73", [
+        [ "Group by", "md_doc_2_user_guide.html#autotoc_md74", [
+          [ "Group by on Single Column", "md_doc_2_user_guide.html#autotoc_md75", null ],
+          [ "Group by on Several Columns", "md_doc_2_user_guide.html#autotoc_md76", null ],
+          [ "Process the groups", "md_doc_2_user_guide.html#autotoc_md77", null ],
+          [ "Cascading Group by", "md_doc_2_user_guide.html#autotoc_md78", null ]
         ] ],
-        [ "Partitioning by", "md_doc_2_user_guide.html#autotoc_md78", null ],
-        [ "Mapping", "md_doc_2_user_guide.html#autotoc_md79", null ],
-        [ "Collecting and Then", "md_doc_2_user_guide.html#autotoc_md80", null ],
-        [ "Joining string", "md_doc_2_user_guide.html#autotoc_md81", null ],
-        [ "Counting", "md_doc_2_user_guide.html#autotoc_md82", null ],
-        [ "Summing", "md_doc_2_user_guide.html#autotoc_md83", null ],
-        [ "Averaging", "md_doc_2_user_guide.html#autotoc_md84", null ],
-        [ "Smallest and largest", "md_doc_2_user_guide.html#autotoc_md85", null ],
-        [ "Reducing", "md_doc_2_user_guide.html#autotoc_md86", null ],
-        [ "Collect as containers", "md_doc_2_user_guide.html#autotoc_md87", [
-          [ "Collect as any container", "md_doc_2_user_guide.html#autotoc_md88", null ],
-          [ "Collect as map", "md_doc_2_user_guide.html#autotoc_md89", null ]
+        [ "Partitioning by", "md_doc_2_user_guide.html#autotoc_md79", null ],
+        [ "Mapping", "md_doc_2_user_guide.html#autotoc_md80", null ],
+        [ "Collecting and Then", "md_doc_2_user_guide.html#autotoc_md81", null ],
+        [ "Joining string", "md_doc_2_user_guide.html#autotoc_md82", null ],
+        [ "Counting", "md_doc_2_user_guide.html#autotoc_md83", null ],
+        [ "Summing", "md_doc_2_user_guide.html#autotoc_md84", null ],
+        [ "Averaging", "md_doc_2_user_guide.html#autotoc_md85", null ],
+        [ "Smallest and largest", "md_doc_2_user_guide.html#autotoc_md86", null ],
+        [ "Reducing", "md_doc_2_user_guide.html#autotoc_md87", null ],
+        [ "Collect as containers", "md_doc_2_user_guide.html#autotoc_md88", [
+          [ "Collect as any container", "md_doc_2_user_guide.html#autotoc_md89", null ],
+          [ "Collect as map", "md_doc_2_user_guide.html#autotoc_md90", null ]
         ] ],
-        [ "Write your own Collector", "md_doc_2_user_guide.html#autotoc_md90", null ]
+        [ "Write your own Collector", "md_doc_2_user_guide.html#autotoc_md91", null ]
       ] ],
-      [ "Common Mistakes", "md_doc_2_user_guide.html#autotoc_md91", null ]
+      [ "Common Mistakes", "md_doc_2_user_guide.html#autotoc_md92", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -159,9 +160,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"md_doc_2_user_guide.html#autotoc_md87",
-"structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#afbb11234cbe95821e4622fff33e680bd",
-"structaalbatross_1_1utils_1_1streams_1_1_stream.html#af96bf81a4843952361126219b80e61c5"
+"md_doc_2_user_guide.html#autotoc_md86",
+"structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a7071b806f19f774900683954180d992c",
+"structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad77e569ee268b5e035825f8393f61573"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

@@ -39,20 +39,19 @@ compilers and standard libraries can rank these differently.
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **0.21** | 2.47 | 0.57 |
-| `map`, `filter`, collect into a vector | 2.71 | 2.61 | **0.61** |
-| `filter`, count | **0.09** | **0.09** | 0.35 |
-| Largest element | **0.12** | **0.12** | 0.21 |
-| Convert to string, `filter`, join | **7.99** | 12.43 | 11.96 |
-| Average per key, 10 keys | 1.95 | n/a | **1.54** |
-| Average per key, 1M unique keys | 144.82 | n/a | **27.00** |
-| Sum of every 10 neighbours (`UBStream`) | **2.01** | n/a | 6.04 |
+| `map`, `filter`, `map`, sum | **0.21** | 2.47 | 0.45 |
+| `map`, `filter`, collect into a vector | 2.72 | 2.56 | **0.50** |
+| `filter`, count | **0.09** | **0.09** | 0.24 |
+| Largest element | **0.11** | **0.11** | **0.12** |
+| Convert to string, `filter`, join | **7.87** | 12.48 | 10.42 |
+| Average per key, 10 keys | 1.95 | n/a | **1.51** |
+| Average per key, 1M unique keys | 138.43 | n/a | **26.60** |
+| Sum of every 10 neighbours (`UBStream`) | **1.99** | n/a | 4.93 |
 
 C++20 ranges have no counterpart for grouping and sliding windows, so those have no result.
 
-- **Loops win simple arithmetic.** The compiler sees the whole loop at once and vectorizes it. streams4cpp has to call
-  each operation through a function pointer, which it does once per chunk of elements, and copies the elements into
-  that chunk.
+- **Loops win simple arithmetic.** The compiler turns the whole loop into a few vector instructions. It sees all operations of a
+  stream as well, but `map` and `filter` write their results to a small buffer for the next operation.
 - **streams4cpp wins when filtering unpredictable data into a vector.** It filters numbers without branches, while the
   loop and the ranges depend on the CPU guessing which elements match. A loop written the same way would be as fast
   or faster.
@@ -66,77 +65,80 @@ C++20 ranges have no counterpart for grouping and sliding windows, so those have
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `takeWhile`, sum | 0.25 | **0.23** | 0.29 |
-| `skipWhile`, sum | **0.07** | **0.07** | 0.16 |
-| `scan`: running totals into a vector | 1.84 | n/a | **1.57** |
-| `distinctUntilChanged` into a vector | **2.60** | 2.77 | 3.43 |
-| `concatWith`, `map`, sum | **0.17** | 0.49 | 0.28 |
-| `zipWith`: multiply two sequences, sum | **0.09** | n/a | 0.26 |
-| `index`: multiply by the position, sum | **0.18** | n/a | 1.95 |
-| `range`, `map`, `filter`, sum | **0.12** | 0.61 | 0.48 |
-| `generate` pseudo random numbers, sum | **0.92** | n/a | 1.05 |
-| `buffer`: sum of every 10 elements (`UBStream`) | **0.24** | n/a | 2.80 |
-| `bufferUntil`: sum of groups of varying size (`UBStream`) | **0.83** | n/a | 2.71 |
+| `takeWhile`, sum | 0.45 | 0.24 | **0.18** |
+| `skipWhile`, sum | **0.07** | **0.07** | **0.07** |
+| `scan`: running totals into a vector | 1.73 | n/a | **0.40** |
+| `distinctUntilChanged` into a vector | **2.64** | **2.59** | 3.23 |
+| `concatWith`, `map`, sum | **0.17** | 0.48 | 0.21 |
+| `zipWith`: multiply two sequences, sum | **0.09** | n/a | 0.22 |
+| `index`: multiply by the position, sum | **0.18** | n/a | 0.78 |
+| `range`, `map`, `filter`, sum | **0.11** | 0.61 | 0.45 |
+| `generate` pseudo random numbers, sum | **0.91** | n/a | 1.02 |
+| `buffer`: sum of every 10 elements (`UBStream`) | **0.23** | n/a | 1.69 |
+| `bufferUntil`: sum of groups of varying size (`UBStream`) | **0.82** | n/a | 2.60 |
 
 C++20 has no view for the tasks without a result, see [below](#what-ranges-offer) for later standards. Repeated neighbours
 were left out with the algorithm `std::ranges::unique_copy`, and the two sequences joined as an array of two `std::span`s.
 
-- **Loops win most of these tasks**, as they are simple arithmetic again. The operations are about convenience: they save
-  indexes, flags and special cases for the last group, not time.
+- **Loops win most of these tasks**, as they are simple arithmetic again. The operations are mainly about convenience: they save
+  indexes, flags and special cases for the last group.
 - **`index` and the buffers cost the most** compared with a loop. `index` creates a pair for every element, and `buffer` and
   `bufferUntil` collect the elements of every group, while the loop only keeps a sum.
-- **`scan`, `generate` and `takeWhile` come close to a loop** or are faster on the Mac, but not with GCC on the Xeon.
+- **`skipWhile` is as fast as a loop** on both machines. `takeWhile`, `concatWith` and `generate` come close on the Mac, and
+  `scan` is faster there. On the Xeon, `scan` and `generate` take two to three times as long as a loop.
 - `range` is faster than `std::views::iota` on the Mac, and slower on the Xeon.
+- The loop for `takeWhile` varies between 0.25 and 0.45 ms, depending on what else is in the same program. Do not read
+  too much into small differences.
 
 ### 10 Elements, in Nanoseconds
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **3** | 4 | 159 |
-| `map`, `filter`, collect into a vector | **48** | 54 | 89 |
+| `map`, `filter`, `map`, sum | **3** | 4 | 51 |
+| `map`, `filter`, collect into a vector | **46** | 53 | 57 |
 
-Building a stream allocates memory, which costs far more than processing a few elements. Avoid creating streams for
+Building a stream allocates memory, which costs more than processing a few elements. Avoid creating streams for
 tiny inputs in hot code.
 
 ### On Linux With GCC
 An Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 3 runs. Most conclusions are the same.
-The exception is joining strings, where streams4cpp is slower than the ranges instead of about equal.
+The exceptions are joining strings, where streams4cpp is slower than the ranges instead of faster, and `scan`.
 
 1 million elements, in milliseconds:
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **1.23** | 4.77 | 2.05 |
-| `map`, `filter`, collect into a vector | 4.57 | 4.95 | **2.15** |
-| `filter`, count | **0.52** | **0.53** | 1.32 |
-| Largest element | **0.62** | **0.62** | 0.98 |
-| Convert to string, `filter`, join | **14.39** | 21.57 | 26.21 |
-| Average per key, 10 keys | 9.22 | n/a | **3.11** |
-| Average per key, 1M unique keys | 459.42 | n/a | **117.20** |
-| Sum of every 10 neighbours (`UBStream`) | **3.17** | n/a | 12.84 |
+| `map`, `filter`, `map`, sum | **1.22** | 5.00 | 1.34 |
+| `map`, `filter`, collect into a vector | 4.72 | 6.05 | **1.64** |
+| `filter`, count | **0.52** | **0.50** | 0.93 |
+| Largest element | **0.62** | **0.62** | **0.62** |
+| Convert to string, `filter`, join | **14.44** | 21.81 | 25.18 |
+| Average per key, 10 keys | 9.22 | n/a | **4.57** |
+| Average per key, 1M unique keys | 429.85 | n/a | **127.96** |
+| Sum of every 10 neighbours (`UBStream`) | **3.12** | n/a | 10.71 |
 
 Limiting, combining and grouping 1 million elements, in milliseconds:
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `takeWhile`, sum | **0.50** | 0.62 | 1.14 |
-| `skipWhile`, sum | **0.35** | **0.35** | 0.77 |
-| `scan`: running totals into a vector | **1.63** | n/a | 3.54 |
-| `distinctUntilChanged` into a vector | 5.98 | **5.36** | 6.64 |
-| `concatWith`, `map`, sum | **0.56** | 0.93 | 1.22 |
-| `zipWith`: multiply two sequences, sum | **0.38** | n/a | 1.13 |
-| `index`: multiply by the position, sum | **0.53** | n/a | 3.40 |
-| `range`, `map`, `filter`, sum | **1.24** | **1.24** | 2.01 |
-| `generate` pseudo random numbers, sum | **1.23** | n/a | 2.62 |
-| `buffer`: sum of every 10 elements (`UBStream`) | **0.56** | n/a | 7.46 |
-| `bufferUntil`: sum of groups of varying size (`UBStream`) | **2.23** | n/a | 9.25 |
+| `takeWhile`, sum | **0.52** | 0.62 | 0.70 |
+| `skipWhile`, sum | **0.37** | **0.37** | **0.37** |
+| `scan`: running totals into a vector | **1.08** | n/a | 2.95 |
+| `distinctUntilChanged` into a vector | **4.75** | **4.59** | 5.92 |
+| `concatWith`, `map`, sum | **0.56** | 0.91 | 0.73 |
+| `zipWith`: multiply two sequences, sum | **0.40** | n/a | 0.89 |
+| `index`: multiply by the position, sum | **0.55** | n/a | 2.77 |
+| `range`, `map`, `filter`, sum | **1.26** | **1.25** | 1.80 |
+| `generate` pseudo random numbers, sum | **1.22** | n/a | 2.43 |
+| `buffer`: sum of every 10 elements (`UBStream`) | **0.61** | n/a | 5.32 |
+| `bufferUntil`: sum of groups of varying size (`UBStream`) | **2.20** | n/a | 5.81 |
 
 10 elements, in nanoseconds:
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **7** | 12 | 302 |
-| `map`, `filter`, collect into a vector | **74** | **77** | 189 |
+| `map`, `filter`, `map`, sum | **8** | 12 | 87 |
+| `map`, `filter`, collect into a vector | **69** | 77 | 87 |
 
 <a name="what-ranges-offer"></a>
 
@@ -219,7 +221,7 @@ Versions up to commit `4477ec2` have these problems:
 |---|---|---|
 | `for` loop | Fastest for simple work, no setup cost, easy to debug, full control over early exit | Steps get entangled, grouping and joining need boilerplate |
 | C++20 ranges | Standard, lazy, no setup allocation, stops exactly when needed | Needs C++20 and for many operations C++23, which not every library has, no grouping by key, `filter` can repeat work, slower than a loop in some chains, long error messages |
-| streams4cpp | Works with C++17, collectors for grouping, partitioning and joining, windows, combining streams, several threads with `parallel()`, a stream can be run repeatedly, simple type to return or store | Extra dependency, setup cost per stream, does not vectorize across operations, `Stream` is not suited to interactive sources, holds iterators to the source |
+| streams4cpp | Works with C++17, collectors for grouping, partitioning and joining, windows, combining streams, several threads with `parallel()`, a stream can be run repeatedly, every chain converts to a simple type to return or store | Extra dependency, setup cost per stream, every chain has its own type unless you name a simple one, operations of `Stream` write to a buffer in between, `Stream` is not suited to interactive sources, holds iterators to the source |
 
 ## Running the Comparison
 ```commandline

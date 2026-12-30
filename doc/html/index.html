@@ -102,7 +102,7 @@ $(document).ready(function(){initNavTree('index.html',''); initResizable(); });
 <li><b>Possibly unbounded</b>: While collections have a finite size, streams need not. Short-circuiting operations such as limit(n) or findFirst() can allow computations on infinite streams to complete in finite time.</li>
 <li><b>Consumable</b>: The elements of a stream are consumable w.r.t to operations defined in the pipeline.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md93"></a>
+<h1><a class="anchor" id="autotoc_md94"></a>
 Features</h1>
 <ul>
 <li><b>Stream</b>: Perform map/reduce operation on the bounded/ unbounded data containers or Iterators.</li>
@@ -110,14 +110,14 @@ Features</h1>
 <li><b>Streamable Collection</b>: Streamable STL containers supporting functional style transforms.</li>
 <li><b>Collectors</b>: Implementations of Collector that implement various useful common reduction operations.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md94"></a>
+<h1><a class="anchor" id="autotoc_md95"></a>
 Documentation</h1>
 <p>See <a class="el" href="md_doc_2_user_guide.html">the user guide</a> for all operations with examples.</p>
 <p>Refer <a href="https://aalbatross.github.io/streams4cpp/doc/html/index.html">documentation</a> for detailed API review.</p>
 <p>See <a class="el" href="md_doc_2_comparison.html">the comparison with loops and C++ ranges</a> for when to use streams4cpp, and <a class="el" href="md_doc_2_benchmark.html">the benchmarks</a> for its performance.</p>
-<h1><a class="anchor" id="autotoc_md95"></a>
+<h1><a class="anchor" id="autotoc_md96"></a>
 Illustrative Examples</h1>
-<h2><a class="anchor" id="autotoc_md96"></a>
+<h2><a class="anchor" id="autotoc_md97"></a>
 Word Count in a File</h2>
 <p>Counting frequency of each word in the file. </p><div class="fragment"><div class="line"> ++</div>
 <div class="line">std::ifstream file(<span class="stringliteral">&quot;story.txt&quot;</span>);</div>
@@ -134,7 +134,7 @@ Word Count in a File</h2>
 <div class="line">  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; word: wordCount) {</div>
 <div class="line">    std::cout &lt;&lt; word.first &lt;&lt; <span class="stringliteral">&quot; -&gt; &quot;</span> &lt;&lt; word.second &lt;&lt; std::endl;</div>
 <div class="line">  }</div>
-</div><!-- fragment --> <h2><a class="anchor" id="autotoc_md97"></a>
+</div><!-- fragment --> <h2><a class="anchor" id="autotoc_md98"></a>
 Moving average on stream</h2>
 <p>Calculating moving average from prices in sliding window of 2. </p><div class="fragment"><div class="line"> ++</div>
 <div class="line">std::vector&lt;double&gt; prices{110.0, 213.90, 311.69, 412.23, 512.1, 610.03, 1000.0, 2102.12};</div>
@@ -143,7 +143,7 @@ Moving average on stream</h2>
 <div class="line">                              .sliding(2)</div>
 <div class="line">                              .map([](<span class="keyword">auto</span> window) { <span class="keywordflow">return</span> window.stream().collect(Collectors::averaging()); });</div>
 <div class="line"><span class="keyword">auto</span> movingAverage = movingAverageStream.toVector();</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md98"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md99"></a>
 Using several threads</h2>
 <p>Counting the prime numbers up to 1 million. <code>parallel()</code> is all it takes to use every core. </p><div class="fragment"><div class="line"> ++</div>
 <div class="line">std::vector&lt;int&gt; candidates(1000000);</div>
@@ -158,7 +158,7 @@ Using several threads</h2>
 <div class="line">};</div>
 <div class="line"><span class="keywordtype">size_t</span> primes = streams::Stream&lt;int&gt;(candidates.begin(), candidates.end()).parallel().filter(isPrime).count();</div>
 <div class="line"><span class="comment">// 78498</span></div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md99"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md100"></a>
 Reading CSV file line by line to POD(Plain Old data)</h2>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">struct </span>Employee {</div>
@@ -225,9 +225,9 @@ Reading CSV file line by line to POD(Plain Old data)</h2>
 <div class="line"><span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;employee : employees) {</div>
 <div class="line">  std::cout &lt;&lt; employee &lt;&lt; std::endl;</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md100"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md101"></a>
 Installation Guide</h1>
-<h2><a class="anchor" id="autotoc_md101"></a>
+<h2><a class="anchor" id="autotoc_md102"></a>
 Pre-requisites</h2>
 <ul>
 <li>doxygen -1.9.6</li>
@@ -238,7 +238,7 @@ Pre-requisites</h2>
 <li>GCC/ any c++ compiler (latest version C++17 supported) like GCC-12.0, Apple-CLang 14.0 etc</li>
 <li>git</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md102"></a>
+<h2><a class="anchor" id="autotoc_md103"></a>
 Installation Steps</h2>
 <p>If you have not used conan before, create its default profile once: </p><div class="fragment"><div class="line">% conan profile detect</div>
 </div><!-- fragment --><p> Run the following command to get the library installed: </p><div class="fragment"><div class="line">% git clone https://github.com/aalbatross/streams4cpp.git</div>

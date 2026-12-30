@@ -280,7 +280,7 @@ struct Stream {
   static Stream<T> range(T first) { return Stream<T>(std::shared_ptr<iterators::Iterator<T>>(std::make_shared<iterators::RangeIterator<T>>(first))); }
 
   /**
-   * \fn Stream<T, S> parallel(size_t threads)
+   * \fn Stream parallel(const size_t threads) const
    * \brief Returns a stream with the same elements that may process them on several threads. This applies to all operations of the stream, including the ones before this call.
    *
    * Results have the same order as without this call. The source must be a vector or an array, others are processed sequentially, as are streams using operations that depend on the order, such as limit, skip, scan or concatWith.
@@ -301,7 +301,7 @@ struct Stream {
   }
 
   /**
-   * \fn Stream<T, S> parallel(ThreadPool &pool)
+   * \fn Stream parallel(ThreadPool &pool) const
    * \brief Like parallel(), but uses the threads of the given pool instead of those shared by all streams.
    *
    * This limits the threads that several streams use together, and keeps their work apart from that of other streams.

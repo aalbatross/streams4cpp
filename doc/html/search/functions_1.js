@@ -1,7 +1,7 @@
 var searchData=
 [
   ['begin_0',['begin',['../classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a52f5267518cd58ff502ad7606eb7e176',1,'aalbatross::utils::streams::GroupTable']]],
-  ['buffer_1',['buffer',['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a162d2aec26f30bca3de58d19ecb1ef8d',1,'aalbatross::utils::streams::UBStream::buffer(size_t size)'],['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#ada7fcf1d0f156fbd2d521f1209e0f622',1,'aalbatross::utils::streams::UBStream::buffer(size_t size, size_t step)']]],
-  ['bufferuntil_2',['bufferUntil',['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a35881dc468c09cdda2bb32f59b461fe3',1,'aalbatross::utils::streams::UBStream']]],
-  ['bufferwhile_3',['bufferWhile',['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a3df8a4a7b63ed654114af94aa31f36c5',1,'aalbatross::utils::streams::UBStream']]]
+  ['buffer_1',['buffer',['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a2c1f9d33a7d39639c4892a12053bce8e',1,'aalbatross::utils::streams::UBStream::buffer(size_t size)'],['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a2cc182b61ba2c394a4d1b7a6c603447b',1,'aalbatross::utils::streams::UBStream::buffer(size_t size, size_t step)']]],
+  ['bufferuntil_2',['bufferUntil',['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#acb52785c25752d9e2f0acc752da04e64',1,'aalbatross::utils::streams::UBStream']]],
+  ['bufferwhile_3',['bufferWhile',['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a63de76e833f47864577d6405cf1f283e',1,'aalbatross::utils::streams::UBStream']]]
 ];

@@ -92,7 +92,8 @@ $(document).ready(function(){initNavTree('stream_8h.html',''); initResizable(); 
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
-<a href="#namespaces">Namespaces</a>  </div>
+<a href="#namespaces">Namespaces</a> &#124;
+<a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">stream.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
@@ -123,11 +124,10 @@ $(document).ready(function(){initNavTree('stream_8h.html',''); initResizable(); 
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream&lt; T, S &gt;</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A sequence of elements supporting sequential and parallel aggregate operations on bound container.  <a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream_view.html">aalbatross::utils::streams::StreamView&lt; S &gt;</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream_1_1_view.html">aalbatross::utils::streams::Stream&lt; T, S &gt;::View</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a view of underlying <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html" title="A sequence of elements supporting sequential and parallel aggregate operations on bound container.">Stream</a>.  <a href="structaalbatross_1_1utils_1_1streams_1_1_stream_1_1_view.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream&lt; T, S, Stage &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A sequence of elements supporting sequential and parallel aggregate operations on bound container.  <a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -140,6 +140,36 @@ Namespaces</h2></td></tr>
 <tr class="memitem:namespaceaalbatross_1_1utils_1_1streams"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams.html">aalbatross::utils::streams</a></td></tr>
 <tr class="memdesc:namespaceaalbatross_1_1utils_1_1streams"><td class="mdescLeft">&#160;</td><td class="mdescRight">Classes to support functional-style operations on streams of elements, such as map-reduce transformations on collections. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:namespaceaalbatross_1_1utils_1_1streams_1_1detail"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html">aalbatross::utils::streams::detail</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a131d00bf5f838e5d7a9a32052b49c5a0"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
+<tr class="memitem:a131d00bf5f838e5d7a9a32052b49c5a0"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a131d00bf5f838e5d7a9a32052b49c5a0">aalbatross::utils::streams::detail::keepFirst</a> (Chunk&lt; T &gt; &amp;chunk, size_t count)</td></tr>
+<tr class="separator:a131d00bf5f838e5d7a9a32052b49c5a0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a49d4f53ee61c109c0b2d205bb9708e53"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
+<tr class="memitem:a49d4f53ee61c109c0b2d205bb9708e53"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a49d4f53ee61c109c0b2d205bb9708e53">aalbatross::utils::streams::detail::keepFirst</a> (std::vector&lt; T &gt; &amp;chunk, size_t count)</td></tr>
+<tr class="separator:a49d4f53ee61c109c0b2d205bb9708e53"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9a087ffb7923fa1d82a06af810f63f6c"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Sink &gt; </td></tr>
+<tr class="memitem:a9a087ffb7923fa1d82a06af810f63f6c"><td class="memTemplItemLeft" align="right" valign="top">bool&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a9a087ffb7923fa1d82a06af810f63f6c">aalbatross::utils::streams::detail::passAfter</a> (Chunk&lt; T &gt; &amp;chunk, size_t count, const Sink &amp;sink)</td></tr>
+<tr class="memdesc:a9a087ffb7923fa1d82a06af810f63f6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pass a chunk without its first elements to the sink.  <br /></td></tr>
+<tr class="separator:a9a087ffb7923fa1d82a06af810f63f6c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a69b7f9047370dc2b15501215597c15aa"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Sink &gt; </td></tr>
+<tr class="memitem:a69b7f9047370dc2b15501215597c15aa"><td class="memTemplItemLeft" align="right" valign="top">bool&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a69b7f9047370dc2b15501215597c15aa">aalbatross::utils::streams::detail::passAfter</a> (std::vector&lt; T &gt; &amp;chunk, size_t count, const Sink &amp;sink)</td></tr>
+<tr class="separator:a69b7f9047370dc2b15501215597c15aa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad40e5c0f479901be3a6059c42c183547"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Sink &gt; </td></tr>
+<tr class="memitem:ad40e5c0f479901be3a6059c42c183547"><td class="memTemplItemLeft" align="right" valign="top">bool&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#ad40e5c0f479901be3a6059c42c183547">aalbatross::utils::streams::detail::passFirst</a> (std::vector&lt; T &gt; &amp;buffer, size_t count, const Sink &amp;sink)</td></tr>
+<tr class="memdesc:ad40e5c0f479901be3a6059c42c183547"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pass the first elements of a buffer to the sink. The buffer keeps its size, which saves filling it again.  <br /></td></tr>
+<tr class="separator:ad40e5c0f479901be3a6059c42c183547"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a641f813fbd378b5c2c7a4509132385fa"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Element &gt; </td></tr>
+<tr class="memitem:a641f813fbd378b5c2c7a4509132385fa"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a641f813fbd378b5c2c7a4509132385fa">aalbatross::utils::streams::detail::append</a> (std::vector&lt; T &gt; &amp;result, const Chunk&lt; Element &gt; &amp;chunk)</td></tr>
+<tr class="memdesc:a641f813fbd378b5c2c7a4509132385fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Move the elements to the end of result, or copy them if they belong to the source.  <br /></td></tr>
+<tr class="separator:a641f813fbd378b5c2c7a4509132385fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af9039e68ffc378dcabd5b00d0275d392"><td class="memTemplParams" colspan="2">template&lt;typename S , typename Sink &gt; </td></tr>
+<tr class="memitem:af9039e68ffc378dcabd5b00d0275d392"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#af9039e68ffc378dcabd5b00d0275d392">aalbatross::utils::streams::detail::readChunks</a> (<a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">iterators::Iterator</a>&lt; S &gt; &amp;source, const Sink &amp;sink)</td></tr>
+<tr class="memdesc:af9039e68ffc378dcabd5b00d0275d392"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pass the elements of the source to the sink, in place if possible.  <br /></td></tr>
+<tr class="separator:af9039e68ffc378dcabd5b00d0275d392"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->
