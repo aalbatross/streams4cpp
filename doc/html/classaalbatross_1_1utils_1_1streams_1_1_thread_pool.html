@@ -99,7 +99,7 @@ $(document).ready(function(){initNavTree('classaalbatross_1_1utils_1_1streams_1_
 </div><!--header-->
 <div class="contents">
 
-<p>Threads shared by all parallel streams. They are started when first needed and reused afterwards.  
+<p>Threads for parallel streams. They are started when first needed, reused afterwards, and stopped by the destructor.  
  <a href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="threadpool_8h_source.html">threadpool.h</a>&gt;</code></p>
@@ -113,13 +113,20 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:af7822f40b4d86d5c77b39cc79acd091d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#af7822f40b4d86d5c77b39cc79acd091d">ThreadPool</a> ()=default</td></tr>
+<tr class="memdesc:af7822f40b4d86d5c77b39cc79acd091d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts as many threads as the work submitted to it asks for.  <br /></td></tr>
 <tr class="separator:af7822f40b4d86d5c77b39cc79acd091d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5c311f94bc4db46ca8e8d172a59b1b99"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a5c311f94bc4db46ca8e8d172a59b1b99">ThreadPool</a> (std::size_t workers)</td></tr>
+<tr class="memdesc:a5c311f94bc4db46ca8e8d172a59b1b99"><td class="mdescLeft">&#160;</td><td class="mdescRight">a pool with a limited number of threads.  <br /></td></tr>
+<tr class="separator:a5c311f94bc4db46ca8e8d172a59b1b99"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3db509ad969e407c8b3d6395aa824037"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a3db509ad969e407c8b3d6395aa824037">ThreadPool</a> (const <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">ThreadPool</a> &amp;)=delete</td></tr>
 <tr class="separator:a3db509ad969e407c8b3d6395aa824037"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab533354039f37133fc1cffc8e09eefc1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">ThreadPool</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#ab533354039f37133fc1cffc8e09eefc1">operator=</a> (const <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">ThreadPool</a> &amp;)=delete</td></tr>
 <tr class="separator:ab533354039f37133fc1cffc8e09eefc1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a26fa8a8682e19ae3614ef821518040e5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a26fa8a8682e19ae3614ef821518040e5">~ThreadPool</a> ()</td></tr>
 <tr class="separator:a26fa8a8682e19ae3614ef821518040e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2b178c99c328ec90b2f8c97409c01d23"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a2b178c99c328ec90b2f8c97409c01d23">maxThreads</a> () const</td></tr>
+<tr class="memdesc:a2b178c99c328ec90b2f8c97409c01d23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of threads a stream using this pool may run on, including the calling one. Without a limit, what the hardware supports.  <br /></td></tr>
+<tr class="separator:a2b178c99c328ec90b2f8c97409c01d23"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aab8f0f69589b767cde22631195bf323f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#aab8f0f69589b767cde22631195bf323f">run</a> (std::size_t count, std::size_t threads, <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool_1_1_job.html#ab7af1e3042987ba111f1fe7be510f7fe">Job::Task</a> task)</td></tr>
 <tr class="memdesc:aab8f0f69589b767cde22631195bf323f"><td class="mdescLeft">&#160;</td><td class="mdescRight">run tasks 0 to count - 1 and wait for them. If tasks throw, the exception of the one with the lowest index is rethrown.  <br /></td></tr>
 <tr class="separator:aab8f0f69589b767cde22631195bf323f"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -127,18 +134,19 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a8f58eb1f31c1bbd056a97bd42b19ed1e"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">ThreadPool</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a8f58eb1f31c1bbd056a97bd42b19ed1e">shared</a> ()</td></tr>
-<tr class="memdesc:a8f58eb1f31c1bbd056a97bd42b19ed1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">the pool used by parallel streams.  <br /></td></tr>
+<tr class="memdesc:a8f58eb1f31c1bbd056a97bd42b19ed1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">the pool used by parallel streams that were not given another one.  <br /></td></tr>
 <tr class="separator:a8f58eb1f31c1bbd056a97bd42b19ed1e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a65627a26b03ee26803d26a3aff7e754a"><td class="memItemLeft" align="right" valign="top">static std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a65627a26b03ee26803d26a3aff7e754a">hardwareThreads</a> ()</td></tr>
 <tr class="memdesc:a65627a26b03ee26803d26a3aff7e754a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of threads the hardware can run at the same time, at least one.  <br /></td></tr>
 <tr class="separator:a65627a26b03ee26803d26a3aff7e754a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Threads shared by all parallel streams. They are started when first needed and reused afterwards. </p>
+<div class="textblock"><p>Threads for parallel streams. They are started when first needed, reused afterwards, and stopped by the destructor. </p>
+<p>Streams share one pool unless given another one with parallel(pool), which has to outlive them.</p>
 <p>The thread that submits work takes part in it, and never waits for work that has not been started. Submitting work from within a task is therefore safe, even when all threads are busy. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="af7822f40b4d86d5c77b39cc79acd091d" name="af7822f40b4d86d5c77b39cc79acd091d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af7822f40b4d86d5c77b39cc79acd091d">&#9670;&#160;</a></span>ThreadPool() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af7822f40b4d86d5c77b39cc79acd091d">&#9670;&#160;</a></span>ThreadPool() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -160,10 +168,46 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Starts as many threads as the work submitted to it asks for. </p>
+
+</div>
+</div>
+<a id="a5c311f94bc4db46ca8e8d172a59b1b99" name="a5c311f94bc4db46ca8e8d172a59b1b99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c311f94bc4db46ca8e8d172a59b1b99">&#9670;&#160;</a></span>ThreadPool() <span class="overload">[2/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">aalbatross::utils::streams::ThreadPool::ThreadPool </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>workers</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>a pool with a limited number of threads. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">workers</td><td>maximum number of threads to start, at most 256. Threads that submit work take part in it in addition to these, so with 0 they do all of it. </td></tr>
+  </table>
+  </dd>
+</dl>
+
 </div>
 </div>
 <a id="a3db509ad969e407c8b3d6395aa824037" name="a3db509ad969e407c8b3d6395aa824037"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3db509ad969e407c8b3d6395aa824037">&#9670;&#160;</a></span>ThreadPool() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3db509ad969e407c8b3d6395aa824037">&#9670;&#160;</a></span>ThreadPool() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -238,6 +282,33 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Number of threads the hardware can run at the same time, at least one. </p>
+
+</div>
+</div>
+<a id="a2b178c99c328ec90b2f8c97409c01d23" name="a2b178c99c328ec90b2f8c97409c01d23"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b178c99c328ec90b2f8c97409c01d23">&#9670;&#160;</a></span>maxThreads()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aalbatross::utils::streams::ThreadPool::maxThreads </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Number of threads a stream using this pool may run on, including the calling one. Without a limit, what the hardware supports. </p>
 
 </div>
 </div>
@@ -343,7 +414,7 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>the pool used by parallel streams. </p>
+<p>the pool used by parallel streams that were not given another one. </p>
 
 </div>
 </div>
