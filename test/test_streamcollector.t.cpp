@@ -363,6 +363,42 @@ TEST(StreamChainFixture, LimitStopsEndlessSource) {
   EXPECT_EQ(stream.limit(0).count(), 0);
 }
 
+TEST(StreamChainFixture, SearchesStopAtFirstAnswer) {
+  // would never return if the whole source were read
+  streams::Stream<int> stream(std::make_shared<Naturals>());
+  auto odd = stream.filter([](int element) { return element % 2 == 1; });
+  EXPECT_EQ(odd.head(), 1);
+  EXPECT_EQ(odd.find([](int element) { return element > 5000; }), 5001);
+  EXPECT_TRUE(odd.anyMatch([](int element) { return element == 7001; }));
+  EXPECT_FALSE(odd.allMatch([](int element) { return element < 7001; }));
+  EXPECT_FALSE(odd.noneMatch([](int element) { return element == 7001; }));
+}
+
+TEST(StreamChainFixture, SearchesReadEverythingWithoutAnswer) {
+  std::vector<int> data(5000, 1);
+  streams::Stream<int> stream(data.begin(), data.end());
+  auto isTwo = [](int element) { return element == 2; };
+  EXPECT_FALSE(stream.anyMatch(isTwo));
+  EXPECT_TRUE(stream.noneMatch(isTwo));
+  EXPECT_FALSE(stream.find(isTwo).has_value());
+  EXPECT_TRUE(stream.allMatch([](int element) { return element == 1; }));
+  data.back() = 2;
+  EXPECT_TRUE(stream.anyMatch(isTwo));
+  EXPECT_EQ(stream.find(isTwo), 2);
+
+  auto nothing = stream.filter([](int element) { return element > 2; });
+  EXPECT_FALSE(nothing.head().has_value());
+  EXPECT_FALSE(nothing.sorted(std::less<>()).head().has_value());
+  EXPECT_FALSE(nothing.anyMatch(isTwo));
+  EXPECT_TRUE(nothing.allMatch(isTwo));
+  EXPECT_TRUE(nothing.noneMatch(isTwo));
+
+  std::vector<bool> flags{false, true};
+  streams::Stream<bool> flagStream(flags.begin(), flags.end());
+  EXPECT_EQ(flagStream.head(), false);
+  EXPECT_TRUE(flagStream.anyMatch([](bool flag) { return flag; }));
+}
+
 TEST(StreamChainFixture, CustomMapperConstructor) {
   auto doubled = [](iterators::Iterator<int> &source) -> std::unique_ptr<iterators::Iterator<int>> {
     std::vector<int> result;

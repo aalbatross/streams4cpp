@@ -17,28 +17,33 @@ Times are CPU time per iteration, as the median of 5 runs. Lower is better.
 
 | Benchmark | Operation | Time (ms) | Elements per second |
 |---|---|---:|---:|
-| `BM_StreamGroupByOnSingleColumn` | `groupingBy`, 10 keys | 2.48 | 404M |
-| `BM_StreamGroupByCascadingWithDuplicates` | `groupingBy` + `averaging`, 10 keys | 1.13 | 881M |
-| `BM_StreamGroupByCascadingWithNoDuplicates` | `groupingBy` + `averaging`, 1M unique keys | 17.18 | 58M |
-| `BM_StreamGroupByCascadingWithNoDuplicatesShuffled` | `groupingBy` + `averaging`, 1M unique keys, shuffled | 24.33 | 41M |
-| `BM_StreamPartitionByCascadingWithDuplicates` | `partitioningBy` + `averaging`, 10 distinct values | 0.546 | 1,832M |
-| `BM_StreamPartitionByCascadingWithNoDuplicates` | `partitioningBy` + `averaging`, 1M distinct values | 0.548 | 1,825M |
-| `BM_StreamJoiningString` | `joining` | 6.34 | 158M |
+| `BM_StreamGroupByOnSingleColumn` | `groupingBy`, 10 keys | 2.43 | 411M |
+| `BM_StreamGroupByCascadingWithDuplicates` | `groupingBy` + `averaging`, 10 keys | 1.13 | 884M |
+| `BM_StreamGroupByCascadingWithNoDuplicates` | `groupingBy` + `averaging`, 1M unique keys | 17.29 | 58M |
+| `BM_StreamGroupByCascadingWithNoDuplicatesShuffled` | `groupingBy` + `averaging`, 1M unique keys, shuffled | 24.28 | 41M |
+| `BM_StreamPartitionByCascadingWithDuplicates` | `partitioningBy` + `averaging`, 10 distinct values | 0.544 | 1,837M |
+| `BM_StreamPartitionByCascadingWithNoDuplicates` | `partitioningBy` + `averaging`, 1M distinct values | 0.546 | 1,832M |
+| `BM_StreamJoiningString` | `joining` | 6.15 | 162M |
 | `BM_StreamCounting` | `counting` | < 0.001 | n/a |
-| `BM_StreamSumming` | `summingLong` | 0.071 | 14,064M |
-| `BM_StreamAveraging` | `averaging` | 0.506 | 1,978M |
-| `BM_StreamToVector` | `toVector` | 0.094 | 10,625M |
-| `BM_StreamToSet` | `toSet`, 1,000 distinct values | 2.54 | 393M |
-| `BM_StreamToSetShuffled` | `toSet`, 1,000 distinct values, shuffled | 26.48 | 38M |
-| `BM_StreamToList` | `toList` | 9.94 | 101M |
-| `BM_StreamMapFilterMapSumming` | `map`, `filter`, `map`, `summingLong` | 0.592 | 1,689M |
-| `BM_StreamMapFilterToVector` | `map`, `filter`, `toVector` | 0.633 | 1,580M |
-| `BM_StreamFilterShuffledCounting` | `filter` keeping a random half, `counting` | 0.351 | 2,847M |
-| `BM_StreamMapFilterStringJoining` | `map` to string, `filter`, `joining` | 13.66 | 73M |
+| `BM_StreamSumming` | `summingLong` | 0.070 | 14,222M |
+| `BM_StreamAveraging` | `averaging` | 0.504 | 1,983M |
+| `BM_StreamToVector` | `toVector` | 0.093 | 10,775M |
+| `BM_StreamToSet` | `toSet`, 1,000 distinct values | 2.48 | 404M |
+| `BM_StreamToSetShuffled` | `toSet`, 1,000 distinct values, shuffled | 25.49 | 39M |
+| `BM_StreamToList` | `toList` | 9.80 | 102M |
+| `BM_StreamMapFilterMapSumming` | `map`, `filter`, `map`, `summingLong` | 0.586 | 1,708M |
+| `BM_StreamMapFilterToVector` | `map`, `filter`, `toVector` | 0.627 | 1,595M |
+| `BM_StreamFilterShuffledCounting` | `filter` keeping a random half, `counting` | 0.348 | 2,876M |
+| `BM_StreamMapFilterStringJoining` | `map` to string, `filter`, `joining` | 13.18 | 76M |
 | `BM_StreamMapLimit` | `map`, `limit(10)`, `toVector` | 0.001 | n/a |
+| `BM_StreamMapFilterHead` | `map`, `filter`, `head` | 0.001 | n/a |
+| `BM_StreamFindHalfway` | `find`, match halfway | 0.114 | n/a |
+| `BM_StreamAnyMatchWithoutMatch` | `anyMatch`, no match | 0.342 | 2,920M |
+| `BM_StreamAllMatchFailingFirst` | `allMatch`, first element fails | < 0.001 | n/a |
 
 `counting` has no meaningful throughput: for a `std::vector` source the compiler can work out the count
-without visiting the elements. `limit` has none either, as it stops reading the source early.
+without visiting the elements. The operations that stop
+reading the source early have none either.
 
 ## Improvement Over the Previous Implementation
 The previous implementation is the library as of commit `e604b8e`. Both versions were run alternately on the
@@ -46,25 +51,29 @@ machine above.
 
 | Operation | Before (ms) | After (ms) | Speedup |
 |---|---:|---:|---:|
-| `groupingBy`, 10 keys | 10.33 | 2.48 | 4.2x |
-| `groupingBy` + `averaging`, 10 keys | 11.22 | 1.13 | 9.9x |
-| `groupingBy` + `averaging`, 1M unique keys | 65.57 | 17.18 | 3.8x |
-| `groupingBy` + `averaging`, 1M unique keys, shuffled | 187.33 | 24.33 | 7.7x |
-| `partitioningBy` + `averaging`, 10 distinct values | 10.42 | 0.546 | 19.1x |
-| `partitioningBy` + `averaging`, 1M distinct values | 10.32 | 0.548 | 18.8x |
-| `joining` | 24.00 | 6.34 | 3.8x |
-| `counting` | 5.74 | < 0.001 | n/a |
-| `summingLong` | 5.50 | 0.071 | 77.3x |
-| `averaging` | 6.41 | 0.506 | 12.7x |
-| `toVector` | 5.00 | 0.094 | 53.1x |
-| `toSet`, 1,000 distinct values | 9.63 | 2.54 | 3.8x |
-| `toSet`, 1,000 distinct values, shuffled | 30.16 | 26.48 | 1.1x |
-| `toList` | 13.67 | 9.94 | 1.4x |
-| `map`, `filter`, `map`, `summingLong` | 14.26 | 0.592 | 24.1x |
-| `map`, `filter`, `toVector` | 12.84 | 0.633 | 20.3x |
-| `filter` keeping a random half, `counting` | 9.87 | 0.351 | 28.1x |
-| `map` to string, `filter`, `joining` | 36.44 | 13.66 | 2.7x |
-| `map`, `limit(10)`, `toVector` | 6.62 | 0.001 | 5996.0x |
+| `groupingBy`, 10 keys | 10.26 | 2.43 | 4.2x |
+| `groupingBy` + `averaging`, 10 keys | 10.97 | 1.13 | 9.7x |
+| `groupingBy` + `averaging`, 1M unique keys | 63.91 | 17.29 | 3.7x |
+| `groupingBy` + `averaging`, 1M unique keys, shuffled | 194.29 | 24.28 | 8.0x |
+| `partitioningBy` + `averaging`, 10 distinct values | 10.20 | 0.544 | 18.7x |
+| `partitioningBy` + `averaging`, 1M distinct values | 10.16 | 0.546 | 18.6x |
+| `joining` | 24.24 | 6.15 | 3.9x |
+| `counting` | 5.59 | < 0.001 | n/a |
+| `summingLong` | 5.30 | 0.070 | 75.4x |
+| `averaging` | 6.15 | 0.504 | 12.2x |
+| `toVector` | 4.86 | 0.093 | 52.3x |
+| `toSet`, 1,000 distinct values | 8.98 | 2.48 | 3.6x |
+| `toSet`, 1,000 distinct values, shuffled | 29.20 | 25.49 | 1.1x |
+| `toList` | 13.14 | 9.80 | 1.3x |
+| `map`, `filter`, `map`, `summingLong` | 14.15 | 0.586 | 24.2x |
+| `map`, `filter`, `toVector` | 12.75 | 0.627 | 20.3x |
+| `filter` keeping a random half, `counting` | 9.66 | 0.348 | 27.8x |
+| `map` to string, `filter`, `joining` | 36.38 | 13.18 | 2.8x |
+| `map`, `limit(10)`, `toVector` | 6.58 | 0.001 | 6024.3x |
+| `map`, `filter`, `head` | 10.57 | 0.001 | 9409.3x |
+| `find`, match halfway | 5.23 | 0.114 | 45.8x |
+| `anyMatch`, no match | 5.59 | 0.342 | 16.3x |
+| `allMatch`, first element fails | 4.82 | < 0.001 | n/a |
 
 All sources here are vectors. Without intermediate operations `collect` reads them in place. `map`, `filter`,
 `limit` and `skip` pass small chunks of elements down the chain, while `sorted`, `distinct` and `reverse` need

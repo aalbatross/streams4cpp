@@ -88,9 +88,9 @@ struct Stream {
    * @param predicate  stateless predicate to apply to elements of this stream
    * @return     true if either all elements of the stream match the provided predicate or the stream is empty, otherwise false
    */
-  bool allMatch(std::function<bool(T)> predicate) {
-    auto vec = toVector();
-    return std::all_of(vec.begin(), vec.end(), predicate);
+  template<typename Predicate>
+  bool allMatch(Predicate &&predicate) {
+    return !anyMatch([&predicate](const T &element) { return !predicate(element); });
   }
 
   /**
@@ -99,9 +99,15 @@ struct Stream {
    * @param predicate stateless predicate to apply to elements of this stream
    * @return     true if any elements of the stream match the provided predicate, otherwise false
    */
-  bool anyMatch(std::function<bool(T)> predicate) {
-    auto vec = toVector();
-    return std::any_of(vec.begin(), vec.end(), predicate);
+  template<typename Predicate>
+  bool anyMatch(Predicate &&predicate) {
+    dSource_->reset();
+    bool found = false;
+    run(*dSource_, [&](std::vector<T> &chunk) {
+      found = std::any_of(chunk.cbegin(), chunk.cend(), std::ref(predicate));
+      return !found;
+    });
+    return found;
   }
 
   /**
@@ -110,9 +116,9 @@ struct Stream {
    * @param predicate stateless predicate to apply to elements of this stream
    * @return     true if either no elements of the stream match the provided predicate or the stream is empty, otherwise false
    */
-  bool noneMatch(std::function<bool(T)> predicate) {
-    auto vec = toVector();
-    return std::none_of(vec.begin(), vec.end(), predicate);
+  template<typename Predicate>
+  bool noneMatch(Predicate &&predicate) {
+    return !anyMatch(predicate);
   }
 
   /**
@@ -121,8 +127,7 @@ struct Stream {
    * @return an Optional describing the first element of this stream, or an empty Optional if the stream is empty
    */
   std::optional<T> head() {
-    auto vec = toVector();
-    return vec.empty() ? std::optional<T>() : std::optional<T>(vec.front());
+    return find([](const T &) { return true; });
   }
 
   /**
@@ -141,10 +146,18 @@ struct Stream {
    * @param predicate stateless predicate to apply to elements of this stream
    * @return an Optional describing the first element of this stream which matches with this predicate, or an empty Optional if the stream is empty
    */
-  std::optional<T> find(std::function<bool(T)> predicate) {
-    auto vec = toVector();
-    auto iterator = std::find_if(vec.begin(), vec.end(), predicate);
-    return iterator != vec.end() ? std::optional<T>(*iterator) : std::optional<T>{};
+  template<typename Predicate>
+  std::optional<T> find(Predicate &&predicate) {
+    dSource_->reset();
+    std::optional<T> result;
+    run(*dSource_, [&](std::vector<T> &chunk) {
+      const auto position = std::find_if(chunk.cbegin(), chunk.cend(), std::ref(predicate));
+      if (position != chunk.cend()) {
+        result.emplace(*position);
+      }
+      return !result.has_value();
+    });
+    return result;
   }
 
   /**

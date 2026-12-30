@@ -255,6 +255,46 @@ static void BM_StreamMapLimit(benchmark::State &state) {
     benchmark::DoNotOptimize(stream.map([](size_t element) { return element * 3; }).limit(10).toVector());
 }
 
+static void BM_StreamMapFilterHead(benchmark::State &state) {
+  std::vector<size_t> data;
+  for (size_t i = 0; i < MAX; i++) {
+    data.emplace_back(i);
+  }
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.map([](size_t element) { return element * 3; }).filter([](size_t element) { return element > 100; }).head());
+}
+
+static void BM_StreamFindHalfway(benchmark::State &state) {
+  std::vector<size_t> data;
+  for (size_t i = 0; i < MAX; i++) {
+    data.emplace_back(i);
+  }
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.find([](size_t element) { return element == MAX / 2; }));
+}
+
+static void BM_StreamAnyMatchWithoutMatch(benchmark::State &state) {
+  std::vector<size_t> data;
+  for (size_t i = 0; i < MAX; i++) {
+    data.emplace_back(i);
+  }
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.anyMatch([](size_t element) { return element == MAX; }));
+}
+
+static void BM_StreamAllMatchFailingFirst(benchmark::State &state) {
+  std::vector<size_t> data;
+  for (size_t i = 0; i < MAX; i++) {
+    data.emplace_back(i);
+  }
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.allMatch([](size_t element) { return element > 0; }));
+}
+
 // Register the function as a benchmark
 BENCHMARK(BM_StreamGroupByOnSingleColumn);
 BENCHMARK(BM_StreamGroupByCascadingWithDuplicates);
@@ -275,6 +315,10 @@ BENCHMARK(BM_StreamMapFilterToVector);
 BENCHMARK(BM_StreamFilterShuffledCounting);
 BENCHMARK(BM_StreamMapFilterStringJoining);
 BENCHMARK(BM_StreamMapLimit);
+BENCHMARK(BM_StreamMapFilterHead);
+BENCHMARK(BM_StreamFindHalfway);
+BENCHMARK(BM_StreamAnyMatchWithoutMatch);
+BENCHMARK(BM_StreamAllMatchFailingFirst);
 
 int main(int argc, char *argv[]) {
   std::unique_ptr<benchmark::MemoryManager> mm(new TestMemoryManager());
