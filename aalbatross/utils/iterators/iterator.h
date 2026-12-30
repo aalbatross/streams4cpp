@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -109,6 +110,13 @@ struct Iterator {
    * @return remaining elements in iteration order
    */
   virtual std::vector<T> release() { return remaining(); }
+
+  /**
+   * \fn std::unique_ptr<Iterator<T>> restarted()
+   * \brief another iterator over the same source, which starts at the beginning and has its own position.
+   * @return new iterator, or a null pointer if the source cannot be read by several iterators
+   */
+  virtual std::unique_ptr<Iterator<T>> restarted() const { return nullptr; }
 
   /**
    * \fn void forEachRemaining(std::function<void(T)> consumer)
