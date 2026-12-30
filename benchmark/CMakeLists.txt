@@ -15,3 +15,11 @@ target_link_libraries(streams4cpp.compare.b PUBLIC streams4cpp benchmark::benchm
 # parallel streams with different numbers of threads
 add_executable(streams4cpp.parallel.b benchmark_parallel.b.cpp)
 target_link_libraries(streams4cpp.parallel.b PUBLIC streams4cpp benchmark::benchmark benchmark::benchmark_main)
+
+# threads started by hand next to parallel streams, and OpenMP if there is any
+add_executable(streams4cpp.compare.parallel.b benchmark_comparison_parallel.b.cpp)
+target_link_libraries(streams4cpp.compare.parallel.b PUBLIC streams4cpp benchmark::benchmark benchmark::benchmark_main)
+find_package(OpenMP QUIET COMPONENTS CXX)
+if (OpenMP_CXX_FOUND)
+    target_link_libraries(streams4cpp.compare.parallel.b PUBLIC OpenMP::OpenMP_CXX)
+endif ()

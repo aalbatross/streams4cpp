@@ -121,7 +121,7 @@ In Short</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">C++20 ranges   </td><td class="markdownTableBodyNone">You want composable steps without a dependency, and mostly transform, filter and take, or can use C++23    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">streams4cpp   </td><td class="markdownTableBodyNone">You need grouping, partitioning, joining, windows or running results, are limited to C++17, or want pipelines with a simple type   </td></tr>
+<td class="markdownTableBodyNone">streams4cpp   </td><td class="markdownTableBodyNone">You need several threads without writing them yourself, grouping, partitioning, joining, windows or running results, are limited to C++17, or want pipelines with a simple type   </td></tr>
 </table>
 <h1><a class="anchor" id="autotoc_md10"></a>
 Benchmarks</h1>
@@ -262,8 +262,64 @@ On Linux With GCC</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight"><b>69</b>   </td><td class="markdownTableBodyRight">77   </td><td class="markdownTableBodyRight">87   </td></tr>
 </table>
+<p><a class="anchor" id="with-several-threads"></a></p>
+<h2><a class="anchor" id="autotoc_md15"></a>
+With Several Threads</h2>
+<p>Elapsed time instead of CPU time, on the same machines. The slow function takes 5 to 12 nanoseconds per element on the Mac and 70 on the Xeon. The source is <a href="https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_comparison_parallel.b.cpp">benchmark_comparison_parallel.b.cpp</a>. Ranges are missing because a chain of views cannot use several threads.</p>
+<p>1 million elements on the Mac, in milliseconds:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop, 1 thread   </th><th class="markdownTableHeadRight">Own threads, 8   </th><th class="markdownTableHeadRight"><code>parallel(8)</code>   </th><th class="markdownTableHeadRight">Own threads, 14   </th><th class="markdownTableHeadRight"><code>parallel(14)</code>    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Slow <code>map</code>, sum   </td><td class="markdownTableBodyRight">4.93   </td><td class="markdownTableBodyRight"><b>0.78</b>   </td><td class="markdownTableBodyRight">1.77   </td><td class="markdownTableBodyRight"><b>0.77</b>   </td><td class="markdownTableBodyRight">1.44    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Slow <code>map</code>, <code>filter</code>, collect into a vector in order   </td><td class="markdownTableBodyRight">11.52   </td><td class="markdownTableBodyRight">1.84   </td><td class="markdownTableBodyRight">1.81   </td><td class="markdownTableBodyRight">1.88   </td><td class="markdownTableBodyRight"><b>1.51</b>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Average per key, 10 keys   </td><td class="markdownTableBodyRight">1.96   </td><td class="markdownTableBodyRight">0.45   </td><td class="markdownTableBodyRight">0.28   </td><td class="markdownTableBodyRight">0.56   </td><td class="markdownTableBodyRight"><b>0.24</b>   </td></tr>
+</table>
+<p>1 million elements on the Xeon with GCC, in milliseconds:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop, 1 thread   </th><th class="markdownTableHeadRight">Own threads, 8   </th><th class="markdownTableHeadRight">OpenMP, 8   </th><th class="markdownTableHeadRight"><code>parallel(8)</code>   </th><th class="markdownTableHeadRight">Own threads, 112   </th><th class="markdownTableHeadRight">OpenMP, 112   </th><th class="markdownTableHeadRight"><code>parallel(112)</code>    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Slow <code>map</code>, sum   </td><td class="markdownTableBodyRight">70.95   </td><td class="markdownTableBodyRight">24.89   </td><td class="markdownTableBodyRight">9.16   </td><td class="markdownTableBodyRight">10.68   </td><td class="markdownTableBodyRight">7.69   </td><td class="markdownTableBodyRight"><b>1.20</b>   </td><td class="markdownTableBodyRight">1.51    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Slow <code>map</code>, <code>filter</code>, collect into a vector in order   </td><td class="markdownTableBodyRight">78.23   </td><td class="markdownTableBodyRight">27.24   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">22.73   </td><td class="markdownTableBodyRight">10.56   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>3.08</b>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Average per key, 10 keys   </td><td class="markdownTableBodyRight">9.87   </td><td class="markdownTableBodyRight">5.04   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">1.98   </td><td class="markdownTableBodyRight">4.96   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>0.44</b>   </td></tr>
+</table>
+<p>10,000 elements on the Mac, in microseconds:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop, 1 thread   </th><th class="markdownTableHeadRight">Own threads, 8   </th><th class="markdownTableHeadRight"><code>parallel(8)</code>    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Slow <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>49</b>   </td><td class="markdownTableBodyRight">65   </td><td class="markdownTableBodyRight"><b>50</b>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Slow <code>map</code>, <code>filter</code>, collect into a vector in order   </td><td class="markdownTableBodyRight">118   </td><td class="markdownTableBodyRight">88   </td><td class="markdownTableBodyRight"><b>55</b>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Average per key, 10 keys   </td><td class="markdownTableBodyRight"><b>20</b>   </td><td class="markdownTableBodyRight">58   </td><td class="markdownTableBodyRight">46   </td></tr>
+</table>
+<p>The effort differs more than the speed. Lines of code of each function in the source:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop, 1 thread   </th><th class="markdownTableHeadRight">Own threads   </th><th class="markdownTableHeadRight">OpenMP   </th><th class="markdownTableHeadRight">streams4cpp    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Slow <code>map</code>, sum   </td><td class="markdownTableBodyRight">7   </td><td class="markdownTableBodyRight">11   </td><td class="markdownTableBodyRight">8   </td><td class="markdownTableBodyRight">1    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Slow <code>map</code>, <code>filter</code>, collect into a vector in order   </td><td class="markdownTableBodyRight">10   </td><td class="markdownTableBodyRight">18   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">1    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Average per key, 10 keys   </td><td class="markdownTableBodyRight">9   </td><td class="markdownTableBodyRight">20   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">1   </td></tr>
+</table>
+<p>Own threads also need the 9 lines that divide the data and start the threads, and grouping with loops 7 more lines for the averages. None of the loops handle exceptions, which <code>parallel()</code> does.</p>
+<p>The time of OpenMP with 112 threads varied by 86% between runs, all other times by at most 26%.</p>
+<ul>
+<li><b>Own threads sum fastest on the Mac.</b> The compiler vectorizes the slow function in that loop, but not in the parallel stream.</li>
+<li><b>OpenMP is the best choice for a simple sum</b> where the compiler supports it, and takes a single extra line. It has no equally simple answer for filtering in order and for grouping, so there are no results for these.</li>
+<li>**<code>parallel()</code> wins grouping** on both machines, and everything except the sum with OpenMP on the Xeon. It keeps its threads for the next stream instead of starting new ones, and hands out the work in small parts, so a slow thread holds up less.</li>
+<li><b>Threads do not pay off for little work.</b> With 10,000 elements, a single thread sums as fast as <code>parallel(8)</code> on the Mac and groups more than twice as fast.</li>
+</ul>
 <p><a class="anchor" id="what-ranges-offer"></a></p>
-<h1><a class="anchor" id="autotoc_md15"></a>
+<h1><a class="anchor" id="autotoc_md16"></a>
 What Ranges Offer</h1>
 <p>Which standard has a view for the operations of streams4cpp:</p>
 <table class="markdownTable">
@@ -299,9 +355,9 @@ What Ranges Offer</h1>
 <td class="markdownTableBodyNone"><code>groupingBy</code>, <code>partitioningBy</code>   </td><td class="markdownTableBodyNone">None   </td><td class="markdownTableBodyNone">n/a   </td><td class="markdownTableBodyNone">n/a   </td></tr>
 </table>
 <p>streams4cpp has all of them with C++17.</p>
-<h1><a class="anchor" id="autotoc_md16"></a>
+<h1><a class="anchor" id="autotoc_md17"></a>
 Correctness</h1>
-<h2><a class="anchor" id="autotoc_md17"></a>
+<h2><a class="anchor" id="autotoc_md18"></a>
 Pitfalls of Each Style</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -328,13 +384,13 @@ Pitfalls of Each Style</h2>
 <div class="line">  std::vector&lt;int&gt; data{1, 2, 3};</div>
 <div class="line">  <span class="keywordflow">return</span> Stream&lt;int&gt;(data.begin(), data.end()).map(triple);<span class="comment">// refers to data, which is destroyed here</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md18"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md19"></a>
 Several Threads</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone"></th><th class="markdownTableHeadNone"><code>for</code> loop   </th><th class="markdownTableHeadNone">C++20 ranges   </th><th class="markdownTableHeadNone">streams4cpp    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">How   </td><td class="markdownTableBodyNone">Start threads, divide the data and combine the results yourself   </td><td class="markdownTableBodyNone">Not supported. The parallel algorithms of C++17 are separate, and missing in the library of Apple clang   </td><td class="markdownTableBodyNone"><code>parallel()</code>, for vectors and arrays    </td></tr>
+<td class="markdownTableBodyNone">How   </td><td class="markdownTableBodyNone">Start threads, divide the data and combine the results yourself, or use OpenMP for simple loops, which Apple clang does not include   </td><td class="markdownTableBodyNone">Not for a chain of views. The parallel algorithms of C++17 work on iterators, and are missing in the library of Apple clang. C++26 adds them for ranges, but not for those with a <code>filter</code>   </td><td class="markdownTableBodyNone"><code>parallel()</code>, for vectors and arrays    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Order of the results   </td><td class="markdownTableBodyNone">Up to you   </td><td class="markdownTableBodyNone">n/a   </td><td class="markdownTableBodyNone">The same as without <code>parallel()</code>    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -342,8 +398,8 @@ Several Threads</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Your functions   </td><td class="markdownTableBodyNone">Must not modify shared data without synchronization   </td><td class="markdownTableBodyNone">n/a   </td><td class="markdownTableBodyNone">The same, except for <code>forEach</code>, which runs on the calling thread   </td></tr>
 </table>
-<p>See <a class="el" href="md_doc_2_benchmark.html">the benchmarks</a> for the speedup. The timings above use a single thread.</p>
-<h2><a class="anchor" id="autotoc_md19"></a>
+<p>See <a class="el" href="md_doc_2_comparison.html#with-several-threads">With Several Threads</a> for timings, and <a class="el" href="md_doc_2_benchmark.html">the benchmarks</a> for the speedup of more operations.</p>
+<h2><a class="anchor" id="autotoc_md20"></a>
 Fixed Issues</h2>
 <p>Versions up to commit <code>4477ec2</code> have these problems:</p>
 <table class="markdownTable">
@@ -366,24 +422,25 @@ Fixed Issues</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Benchmarks counted the elements of a single iteration   </td><td class="markdownTableBodyNone">Reported about 1.5M elements per second for everything   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md20"></a>
+<h1><a class="anchor" id="autotoc_md21"></a>
 Pros and Cons</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone"></th><th class="markdownTableHeadNone">Pros   </th><th class="markdownTableHeadNone">Cons    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>for</code> loop   </td><td class="markdownTableBodyNone">Fastest for simple work, no setup cost, easy to debug, full control over early exit   </td><td class="markdownTableBodyNone">Steps get entangled, grouping and joining need boilerplate    </td></tr>
+<td class="markdownTableBodyNone"><code>for</code> loop   </td><td class="markdownTableBodyNone">Fastest for simple work, no setup cost, easy to debug, full control over early exit   </td><td class="markdownTableBodyNone">Steps get entangled, grouping, joining and several threads need boilerplate    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">C++20 ranges   </td><td class="markdownTableBodyNone">Standard, lazy, no setup allocation, stops exactly when needed   </td><td class="markdownTableBodyNone">Needs C++20 and for many operations C++23, which not every library has, no grouping by key, <code>filter</code> can repeat work, slower than a loop in some chains, long error messages    </td></tr>
+<td class="markdownTableBodyNone">C++20 ranges   </td><td class="markdownTableBodyNone">Standard, lazy, no setup allocation, stops exactly when needed   </td><td class="markdownTableBodyNone">Needs C++20 and for many operations C++23, which not every library has, no grouping by key, one thread per chain, <code>filter</code> can repeat work, slower than a loop in some chains, long error messages    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">streams4cpp   </td><td class="markdownTableBodyNone">Works with C++17, collectors for grouping, partitioning and joining, windows, combining streams, several threads with <code>parallel()</code>, a stream can be run repeatedly, every chain converts to a simple type to return or store   </td><td class="markdownTableBodyNone">Extra dependency, setup cost per stream, every chain has its own type unless you name a simple one, operations of <code>Stream</code> write to a buffer in between, <code>Stream</code> is not suited to interactive sources, holds iterators to the source   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md21"></a>
+<h1><a class="anchor" id="autotoc_md22"></a>
 Running the Comparison</h1>
 <div class="fragment"><div class="line">% cmake --build release/. --target streams4cpp.compare.b</div>
 <div class="line">% ./release/benchmark/streams4cpp.compare.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true</div>
-</div><!-- fragment --><p> Compilers without C++20 ranges build it with the loops and streams only. </p>
-</div></div><!-- contents -->
+</div><!-- fragment --><p> Compilers without C++20 ranges build it with the loops and streams only. The comparison with several threads is a separate program, which includes OpenMP if CMake finds it: </p><div class="fragment"><div class="line">% cmake --build release/. --target streams4cpp.compare.parallel.b</div>
+<div class="line">% ./release/benchmark/streams4cpp.compare.parallel.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true</div>
+</div><!-- fragment --> </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->
 <!-- start footer part -->
