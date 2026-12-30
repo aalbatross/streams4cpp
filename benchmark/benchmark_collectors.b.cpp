@@ -1,10 +1,12 @@
 #include <aalbatross/utils/streams/collectors.h>
 #include <aalbatross/utils/streams/stream.h>
+#include <aalbatross/utils/streams/ub_stream.h>
 #include <algorithm>
 #include <benchmark/benchmark.h>
 #include <cstdlib>
 #include <memory>
 #include <new>
+#include <numeric>
 #include <random>
 #include <string>
 #include <string_view>
@@ -295,6 +297,73 @@ static void BM_StreamAllMatchFailingFirst(benchmark::State &state) {
     benchmark::DoNotOptimize(stream.allMatch([](size_t element) { return element > 0; }));
 }
 
+static void BM_StreamTail(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.tail());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamMax(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.max());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamMin(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.min());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_UBStreamToVector(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  UBStream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.toVector());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_UBStreamMapFilterMapSumming(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  UBStream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.map([](size_t element) { return element * 3; })
+                                 .filter([](size_t element) { return element % 2 == 0; })
+                                 .map([](size_t element) { return element + 1; })
+                                 .collect(Collectors::summingLong([](auto element) { return element; })));
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_UBStreamMapLimit(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  UBStream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.map([](size_t element) { return element * 3; }).limit(10).toVector());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_UBStreamFixedWindowSumming(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  UBStream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.fixed(10).map([](const auto &window) { return std::accumulate(window.begin(), window.end(), size_t{0}); }).toVector());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_UBStreamSlidingWindowSumming(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  UBStream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.sliding(10).map([](const auto &window) { return std::accumulate(window.begin(), window.end(), size_t{0}); }).toVector());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
 // Register the function as a benchmark
 BENCHMARK(BM_StreamGroupByOnSingleColumn);
 BENCHMARK(BM_StreamGroupByCascadingWithDuplicates);
@@ -319,6 +388,14 @@ BENCHMARK(BM_StreamMapFilterHead);
 BENCHMARK(BM_StreamFindHalfway);
 BENCHMARK(BM_StreamAnyMatchWithoutMatch);
 BENCHMARK(BM_StreamAllMatchFailingFirst);
+BENCHMARK(BM_StreamTail);
+BENCHMARK(BM_StreamMax);
+BENCHMARK(BM_StreamMin);
+BENCHMARK(BM_UBStreamToVector);
+BENCHMARK(BM_UBStreamMapFilterMapSumming);
+BENCHMARK(BM_UBStreamMapLimit);
+BENCHMARK(BM_UBStreamFixedWindowSumming);
+BENCHMARK(BM_UBStreamSlidingWindowSumming);
 
 int main(int argc, char *argv[]) {
   std::unique_ptr<benchmark::MemoryManager> mm(new TestMemoryManager());

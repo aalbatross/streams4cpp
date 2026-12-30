@@ -136,8 +136,15 @@ struct Stream {
    * @return an Optional describing the last element of this stream, or an empty Optional if the stream is empty
    */
   std::optional<T> tail() {
-    auto vec = toVector();
-    return vec.empty() ? std::optional<T>() : std::optional<T>(vec.back());
+    dSource_->reset();
+    std::optional<T> result;
+    run(*dSource_, [&](std::vector<T> &chunk) {
+      if (!chunk.empty()) {
+        result.emplace(std::move(chunk.back()));
+      }
+      return true;
+    });
+    return result;
   }
 
   /**
@@ -316,9 +323,7 @@ struct Stream {
    * @return Optionally max element if the stream is non empty else empty optional.
    */
   std::optional<T> max() {
-    std::vector<T> vec = toVector();
-    auto iterator = std::max_element(vec.begin(), vec.end());
-    return iterator != vec.end() ? std::optional<T>(*iterator) : std::optional<T>{};
+    return best([](const T &candidate, const T &current) { return current < candidate; });
   }
 
   /**
@@ -327,9 +332,7 @@ struct Stream {
    * @return Optionally min element if the stream is non empty else empty optional.
    */
   std::optional<T> min() {
-    std::vector<T> vec = toVector();
-    auto iterator = std::min_element(vec.begin(), vec.end());
-    return iterator != vec.end() ? std::optional<T>(*iterator) : std::optional<T>{};
+    return best([](const T &candidate, const T &current) { return candidate < current; });
   }
 
   /**
@@ -524,6 +527,33 @@ struct Stream {
       } else {
         for (auto &&element : chunk) {
           result.emplace_back(std::move(element));
+        }
+      }
+      return true;
+    });
+    return result;
+  }
+
+  /// First element that no other element is better than.
+  template<typename Better>
+  std::optional<T> best(const Better &isBetter) {
+    dSource_->reset();
+    std::optional<T> result;
+    run(*dSource_, [&](std::vector<T> &chunk) {
+      if constexpr (std::is_arithmetic_v<T>) {
+        if (!chunk.empty()) {
+          // a local value, unlike the optional, lets the compiler vectorize the loop
+          T current = result.has_value() ? *result : T(chunk.front());
+          for (const T element : chunk) {
+            current = isBetter(element, current) ? element : current;
+          }
+          result = current;
+        }
+      } else {
+        for (auto &element : chunk) {
+          if (!result.has_value() || isBetter(element, *result)) {
+            result.emplace(std::move(element));
+          }
         }
       }
       return true;

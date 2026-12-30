@@ -4,6 +4,7 @@
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <deque>
@@ -397,6 +398,37 @@ TEST(StreamChainFixture, SearchesReadEverythingWithoutAnswer) {
   streams::Stream<bool> flagStream(flags.begin(), flags.end());
   EXPECT_EQ(flagStream.head(), false);
   EXPECT_TRUE(flagStream.anyMatch([](bool flag) { return flag; }));
+}
+
+TEST(StreamChainFixture, TailMinMaxAcrossChunks) {
+  std::vector<int> data;
+  for (int i = 0; i < 10000; i++) {
+    data.emplace_back((i * 7919) % 10007 - 5000);
+  }
+  streams::Stream<int> stream(data.begin(), data.end());
+  EXPECT_EQ(stream.tail(), data.back());
+  EXPECT_EQ(stream.max(), *std::max_element(data.begin(), data.end()));
+  EXPECT_EQ(stream.min(), *std::min_element(data.begin(), data.end()));
+
+  auto nothing = stream.filter([](int) { return false; });
+  EXPECT_FALSE(nothing.tail().has_value());
+  EXPECT_FALSE(nothing.max().has_value());
+  EXPECT_FALSE(nothing.min().has_value());
+}
+
+struct Ranked {
+  bool operator<(const Ranked &other) const { return rank < other.rank; }
+  int rank;
+  std::string name;
+};
+
+TEST(StreamChainFixture, MinMaxKeepFirstOfEquals) {
+  std::vector<Ranked> data{{1, "low"}, {2, "high"}, {1, "low again"}, {2, "high again"}};
+  streams::Stream<Ranked> stream(data.begin(), data.end());
+  EXPECT_EQ(stream.max()->name, "high");
+  EXPECT_EQ(stream.min()->name, "low");
+  EXPECT_EQ(stream.tail()->name, "high again");
+  EXPECT_EQ(data[1].name, "high");
 }
 
 TEST(StreamChainFixture, CustomMapperConstructor) {
