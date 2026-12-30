@@ -660,10 +660,18 @@ struct Stream {
       std::vector<E> results;
       run(source, workers, [&](std::vector<T> &chunk) {
         const size_t count = std::min(chunk.size(), others.size() - position);
-        results.clear();
-        results.reserve(count);
-        for (size_t i = 0; i < count; i++) {
-          results.emplace_back(combiner(T(std::move(chunk[i])), U(std::move(others[position + i]))));
+        if constexpr (std::is_arithmetic_v<E>) {
+          // assigning in place is faster than appending
+          results.resize(count);
+          for (size_t i = 0; i < count; i++) {
+            results[i] = combiner(T(std::move(chunk[i])), U(std::move(others[position + i])));
+          }
+        } else {
+          results.clear();
+          results.reserve(count);
+          for (size_t i = 0; i < count; i++) {
+            results.emplace_back(combiner(T(std::move(chunk[i])), U(std::move(others[position + i]))));
+          }
         }
         position += count;
         return sink(results) && position < others.size();

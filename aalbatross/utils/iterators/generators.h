@@ -114,6 +114,21 @@ struct GeneratorIterator final : public Iterator<T> {
     while (hasNext() && visitor.accept(std::move(*dLast_))) {}
   }
 
+  bool nextChunk(std::vector<T> &chunk, std::size_t max) override {
+    chunk.clear();
+    if constexpr (std::is_convertible_v<std::invoke_result_t<Function &>, T>) {
+      chunk.reserve(max);
+      while (chunk.size() < max) {
+        chunk.emplace_back((*dFunction_)());
+      }
+    } else {
+      while (chunk.size() < max && hasNext()) {
+        chunk.emplace_back(std::move(*dLast_));
+      }
+    }
+    return !chunk.empty();
+  }
+
   std::unique_ptr<Iterator<T>> restarted() const override { return std::make_unique<GeneratorIterator>(dOriginal_); }
 
  private:
