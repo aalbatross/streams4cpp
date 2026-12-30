@@ -449,6 +449,123 @@ static void BM_Peek(benchmark::State &state) {
   state.SetItemsProcessed(state.iterations() * MAX);
 }
 
+template<typename AnyStream>
+static void BM_TakeUntil(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.takeUntil([](size_t element) { return element == MAX - 1; }).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_ConcatWith(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream first(data.begin(), data.begin() + MAX / 2);
+  AnyStream second(data.begin() + MAX / 2, data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(first.concatWith(second).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_StartWith(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream first(data.begin(), data.begin() + MAX / 2);
+  AnyStream second(data.begin() + MAX / 2, data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(second.startWith(first).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_ZipWith(benchmark::State &state) {
+  auto data = ascending(1);
+  auto others = ascending(10);
+  AnyStream stream(data.begin(), data.end());
+  AnyStream other(others.begin(), others.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.zipWith(other, [](size_t a, size_t b) { return a * b; }).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_Index(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.index().map([](const auto &pair) { return pair.first * pair.second; }).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_DefaultIfEmpty(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.defaultIfEmpty(1).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_Repeat(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.begin() + MAX / 10);
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.repeat(9).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_Range(benchmark::State &state) {
+  for (auto _ : state)
+    benchmark::DoNotOptimize(AnyStream::range(0, MAX).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_Generate(benchmark::State &state) {
+  for (auto _ : state)
+    benchmark::DoNotOptimize(AnyStream::generate([i = size_t{0}]() mutable { return i++; }).limit(MAX).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_Buffer(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.buffer(10).map([](const auto &group) { return group.size(); }).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_BufferOverlapping(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.buffer(10, 5).map([](const auto &group) { return group.size(); }).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_BufferUntil(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.bufferUntil([](size_t element) { return element % 10 == 9; }).map([](const auto &group) { return group.size(); }).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+template<typename AnyStream>
+static void BM_BufferWhile(benchmark::State &state) {
+  auto data = ascending(1);
+  AnyStream stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.bufferWhile([](size_t element) { return element % 10 != 9; }).map([](const auto &group) { return group.size(); }).sum());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
 // Register the function as a benchmark
 BENCHMARK(BM_StreamGroupByOnSingleColumn);
 BENCHMARK(BM_StreamGroupByCascadingWithDuplicates);
@@ -497,6 +614,28 @@ BENCHMARK_TEMPLATE(BM_DistinctUntilChanged, Stream<size_t>);
 BENCHMARK_TEMPLATE(BM_DistinctUntilChanged, UBStream<size_t>);
 BENCHMARK_TEMPLATE(BM_Peek, Stream<size_t>);
 BENCHMARK_TEMPLATE(BM_Peek, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_TakeUntil, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_TakeUntil, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_ConcatWith, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_ConcatWith, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_StartWith, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_StartWith, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_ZipWith, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_ZipWith, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_Index, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_Index, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_DefaultIfEmpty, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_DefaultIfEmpty, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_Repeat, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_Repeat, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_Range, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_Range, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_Generate, Stream<size_t>);
+BENCHMARK_TEMPLATE(BM_Generate, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_Buffer, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_BufferOverlapping, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_BufferUntil, UBStream<size_t>);
+BENCHMARK_TEMPLATE(BM_BufferWhile, UBStream<size_t>);
 
 int main(int argc, char *argv[]) {
   std::unique_ptr<benchmark::MemoryManager> mm(new TestMemoryManager());
