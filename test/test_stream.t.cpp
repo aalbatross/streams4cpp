@@ -1,5 +1,8 @@
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "cppcoreguidelines-avoid-magic-numbers"
+#include <memory>
+#include <vector>
+
 #include <aalbatross/utils/iterators/listiterator.h>
 #include <aalbatross/utils/streams/stream.h>
 
@@ -122,5 +125,21 @@ TEST(StreamTestFixture, ReturnStreamViewToStreamTest) {
   EXPECT_THAT(result["even"], ::testing::ElementsAre(20, 10, 16, 40, 50));
   EXPECT_THAT(result["odd"], ::testing::ElementsAre(21, 29, 17));
 }
+TEST(StreamViewFixture, CopiesAndStreamsOutliveTheOriginal) {
+  using Numbers = streams::Stream<int>;
+  std::vector<int> data{1, 2, 3};
+  auto original = std::make_unique<Numbers::View>(Numbers(data.begin(), data.end()).view());
+  data.clear();
+
+  const Numbers::View &constant = *original;
+  Numbers::View copy(constant);
+  auto stream = original->stream();
+  original.reset();
+
+  EXPECT_THAT(copy.stream().toVector(), ::testing::ElementsAre(1, 2, 3));
+  EXPECT_THAT(stream.map([](int element) { return element * 2; }).toVector(), ::testing::ElementsAre(2, 4, 6));
+  EXPECT_EQ(stream.sum(), 6);
+}
+
 }// namespace aalbatross::utils::test
 #pragma clang diagnostic pop

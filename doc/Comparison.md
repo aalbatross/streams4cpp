@@ -102,16 +102,9 @@ Versions up to commit `4477ec2` have these problems:
 | `joining`, and `groupingBy` or `partitioningBy` with a downstream collector, on empty input | Undefined behavior |
 | `UBStream::limit` on a source without an end | Never returned |
 | A second `map` was checked against the type of the source instead of the first result | Valid chains did not compile |
+| Copies of `Stream::View` and `ListIteratorView` referred to the elements of the original | Undefined behavior when the original was gone |
+| `Collectors::toContainer` kept a reference to the container passed to it | Undefined behavior when given a temporary |
 | Benchmarks counted the elements of a single iteration | Reported about 1.5M elements per second for everything |
-
-### Known Issues
-AddressSanitizer confirms these uses of memory after it was freed:
-
-| Issue | Workaround |
-|---|---|
-| A copy of a `Stream::View` refers to the elements of the original | Do not copy views, or keep the original alive |
-| A copy of a `ListIteratorView` refers to the elements of the original | Do not copy it, or keep the original alive |
-| `Collectors::toContainer` keeps a reference to the container passed to it | Pass a named container that outlives the collector |
 
 ## Pros and Cons
 | | Pros | Cons |

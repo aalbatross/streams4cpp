@@ -518,12 +518,13 @@ struct Collectors final {
    */
   template<typename Container>
   static auto toContainer(Container &&container) {
-    return streams::Collector{[&container] { return container; },
-                              [](Container &intermediate, const auto &element) {
+    using Result = std::decay_t<Container>;
+    return streams::Collector{[initial = Result(std::forward<Container>(container))] { return initial; },
+                              [](Result &intermediate, const auto &element) {
                                 intermediate.insert(intermediate.end(), element);
                               },
-                              [](Container &intermediate) {
-                                return intermediate;
+                              [](Result &intermediate) {
+                                return std::move(intermediate);
                               }};
   }
 

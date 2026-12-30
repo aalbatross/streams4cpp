@@ -2,6 +2,8 @@
 #define INCLUDED_STREAMS4CPP_LISTITERATOR_VIEW_H_
 #include "iterator.h"
 
+#include <cstddef>
+#include <iterator>
 #include <optional>
 #include <type_traits>
 #include <utility>
@@ -27,11 +29,25 @@ struct ListIteratorView : public Iterator<T> {
       : dData_(std::move(storage)), dBegin_(dData_.begin()), dEnd_(dData_.end()), dCurrent_(dData_.begin()), dLast_((dBegin_ != dEnd_) ? std::optional<T>{*(dData_.begin())} : std::optional<T>{}) {
   }
 
-  ListIteratorView(ListIteratorView &) = default;
-  ListIteratorView(ListIteratorView &&) noexcept = default;
+  // the iterators must refer to the elements of this object, so they cannot be copied or moved along
+  ListIteratorView(const ListIteratorView &other)
+      : dData_(other.dData_), dBegin_(dData_.begin()), dEnd_(dData_.end()), dCurrent_(std::next(dBegin_, other.position())), dLast_(other.dLast_) {}
+  ListIteratorView(ListIteratorView &&other) noexcept : ListIteratorView(std::move(other), other.position()) {}
 
-  auto operator=(const ListIteratorView &) -> ListIteratorView & = default;
-  auto operator=(ListIteratorView &&) noexcept -> ListIteratorView & = default;
+  auto operator=(const ListIteratorView &other) -> ListIteratorView & {
+    return *this = ListIteratorView(other);
+  }
+  auto operator=(ListIteratorView &&other) noexcept -> ListIteratorView & {
+    if (this != &other) {
+      const auto position = other.position();
+      dData_ = std::move(other.dData_);
+      dBegin_ = dData_.begin();
+      dEnd_ = dData_.end();
+      dCurrent_ = std::next(dBegin_, position);
+      dLast_ = std::move(other.dLast_);
+    }
+    return *this;
+  }
 
   ~ListIteratorView() = default;
 
@@ -86,6 +102,12 @@ struct ListIteratorView : public Iterator<T> {
   }
 
  private:
+  ListIteratorView(ListIteratorView &&other, std::ptrdiff_t position) noexcept
+      : dData_(std::move(other.dData_)), dBegin_(dData_.begin()), dEnd_(dData_.end()), dCurrent_(std::next(dBegin_, position)), dLast_(std::move(other.dLast_)) {}
+
+  /// Number of elements consumed so far.
+  std::ptrdiff_t position() const { return std::distance(dBegin_, dCurrent_); }
+
   Container dData_;
   decltype(dData_.begin()) dBegin_;
   decltype(dData_.end()) dEnd_;

@@ -38,8 +38,16 @@ struct Stream {
    */
   struct View final {
    private:
-    std::vector<S> dContainer_;
-    std::shared_ptr<iterators::ListIterator<typename std::vector<S>::iterator>> dIterator_;
+    /// The elements together with the iterator over them, shared by copies of the view and by its streams.
+    struct Storage {
+      explicit Storage(std::vector<S> &&elements) : dContainer_(std::move(elements)), dIterator_(dContainer_.begin(), dContainer_.end()) {}
+      Storage(const Storage &) = delete;
+      Storage &operator=(const Storage &) = delete;
+
+      std::vector<S> dContainer_;
+      iterators::ListIterator<typename std::vector<S>::iterator> dIterator_;
+    };
+    std::shared_ptr<Storage> dStorage_;
 
     std::vector<S> iteratorToContainer(iterators::Iterator<S> &iterator) {
       std::vector<S> result;
@@ -50,18 +58,19 @@ struct Stream {
     }
 
    public:
-    explicit View(iterators::Iterator<S> &iterator) : dContainer_(iteratorToContainer(iterator)), dIterator_(std::make_shared<iterators::ListIterator<typename std::vector<S>::iterator>>(dContainer_.begin(), dContainer_.end())) {}
+    explicit View(iterators::Iterator<S> &iterator) : dStorage_(std::make_shared<Storage>(iteratorToContainer(iterator))) {}
 
     virtual ~View() = default;
 
-    View(View &) = default;
+    View(const View &) = default;
     View(View &&) noexcept = default;
 
     auto operator=(const View &) -> View & = default;
     auto operator=(View &&) noexcept -> View & = default;
 
     auto stream() -> Stream<S, S> {
-      return Stream<S, S>(dIterator_);
+      // refers to the iterator, but keeps the whole storage alive
+      return Stream<S, S>(std::shared_ptr<iterators::Iterator<S>>(dStorage_, &dStorage_->dIterator_));
     }
   };
 

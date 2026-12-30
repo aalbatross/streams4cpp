@@ -1,3 +1,6 @@
+#include <unordered_set>
+#include <vector>
+
 #include <aalbatross/utils/streams/collectors.h>
 
 #include <aalbatross/utils/collection/streamablevector.h>
@@ -218,4 +221,20 @@ TEST(CollectorFixtureTest, CollectReducingTest) {
   EXPECT_EQ(((char) 97), result2.b);
   EXPECT_STREQ("def,xyz,ayz,uyz,byz", result2.c.c_str());
 }
+TEST(CollectorFixtureTest, CollectToTemporaryContainerTest) {
+  std::vector data{1, 2, 2};
+  auto toSet = streams::Collectors::toContainer(std::unordered_set<int>{7});
+  auto toVector = streams::Collectors::toContainer(std::vector<int>(100, 7));
+  // twice: a collector starts from the given container every time
+  for (int i = 0; i < 2; i++) {
+    EXPECT_THAT(toSet.apply(data), ::testing::UnorderedElementsAre(1, 2, 7));
+    EXPECT_EQ(toVector.apply(data).size(), 103);
+  }
+
+  std::vector<int> named{5};
+  auto result = streams::Collectors::toContainer(named).apply(data);
+  EXPECT_THAT(result, ::testing::ElementsAre(5, 1, 2, 2));
+  EXPECT_THAT(named, ::testing::ElementsAre(5));
+}
+
 }// namespace aalbatross::utils::test
