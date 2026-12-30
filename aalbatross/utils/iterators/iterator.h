@@ -50,6 +50,19 @@ struct Iterator {
   }
 
   /**
+   * \fn bool nextChunk(std::vector<T> &chunk, std::size_t max)
+   * \brief consume up to max elements, replacing the content of chunk with them.
+   * @return false if there were no more elements
+   */
+  virtual bool nextChunk(std::vector<T> &chunk, std::size_t max) {
+    chunk.clear();
+    while (chunk.size() < max && hasNext()) {
+      chunk.emplace_back(next().value());
+    }
+    return !chunk.empty();
+  }
+
+  /**
    * \fn std::pair<const T *, std::size_t> remainingSpan()
    * \brief consume the remaining elements and return a view of them, if they are contiguous in memory.
    * The view is valid as long as the underlying container is not modified.

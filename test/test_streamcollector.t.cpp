@@ -8,6 +8,9 @@
 #include <cmath>
 #include <deque>
 #include <list>
+#include <memory>
+#include <numeric>
+#include <optional>
 #include <set>
 #include <ostream>
 #include <string>
@@ -296,6 +299,82 @@ TEST(StreamCollectFixture, SetsFromAnyOrder) {
     EXPECT_THAT(stream.toSet(), ::testing::ElementsAre(1, 2, 3, 4));
     EXPECT_THAT(stream.distinct().toVector(), ::testing::ElementsAre(1, 2, 3, 4));
   }
+}
+
+// more elements than fit in one chunk, from sources with and without random access
+template<typename Container>
+void expectChainMatchesLoop() {
+  Container data;
+  for (int i = 0; i < 10000; i++) {
+    data.emplace_back((i * 7919) % 10007);
+  }
+  std::vector<int> expected;
+  for (int element : data) {
+    if (element * 2 % 3 == 0) {
+      expected.emplace_back(element * 2);
+    }
+  }
+  streams::Stream<int> stream(data.begin(), data.end());
+  auto chain = stream.map([](int element) { return element * 2; }).filter([](int element) { return element % 3 == 0; });
+
+  EXPECT_EQ(chain.toVector(), expected);
+  EXPECT_EQ(chain.count(), expected.size());
+  EXPECT_EQ(chain.sum(), std::accumulate(expected.begin(), expected.end(), 0));
+  EXPECT_EQ(chain.collect(streams::Collectors::toVector<int>()), expected);
+  EXPECT_EQ(chain.skip(2500).limit(700).toVector(), std::vector<int>(expected.begin() + 2500, expected.begin() + 3200));
+  EXPECT_EQ(chain.skip(expected.size() + 1).count(), 0);
+  EXPECT_EQ(chain.reverse().toVector(), std::vector<int>(expected.rbegin(), expected.rend()));
+  EXPECT_EQ(stream.count(), data.size());
+}
+
+TEST(StreamChainFixture, MatchesLoop) {
+  expectChainMatchesLoop<std::vector<int>>();
+  expectChainMatchesLoop<std::deque<int>>();
+  expectChainMatchesLoop<std::list<int>>();
+}
+
+TEST(StreamChainFixture, MapsThroughSeveralTypes) {
+  std::vector<std::string> data{"a", "bbb", "cc"};
+  streams::Stream<std::string> stream(data.begin(), data.end());
+  auto result = stream.map([](const std::string &element) { return element.size(); })
+                    .map([](size_t element) { return element * 0.5; })
+                    .filter([](double element) { return element > 0.5; })
+                    .map([](double element) { return element > 1; })
+                    .toVector();
+  EXPECT_EQ(result, (std::vector<bool>{true, false}));
+  EXPECT_EQ(data, (std::vector<std::string>{"a", "bbb", "cc"}));
+}
+
+struct Naturals final : public iterators::Iterator<int> {
+  bool hasNext() override {
+    ++current;
+    return true;
+  }
+  std::optional<int> next() override { return current; }
+  void reset() override { current = 0; }
+  int current = 0;
+};
+
+TEST(StreamChainFixture, LimitStopsEndlessSource) {
+  streams::Stream<int> stream(std::make_shared<Naturals>());
+  auto squares = stream.map([](int element) { return element * element; }).limit(4);
+  EXPECT_THAT(squares.toVector(), ::testing::ElementsAre(1, 4, 9, 16));
+  EXPECT_THAT(squares.toVector(), ::testing::ElementsAre(1, 4, 9, 16));
+  EXPECT_EQ(stream.limit(0).count(), 0);
+}
+
+TEST(StreamChainFixture, CustomMapperConstructor) {
+  auto doubled = [](iterators::Iterator<int> &source) -> std::unique_ptr<iterators::Iterator<int>> {
+    std::vector<int> result;
+    while (source.hasNext()) {
+      result.emplace_back(source.next().value() * 2);
+    }
+    return std::make_unique<iterators::ListIteratorView<std::vector<int>>>(result);
+  };
+  std::vector data{1, 2, 3};
+  auto source = std::make_shared<iterators::ListIterator<std::vector<int>::iterator>>(data.begin(), data.end());
+  streams::Stream<int> stream(source, doubled);
+  EXPECT_THAT(stream.filter([](int element) { return element > 2; }).toVector(), ::testing::ElementsAre(4, 6));
 }
 
 }// namespace aalbatross::utils::test

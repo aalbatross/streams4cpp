@@ -67,7 +67,11 @@ struct Stream {
 
   Stream(std::shared_ptr<iterators::Iterator<S>> source,
          std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> mapper)
-      : dMapper_(std::move(mapper)), dSource_(source) {}
+      : dStage_([mapper = std::move(mapper)](iterators::Iterator<S> &input, const Sink &sink) {
+          auto elements = mapper(input)->release();
+          sink(elements);
+        }),
+        dSource_(std::move(source)) {}
 
   explicit Stream(std::shared_ptr<iterators::Iterator<S>> &&source) : dSource_(std::forward<std::shared_ptr<iterators::Iterator<S>>>(source)) {
     static_assert(std::is_same_v<T, S>, "a stream without a mapper yields the elements of its source");
@@ -172,18 +176,26 @@ struct Stream {
    */
   template<typename Fun>
   auto map(Fun &&mapper) {
-    using E = typename std::invoke_result<Fun, S>::type;
-    std::function<std::unique_ptr<iterators::Iterator<E>>(iterators::Iterator<S> &)> newMapper =
-        [mapper, *this](iterators::Iterator<S> &source) {
-          auto input = elementsOf(source);
-          std::vector<E> result;
-          result.reserve(input.size());
-          for (auto &&element : input) {
+    using E = std::decay_t<std::invoke_result_t<Fun, T>>;
+    return Stream<E, S>(typename Stream<E, S>::FromStage{}, dSource_, [*this, mapper](iterators::Iterator<S> &source, const typename Stream<E, S>::Sink &sink) {
+      std::vector<E> result;
+      run(source, [&](std::vector<T> &chunk) {
+        if constexpr (std::is_arithmetic_v<E>) {
+          // assigning in place, unlike appending, can be vectorized
+          result.resize(chunk.size());
+          for (size_t i = 0; i < chunk.size(); i++) {
+            result[i] = mapper(T(std::move(chunk[i])));
+          }
+        } else {
+          result.clear();
+          result.reserve(chunk.size());
+          for (auto &&element : chunk) {
             result.emplace_back(mapper(T(std::move(element))));
           }
-          return std::make_unique<iterators::ListIteratorView<std::vector<E>>>(std::move(result));
-        };
-    return Stream<E, S>(dSource_, newMapper);
+        }
+        return sink(result);
+      });
+    });
   }
 
   /**
@@ -192,19 +204,14 @@ struct Stream {
    * @param predicate stateless predicated which is applied to all elements of stream.
    * @return Stream of filtered elements as per predicate.
    */
-  Stream<T, S> filter(std::function<bool(T)> predicate) {
-    std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
-        [*this, predicate](iterators::Iterator<S> &source) {
-          auto input = elementsOf(source);
-          std::vector<T> result;
-          for (auto &&element : input) {
-            if (predicate(element)) {
-              result.emplace_back(std::move(element));
-            }
-          }
-          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(result));
-        };
-    return Stream<T, S>(dSource_, newMapper);
+  template<typename Predicate>
+  Stream<T, S> filter(Predicate &&predicate) {
+    return Stream<T, S>(FromStage{}, dSource_, [*this, predicate](iterators::Iterator<S> &source, const Sink &sink) {
+      run(source, [&](std::vector<T> &chunk) {
+        keepMatching(chunk, predicate);
+        return chunk.empty() || sink(chunk);
+      });
+    });
   }
 
   /**
@@ -214,15 +221,19 @@ struct Stream {
    * @return Stream object returning elements of the provided size.
    */
   Stream<T, S> limit(const size_t count) {
-    std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
-        [*this, count](iterators::Iterator<S> &source) {
-          auto input = elementsOf(source);
-          while (input.size() > count) {
-            input.pop_back();
-          }
-          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(input));
-        };
-    return Stream<T, S>(dSource_, newMapper);
+    return Stream<T, S>(FromStage{}, dSource_, [*this, count](iterators::Iterator<S> &source, const Sink &sink) {
+      if (count == 0) {
+        return;
+      }
+      size_t missing = count;
+      run(source, [&](std::vector<T> &chunk) {
+        while (chunk.size() > missing) {
+          chunk.pop_back();
+        }
+        missing -= chunk.size();
+        return sink(chunk) && missing > 0;
+      });
+    });
   }
 
   /**
@@ -232,14 +243,18 @@ struct Stream {
    * @return new stream with skipped elements from stream.
    */
   Stream<T, S> skip(const size_t count) {
-    std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
-        [*this, count](iterators::Iterator<S> &source) {
-          auto input = elementsOf(source);
-          const auto first = std::next(input.begin(), std::min(count, input.size()));
-          std::vector<T> result(std::make_move_iterator(first), std::make_move_iterator(input.end()));
-          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(result));
-        };
-    return Stream<T, S>(dSource_, newMapper);
+    return Stream<T, S>(FromStage{}, dSource_, [*this, count](iterators::Iterator<S> &source, const Sink &sink) {
+      size_t excess = count;
+      run(source, [&](std::vector<T> &chunk) {
+        if (excess == 0) {
+          return sink(chunk);
+        }
+        const size_t skipped = std::min(excess, chunk.size());
+        excess -= skipped;
+        std::vector<T> rest(std::make_move_iterator(std::next(chunk.begin(), skipped)), std::make_move_iterator(chunk.end()));
+        return rest.empty() || sink(rest);
+      });
+    });
   }
 
   /**
@@ -249,13 +264,11 @@ struct Stream {
    * @return new stream
    */
   Stream<T, S> sorted(std::function<int(T, T)> comparator) {
-    std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
-        [*this, comparator](iterators::Iterator<S> &source) {
-          auto input = elementsOf(source);
-          std::sort(input.begin(), input.end(), comparator);
-          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(input));
-        };
-    return Stream<T, S>(dSource_, newMapper);
+    return Stream<T, S>(FromStage{}, dSource_, [*this, comparator](iterators::Iterator<S> &source, const Sink &sink) {
+      auto elements = elementsOf(source);
+      std::sort(elements.begin(), elements.end(), comparator);
+      sink(elements);
+    });
   }
   /**
    * \fn Stream<T, S> distinct()
@@ -263,14 +276,13 @@ struct Stream {
    * @return new stream with unique elements.
    */
   Stream<T, S> distinct() {
-    std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
-        [*this](iterators::Iterator<S> &source) {
-          auto input = elementsOf(source);
-          std::set<T> result;
-          insertAll(result, input);
-          return std::make_unique<iterators::ListIteratorView<std::set<T>>>(std::move(result));
-        };
-    return Stream<T, S>(dSource_, newMapper);
+    return Stream<T, S>(FromStage{}, dSource_, [*this](iterators::Iterator<S> &source, const Sink &sink) {
+      auto elements = elementsOf(source);
+      std::set<T> unique;
+      insertAll(unique, elements);
+      elements = std::vector<T>(unique.begin(), unique.end());
+      sink(elements);
+    });
   }
   /**
    * \fn Stream<T, S> reverse()
@@ -278,13 +290,11 @@ struct Stream {
    * @return a new stream representing original stream elements in reverse order.
    */
   Stream<T, S> reverse() {
-    std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> newMapper =
-        [*this](iterators::Iterator<S> &source) {
-          auto input = elementsOf(source);
-          std::reverse(input.begin(), input.end());
-          return std::make_unique<iterators::ListIteratorView<std::vector<T>>>(std::move(input));
-        };
-    return Stream<T, S>(dSource_, newMapper);
+    return Stream<T, S>(FromStage{}, dSource_, [*this](iterators::Iterator<S> &source, const Sink &sink) {
+      auto elements = elementsOf(source);
+      std::reverse(elements.begin(), elements.end());
+      sink(elements);
+    });
   }
 
   /**
@@ -323,15 +333,23 @@ struct Stream {
   auto collect(Collector<Supplier, Accumulator, Finisher> &&collector) {
     using State = std::decay_t<std::invoke_result_t<const Supplier &>>;
     if constexpr (std::is_same_v<T, S> && std::is_invocable_v<const Accumulator &, State &, const T &>) {
-      if (!dMapper_) {
+      if (!dStage_) {
         dSource_->reset();
         if (const auto [first, count] = dSource_->remainingSpan(); first != nullptr) {
           return collector.apply(first, first + count);
         }
       }
     }
-    std::vector<T> vec = toVector();
-    return collector.apply(vec);
+    const auto accumulate = collector.accumulator();
+    auto container = collector.supplier()();
+    dSource_->reset();
+    run(*dSource_, [&](std::vector<T> &chunk) {
+      for (auto &&element : chunk) {
+        accumulate(container, element);
+      }
+      return true;
+    });
+    return collector.finisher()(container);
   }
 
   /**
@@ -341,13 +359,16 @@ struct Stream {
    * @param binaryAccumulator an associative, non-interfering, stateless function for combining two values
    * @return the result of the reduction
    */
-  T reduce(T identity, std::function<T(T, T)> binaryAccumulator) {
+  template<typename BinaryAccumulator>
+  T reduce(T identity, BinaryAccumulator &&binaryAccumulator) {
     dSource_->reset();
-    auto result = elementsOf(*dSource_);
-    T output = identity;
-    for (auto &&element : result) {
-      output = binaryAccumulator(output, std::move(element));
-    }
+    T output = std::move(identity);
+    run(*dSource_, [&](std::vector<T> &chunk) {
+      for (auto &&element : chunk) {
+        output = binaryAccumulator(output, T(std::move(element)));
+      }
+      return true;
+    });
     return output;
   }
   /**
@@ -357,8 +378,12 @@ struct Stream {
    */
   size_t count() {
     dSource_->reset();
-    auto result = elementsOf(*dSource_);
-    return result.size();
+    size_t result = 0;
+    run(*dSource_, [&](std::vector<T> &chunk) {
+      result += chunk.size();
+      return true;
+    });
+    return result;
   }
 
   /**
@@ -370,10 +395,12 @@ struct Stream {
   template<typename Consumer>
   void forEach(Consumer &&consumer) {
     dSource_->reset();
-    auto result = elementsOf(*dSource_);
-    for (auto &&element : result) {
-      consumer(T(std::move(element)));
-    }
+    run(*dSource_, [&](std::vector<T> &chunk) {
+      for (auto &&element : chunk) {
+        consumer(T(std::move(element)));
+      }
+      return true;
+    });
   }
 
   /**
@@ -421,7 +448,21 @@ struct Stream {
   }
 
  private:
-  std::function<std::unique_ptr<iterators::Iterator<T>>(iterators::Iterator<S> &)> dMapper_;
+  template<typename, typename>
+  friend struct Stream;
+
+  /// Receives the elements in chunks, which it may modify or move from. Returns false to stop.
+  using Sink = std::function<bool(std::vector<T> &)>;
+  /// Pushes the elements of the source through the intermediate operations into the sink.
+  using Stage = std::function<void(iterators::Iterator<S> &, const Sink &)>;
+  struct FromStage {};
+
+  /// Large enough to make the calls between stages negligible, small enough to stay in the CPU cache.
+  static constexpr size_t CHUNK_SIZE = std::clamp<size_t>(16384 / sizeof(S), 16, 2048);
+
+  Stream(FromStage, std::shared_ptr<iterators::Iterator<S>> source, Stage stage) : dStage_(std::move(stage)), dSource_(std::move(source)) {}
+
+  Stage dStage_;// empty if there is no intermediate operation
   std::shared_ptr<iterators::Iterator<S>> dSource_;
 
   /// Move elements into the set. Expecting each one right after the previous makes ascending runs cheap,
@@ -443,14 +484,60 @@ struct Stream {
     }
   }
 
-  /// Run the pipeline. dMapper_ is empty when the stream has no intermediate operation.
-  std::vector<T> elementsOf(iterators::Iterator<S> &source) const {
+  /// Run the pipeline.
+  void run(iterators::Iterator<S> &source, const Sink &sink) const {
     if constexpr (std::is_same_v<T, S>) {
-      if (!dMapper_) {
+      if (!dStage_) {
+        std::vector<T> chunk;
+        while (source.nextChunk(chunk, CHUNK_SIZE) && sink(chunk)) {}
+        return;
+      }
+    }
+    dStage_(source, sink);
+  }
+
+  std::vector<T> elementsOf(iterators::Iterator<S> &source) const {
+    if (!dStage_) {
+      if constexpr (std::is_same_v<T, S>) {
         return source.remaining();
       }
     }
-    return dMapper_(source)->release();
+    std::vector<T> result;
+    run(source, [&](std::vector<T> &chunk) {
+      if (result.empty()) {
+        result.swap(chunk);
+      } else if constexpr (std::is_trivially_copyable_v<T> && std::is_copy_assignable_v<T>) {
+        result.insert(result.end(), chunk.begin(), chunk.end());
+      } else {
+        for (auto &&element : chunk) {
+          result.emplace_back(std::move(element));
+        }
+      }
+      return true;
+    });
+    return result;
+  }
+
+  template<typename Predicate>
+  static void keepMatching(std::vector<T> &chunk, const Predicate &predicate) {
+    if constexpr (std::is_trivially_copyable_v<T> && std::is_copy_assignable_v<T> && sizeof(T) <= 2 * sizeof(void *)) {
+      // always write, but only advance on a match: avoids branches the CPU cannot predict
+      size_t kept = 0;
+      for (size_t i = 0; i < chunk.size(); i++) {
+        const T element = chunk[i];
+        chunk[kept] = element;
+        kept += predicate(element) ? 1 : 0;
+      }
+      chunk.erase(std::next(chunk.begin(), kept), chunk.end());
+    } else {
+      std::vector<T> result;
+      for (auto &element : chunk) {
+        if (predicate(std::as_const(element))) {
+          result.emplace_back(std::move(element));
+        }
+      }
+      chunk.swap(result);
+    }
   }
 
   template<typename Container>

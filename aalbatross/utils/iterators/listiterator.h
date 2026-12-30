@@ -3,6 +3,8 @@
 
 #include "iterator.h"
 
+#include <algorithm>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <type_traits>
@@ -69,6 +71,27 @@ struct ListIterator : public Iterator<T> {
     std::vector<T> result(dCurrent_, dEnd_);
     dCurrent_ = dEnd_;
     return result;
+  }
+
+  /**
+   * \fn bool nextChunk(std::vector<T> &chunk, std::size_t max)
+   * \brief copy up to max elements into chunk, replacing its content.
+   * @return false if there were no more elements
+   */
+  bool nextChunk(std::vector<T> &chunk, std::size_t max) override {
+    using Category = typename std::iterator_traits<Iter>::iterator_category;
+    if constexpr (std::is_base_of_v<std::random_access_iterator_tag, Category> && std::is_copy_assignable_v<T>) {
+      const auto count = std::min(max, static_cast<std::size_t>(dEnd_ - dCurrent_));
+      const auto last = std::next(dCurrent_, count);
+      chunk.assign(dCurrent_, last);
+      dCurrent_ = last;
+    } else {
+      chunk.clear();
+      for (; chunk.size() < max && dCurrent_ != dEnd_; ++dCurrent_) {
+        chunk.emplace_back(*dCurrent_);
+      }
+    }
+    return !chunk.empty();
   }
 
   /**
