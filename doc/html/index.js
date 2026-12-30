@@ -1,14 +1,14 @@
 var index =
 [
-    [ "Features", "index.html#autotoc_md39", null ],
-    [ "Documentation", "index.html#autotoc_md40", null ],
-    [ "Illustrative Examples", "index.html#autotoc_md41", [
-      [ "Word Count in a File", "index.html#autotoc_md42", null ],
-      [ "Moving average on stream", "index.html#autotoc_md43", null ],
-      [ "Reading CSV file line by line to POD(Plain Old data)", "index.html#autotoc_md44", null ]
+    [ "Features", "index.html#autotoc_md54", null ],
+    [ "Documentation", "index.html#autotoc_md55", null ],
+    [ "Illustrative Examples", "index.html#autotoc_md56", [
+      [ "Word Count in a File", "index.html#autotoc_md57", null ],
+      [ "Moving average on stream", "index.html#autotoc_md58", null ],
+      [ "Reading CSV file line by line to POD(Plain Old data)", "index.html#autotoc_md59", null ]
     ] ],
-    [ "Installation Guide", "index.html#autotoc_md45", [
-      [ "Pre-requisites", "index.html#autotoc_md46", null ],
-      [ "Installation Steps", "index.html#autotoc_md47", null ]
+    [ "Installation Guide", "index.html#autotoc_md60", [
+      [ "Pre-requisites", "index.html#autotoc_md61", null ],
+      [ "Installation Steps", "index.html#autotoc_md62", null ]
     ] ]
 ];

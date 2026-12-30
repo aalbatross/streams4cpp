@@ -27,52 +27,68 @@ var NAVTREE =
   [ "streams4cpp", "index.html", [
     [ "Introduction", "index.html", "index" ],
     [ "Benchmarks", "md_doc_2_benchmark.html", [
-      [ "Collectors Benchmark Results", "md_doc_2_benchmark.html#autotoc_md1", null ]
+      [ "Environment", "md_doc_2_benchmark.html#autotoc_md1", null ],
+      [ "Collectors Benchmark Results", "md_doc_2_benchmark.html#autotoc_md2", null ],
+      [ "Improvement Over the Previous Implementation", "md_doc_2_benchmark.html#autotoc_md3", null ],
+      [ "Results on Linux With GCC", "md_doc_2_benchmark.html#autotoc_md4", null ],
+      [ "Running the Benchmarks", "md_doc_2_benchmark.html#autotoc_md5", null ]
+    ] ],
+    [ "Comparison With Loops and C++ Ranges", "md_doc_2_comparison.html", [
+      [ "In Short", "md_doc_2_comparison.html#autotoc_md7", null ],
+      [ "Benchmarks", "md_doc_2_comparison.html#autotoc_md8", [
+        [ "1 Million Elements, in Milliseconds", "md_doc_2_comparison.html#autotoc_md9", null ],
+        [ "10 Elements, in Nanoseconds", "md_doc_2_comparison.html#autotoc_md10", null ],
+        [ "On Linux With GCC", "md_doc_2_comparison.html#autotoc_md11", null ]
+      ] ],
+      [ "Correctness", "md_doc_2_comparison.html#autotoc_md12", [
+        [ "Pitfalls of Each Style", "md_doc_2_comparison.html#autotoc_md13", null ],
+        [ "Fixed Issues", "md_doc_2_comparison.html#autotoc_md14", null ]
+      ] ],
+      [ "Pros and Cons", "md_doc_2_comparison.html#autotoc_md15", null ],
+      [ "Running the Comparison", "md_doc_2_comparison.html#autotoc_md16", null ]
     ] ],
     [ "User Guide", "md_doc_2_user_guide.html", [
-      [ "Introduction", "md_doc_2_user_guide.html#autotoc_md3", null ],
-      [ "Transformations", "md_doc_2_user_guide.html#autotoc_md4", [
-        [ "Map", "md_doc_2_user_guide.html#autotoc_md5", null ],
-        [ "Flatten", "md_doc_2_user_guide.html#autotoc_md6", null ],
-        [ "Filter", "md_doc_2_user_guide.html#autotoc_md7", null ],
-        [ "Skip", "md_doc_2_user_guide.html#autotoc_md8", null ],
-        [ "Limit", "md_doc_2_user_guide.html#autotoc_md9", null ],
-        [ "Distinct", "md_doc_2_user_guide.html#autotoc_md10", null ],
-        [ "Sorted", "md_doc_2_user_guide.html#autotoc_md11", null ],
-        [ "Reverse", "md_doc_2_user_guide.html#autotoc_md12", null ],
-        [ "Sliding Window", "md_doc_2_user_guide.html#autotoc_md13", null ],
-        [ "Fixed Window", "md_doc_2_user_guide.html#autotoc_md14", null ]
+      [ "Introduction", "md_doc_2_user_guide.html#autotoc_md18", null ],
+      [ "Transformations", "md_doc_2_user_guide.html#autotoc_md19", [
+        [ "Map", "md_doc_2_user_guide.html#autotoc_md20", null ],
+        [ "Flatten", "md_doc_2_user_guide.html#autotoc_md21", null ],
+        [ "Filter", "md_doc_2_user_guide.html#autotoc_md22", null ],
+        [ "Skip", "md_doc_2_user_guide.html#autotoc_md23", null ],
+        [ "Limit", "md_doc_2_user_guide.html#autotoc_md24", null ],
+        [ "Distinct", "md_doc_2_user_guide.html#autotoc_md25", null ],
+        [ "Sorted", "md_doc_2_user_guide.html#autotoc_md26", null ],
+        [ "Reverse", "md_doc_2_user_guide.html#autotoc_md27", null ],
+        [ "Sliding Window", "md_doc_2_user_guide.html#autotoc_md28", null ],
+        [ "Fixed Window", "md_doc_2_user_guide.html#autotoc_md29", null ]
       ] ],
-      [ "Reductions", "md_doc_2_user_guide.html#autotoc_md15", [
-        [ "Reduce", "md_doc_2_user_guide.html#autotoc_md16", null ],
-        [ "For Each", "md_doc_2_user_guide.html#autotoc_md17", null ],
-        [ "Match", "md_doc_2_user_guide.html#autotoc_md18", null ],
-        [ "Head, Tail and Find", "md_doc_2_user_guide.html#autotoc_md19", null ]
+      [ "Reductions", "md_doc_2_user_guide.html#autotoc_md30", [
+        [ "Reduce", "md_doc_2_user_guide.html#autotoc_md31", null ],
+        [ "For Each", "md_doc_2_user_guide.html#autotoc_md32", null ],
+        [ "Match", "md_doc_2_user_guide.html#autotoc_md33", null ],
+        [ "Head, Tail and Find", "md_doc_2_user_guide.html#autotoc_md34", null ]
       ] ],
-      [ "Collectors", "md_doc_2_user_guide.html#autotoc_md20", [
-        [ "Group by", "md_doc_2_user_guide.html#autotoc_md21", [
-          [ "Group by on Single Column", "md_doc_2_user_guide.html#autotoc_md22", null ],
-          [ "Group by on Single Column with modified key type", "md_doc_2_user_guide.html#autotoc_md23", null ],
-          [ "Group by on Single Column with modified value type", "md_doc_2_user_guide.html#autotoc_md24", null ],
-          [ "Cascading Group by", "md_doc_2_user_guide.html#autotoc_md25", null ],
-          [ "Aggregate results", "md_doc_2_user_guide.html#autotoc_md26", null ]
+      [ "Collectors", "md_doc_2_user_guide.html#autotoc_md35", [
+        [ "Group by", "md_doc_2_user_guide.html#autotoc_md36", [
+          [ "Group by on Single Column", "md_doc_2_user_guide.html#autotoc_md37", null ],
+          [ "Group by on Single Column with modified key type", "md_doc_2_user_guide.html#autotoc_md38", null ],
+          [ "Group by on Single Column with modified value type", "md_doc_2_user_guide.html#autotoc_md39", null ],
+          [ "Cascading Group by", "md_doc_2_user_guide.html#autotoc_md40", null ],
+          [ "Aggregate results", "md_doc_2_user_guide.html#autotoc_md41", null ]
         ] ],
-        [ "Collect as containers", "md_doc_2_user_guide.html#autotoc_md27", [
-          [ "Collect as vector", "md_doc_2_user_guide.html#autotoc_md28", null ],
-          [ "Collect as set", "md_doc_2_user_guide.html#autotoc_md29", null ],
-          [ "Collect as any container", "md_doc_2_user_guide.html#autotoc_md30", null ],
-          [ "Collect as map", "md_doc_2_user_guide.html#autotoc_md31", null ]
+        [ "Collect as containers", "md_doc_2_user_guide.html#autotoc_md42", [
+          [ "Collect as vector", "md_doc_2_user_guide.html#autotoc_md43", null ],
+          [ "Collect as set", "md_doc_2_user_guide.html#autotoc_md44", null ],
+          [ "Collect as any container", "md_doc_2_user_guide.html#autotoc_md45", null ],
+          [ "Collect as map", "md_doc_2_user_guide.html#autotoc_md46", null ]
         ] ],
-        [ "Counting and Then", "md_doc_2_user_guide.html#autotoc_md32", null ],
-        [ "Joining string", "md_doc_2_user_guide.html#autotoc_md33", null ],
-        [ "Partitioning by", "md_doc_2_user_guide.html#autotoc_md34", null ],
-        [ "Averaging", "md_doc_2_user_guide.html#autotoc_md35", null ],
-        [ "Counting", "md_doc_2_user_guide.html#autotoc_md36", null ],
-        [ "Summing", "md_doc_2_user_guide.html#autotoc_md37", null ]
+        [ "Counting and Then", "md_doc_2_user_guide.html#autotoc_md47", null ],
+        [ "Joining string", "md_doc_2_user_guide.html#autotoc_md48", null ],
+        [ "Partitioning by", "md_doc_2_user_guide.html#autotoc_md49", null ],
+        [ "Averaging", "md_doc_2_user_guide.html#autotoc_md50", null ],
+        [ "Counting", "md_doc_2_user_guide.html#autotoc_md51", null ],
+        [ "Summing", "md_doc_2_user_guide.html#autotoc_md52", null ]
       ] ]
     ] ],
-    [ "LICENSE", "md_venv_2lib_2python3_811_2site-packages_2conan-2_80_84_8dist-info_2_l_i_c_e_n_s_e.html", null ],
-    [ "LICENSE", "md_venv_2lib_2python3_811_2site-packages_2idna-3_84_8dist-info_2_l_i_c_e_n_s_e.html", null ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
@@ -87,7 +103,9 @@ var NAVTREE =
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", "functions_func" ],
-        [ "Variables", "functions_vars.html", null ]
+        [ "Variables", "functions_vars.html", null ],
+        [ "Typedefs", "functions_type.html", null ],
+        [ "Related Symbols", "functions_rela.html", null ]
       ] ]
     ] ],
     [ "Files", "files.html", [
@@ -99,8 +117,8 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"structaalbatross_1_1utils_1_1collection_1_1_s_set.html#a55656d9020c0a81c07c759a3d8943fd3",
-"structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7a12108b8c6dfc76c411da94a2a01479"
+"structaalbatross_1_1utils_1_1collection_1_1_s_list.html#ab0990f9a64cb9d8643ea126d2072221e",
+"structaalbatross_1_1utils_1_1streams_1_1_processor.html#a9dfbde932ee74ff4ed5319cc899bb523"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

@@ -1,7 +1,7 @@
 # Benchmarks
 The streams4cpp benchmarks use the [Google Benchmark](https://github.com/google/benchmark) suite.
 Every benchmark processes 1 million elements per iteration. The source is
-[benchmark_collectors.b.cpp](../benchmark/benchmark_collectors.b.cpp).
+[benchmark_collectors.b.cpp](https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_collectors.b.cpp).
 See [Comparison](Comparison.md) for how streams4cpp performs next to loops and C++ ranges.
 
 ## Environment

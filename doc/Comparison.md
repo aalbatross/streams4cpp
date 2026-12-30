@@ -31,7 +31,7 @@ size_t sum = Stream<size_t>(data.begin(), data.end()).map(triple).filter(isEven)
 
 ## Benchmarks
 CPU time, as the median of 5 runs, on an Apple M4 Pro with Apple clang 21 and a Release build. The fastest versions
-(within 5%) are in bold. The source is [benchmark_comparison.b.cpp](../benchmark/benchmark_comparison.b.cpp). Other
+(within 5%) are in bold. The source is [benchmark_comparison.b.cpp](https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_comparison.b.cpp). Other
 compilers and standard libraries can rank these differently.
 
 ### 1 Million Elements, in Milliseconds
