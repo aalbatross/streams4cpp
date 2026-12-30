@@ -8,6 +8,30 @@
 #include <vector>
 namespace aalbatross::utils::iterators {
 /**
+ * \class Visitor
+ * \brief Receives elements one at a time.
+ * @tparam T
+ */
+template<typename T>
+struct Visitor {
+  virtual ~Visitor() = default;
+
+  /**
+   * \fn bool accept(const T &element)
+   * \brief receive an element that stays owned by the caller.
+   * @return false to receive no more elements
+   */
+  virtual bool accept(const T &element) = 0;
+
+  /**
+   * \fn bool accept(T &&element)
+   * \brief receive an element that may be moved from.
+   * @return false to receive no more elements
+   */
+  virtual bool accept(T &&element) = 0;
+};
+
+/**
  * \class Iterator
  * \brief Interface to traverse a bound or unbound source of data.
  * @tparam T
@@ -35,6 +59,14 @@ struct Iterator {
    * \brief reset the source to start from beginning again.
    */
   virtual void reset() = 0;
+
+  /**
+   * \fn void visitRemaining(Visitor<T> &visitor)
+   * \brief pass the remaining elements to the visitor until it returns false. Elements after that are not consumed.
+   */
+  virtual void visitRemaining(Visitor<T> &visitor) {
+    while (hasNext() && visitor.accept(next().value())) {}
+  }
 
   /**
    * \fn std::vector<T> remaining()

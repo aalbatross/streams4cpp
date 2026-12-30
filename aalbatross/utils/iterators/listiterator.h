@@ -63,6 +63,18 @@ struct ListIterator : public Iterator<T> {
   inline void reset() override { dCurrent_ = dBegin_; }
 
   /**
+   * \fn void visitRemaining(Visitor<T> &visitor)
+   * \brief pass the remaining elements to the visitor in place, until it returns false.
+   */
+  void visitRemaining(Visitor<T> &visitor) override {
+    bool more = true;
+    while (more && dCurrent_ != dEnd_) {
+      more = visitor.accept(static_cast<const T &>(*dCurrent_));
+      ++dCurrent_;
+    }
+  }
+
+  /**
    * \fn std::vector<T> remaining()
    * \brief copy the remaining elements in bulk.
    * @return remaining elements in iteration order
