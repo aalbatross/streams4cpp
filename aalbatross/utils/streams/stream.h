@@ -411,11 +411,20 @@ struct Stream {
       Result current = initial;
       std::vector<Result> results;
       run(source, workers, [&](std::vector<T> &chunk) {
-        results.clear();
-        results.reserve(chunk.size());
-        for (auto &&element : chunk) {
-          current = accumulator(current, T(std::move(element)));
-          results.emplace_back(current);
+        if constexpr (std::is_arithmetic_v<Result>) {
+          // assigning in place is faster than appending
+          results.resize(chunk.size());
+          for (size_t i = 0; i < chunk.size(); i++) {
+            current = accumulator(current, T(std::move(chunk[i])));
+            results[i] = current;
+          }
+        } else {
+          results.clear();
+          results.reserve(chunk.size());
+          for (auto &&element : chunk) {
+            current = accumulator(current, T(std::move(element)));
+            results.emplace_back(current);
+          }
         }
         return sink(results);
       });
