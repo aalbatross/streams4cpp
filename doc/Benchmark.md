@@ -97,6 +97,45 @@ All sources here are vectors. Without intermediate operations `collect` reads th
 all elements first. `UBStream` is meant for sources without an end, so it
 passes on every element as soon as it is read instead of waiting for a chunk to fill.
 
+## Results on Linux With GCC
+The same comparison on an Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 3 runs. The
+previous implementation does not compile there without adding a missing `#include <optional>`, which was done for this
+comparison.
+
+| Operation | Before (ms) | After (ms) | Speedup |
+|---|---:|---:|---:|
+| `groupingBy`, 10 keys | 74.97 | 5.08 | 14.8x |
+| `groupingBy` + `averaging`, 10 keys | 62.37 | 4.01 | 15.5x |
+| `groupingBy` + `averaging`, 1M unique keys | 323.19 | 129.84 | 2.5x |
+| `groupingBy` + `averaging`, 1M unique keys, shuffled | 477.15 | 106.81 | 4.5x |
+| `partitioningBy` + `averaging`, 10 distinct values | 43.90 | 1.64 | 26.8x |
+| `partitioningBy` + `averaging`, 1M distinct values | 40.06 | 1.65 | 24.4x |
+| `joining` | 86.67 | 13.29 | 6.5x |
+| `counting` | 16.65 | < 0.001 | n/a |
+| `summingLong` | 17.92 | 0.353 | 50.8x |
+| `averaging` | 19.27 | 1.23 | 15.6x |
+| `toVector` | 16.03 | 0.633 | 25.3x |
+| `toSet`, 1,000 distinct values | 44.07 | 6.61 | 6.7x |
+| `toSet`, 1,000 distinct values, shuffled | 66.63 | 41.56 | 1.6x |
+| `toList` | 51.95 | 40.10 | 1.3x |
+| `map`, `filter`, `map`, `summingLong` | 38.95 | 2.06 | 18.9x |
+| `map`, `filter`, `toVector` | 32.93 | 2.14 | 15.4x |
+| `filter` keeping a random half, `counting` | 24.76 | 1.31 | 18.8x |
+| `map` to string, `filter`, `joining` | 232.98 | 33.42 | 7.0x |
+| `map`, `limit(10)`, `toVector` | 20.03 | 0.003 | 7417.8x |
+| `map`, `filter`, `head` | 35.48 | 0.004 | 8064.8x |
+| `find`, match halfway | 16.89 | 0.402 | 42.0x |
+| `anyMatch`, no match | 18.34 | 0.734 | 25.0x |
+| `allMatch`, first element fails | 16.21 | < 0.001 | n/a |
+| `tail` | 15.81 | 0.377 | 42.0x |
+| `max` | 16.72 | 1.00 | 16.7x |
+| `min` | 16.63 | 1.27 | 13.1x |
+| `UBStream`: `toVector` | 14.29 | 2.82 | 5.1x |
+| `UBStream`: `map`, `filter`, `map`, `summingLong` | 34.66 | 10.42 | 3.3x |
+| `UBStream`: `map`, `limit(10)`, `toVector` | 19.29 | < 0.001 | n/a |
+| `UBStream`: `fixed(10)`, `map`, `toVector` | 30.91 | 5.26 | 5.9x |
+| `UBStream`: `sliding(10)`, `map`, `toVector` | 170.70 | 12.40 | 13.8x |
+
 ## Running the Benchmarks
 Configure a Release build as described in the [README](../README.md), then run:
 ```commandline

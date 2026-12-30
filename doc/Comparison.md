@@ -70,6 +70,30 @@ C++20 ranges have no counterpart for grouping and sliding windows, so those have
 Building a stream allocates memory, which costs far more than processing a few elements. Avoid creating streams for
 tiny inputs in hot code.
 
+### On Linux With GCC
+An Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 3 runs. Most conclusions are the same.
+The exception is joining strings, where streams4cpp is slower than the ranges instead of about equal.
+
+1 million elements, in milliseconds:
+
+| Task | `for` loop | C++20 ranges | streams4cpp |
+|---|---:|---:|---:|
+| `map`, `filter`, `map`, sum | **1.23** | 4.77 | 2.05 |
+| `map`, `filter`, collect into a vector | 4.57 | 4.95 | **2.15** |
+| `filter`, count | **0.52** | **0.53** | 1.32 |
+| Largest element | **0.62** | **0.62** | 0.98 |
+| Convert to string, `filter`, join | **14.39** | 21.57 | 26.21 |
+| Average per key, 10 keys | 9.22 | n/a | **3.11** |
+| Average per key, 1M unique keys | 459.42 | n/a | **117.20** |
+| Sum of every 10 neighbours (`UBStream`) | **3.17** | n/a | 12.84 |
+
+10 elements, in nanoseconds:
+
+| Task | `for` loop | C++20 ranges | streams4cpp |
+|---|---:|---:|---:|
+| `map`, `filter`, `map`, sum | **7** | 12 | 302 |
+| `map`, `filter`, collect into a vector | **74** | **77** | 189 |
+
 ## Correctness
 ### Pitfalls of Each Style
 | Situation | `for` loop | C++20 ranges | streams4cpp |
@@ -102,6 +126,7 @@ Versions up to commit `4477ec2` have these problems:
 | `joining`, and `groupingBy` or `partitioningBy` with a downstream collector, on empty input | Undefined behavior |
 | `UBStream::limit` on a source without an end | Never returned |
 | A second `map` was checked against the type of the source instead of the first result | Valid chains did not compile |
+| `collectors.h` used `std::optional` without including it | Did not compile with GCC 15 when included first |
 | Copies of `Stream::View` and `ListIteratorView` referred to the elements of the original | Undefined behavior when the original was gone |
 | `Collectors::toContainer` kept a reference to the container passed to it | Undefined behavior when given a temporary |
 | Benchmarks counted the elements of a single iteration | Reported about 1.5M elements per second for everything |
