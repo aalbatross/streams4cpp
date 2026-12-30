@@ -11,6 +11,6 @@ var searchData=
   ['comparison_20with_20loops_20and_20c_2b_2b_20ranges_8',['Comparison With Loops and C++ Ranges',['../md_doc_2_comparison.html',1,'']]],
   ['comparison_2emd_9',['Comparison.md',['../_comparison_8md.html',1,'']]],
   ['consumerprocessor_10',['ConsumerProcessor',['../structaalbatross_1_1utils_1_1streams_1_1_consumer_processor.html',1,'aalbatross::utils::streams::ConsumerProcessor&lt; Consumer, IN &gt;'],['../structaalbatross_1_1utils_1_1streams_1_1_consumer_processor.html#a9b12a511728e88e92de50dc22daf1982',1,'aalbatross::utils::streams::ConsumerProcessor::ConsumerProcessor()']]],
-  ['count_11',['count',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#a93cfed41d531e1898a783c45919fabf6',1,'aalbatross::utils::streams::Stream']]],
+  ['count_11',['count',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#a93cfed41d531e1898a783c45919fabf6',1,'aalbatross::utils::streams::Stream::count()'],['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a654348885525ad8eaa8887c36e260cfa',1,'aalbatross::utils::streams::UBStream::count()']]],
   ['counting_12',['counting',['../structaalbatross_1_1utils_1_1streams_1_1_collectors.html#a5b62d73ad3a8fb422bf364a494373d02',1,'aalbatross::utils::streams::Collectors']]]
 ];

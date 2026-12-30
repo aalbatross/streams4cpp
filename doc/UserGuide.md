@@ -39,7 +39,7 @@ Comments show results, with `{...}` for containers and `key: value` for the entr
 | Meant for | Data that is complete, such as containers | Data that keeps arriving, or never ends |
 | Processes | Chunks of up to 2,048 elements | One element at a time, as soon as it is read |
 | Speed | Faster | Slower, see [the benchmarks](Benchmark.md) |
-| Both have | `map`, `filter`, `skip`, `limit`, `head`, `tail`, `find`, matches, `min`, `max`, `sum`, `count`, `reduce`, `forEach`, `toVector`, `toSet` and others, `collect` | |
+| Both have | `map`, `filter`, `skip`, `limit`, `takeWhile`, `skipWhile`, `scan`, `distinctUntilChanged`, `peek`, `head`, `tail`, `find`, matches, `min`, `max`, `sum`, `count`, `reduce`, `forEach`, `toVector`, `toSet` and others, `collect` | |
 | Only here | `sorted`, `distinct`, `reverse`, `groupedBy`, `view`, `parallel` | `flatten`, `sliding`, `fixed` |
 
 See [Comparison](Comparison.md) for how both compare with loops and C++ ranges.
@@ -173,6 +173,53 @@ auto secondPage = data.stream().skip(3).limit(3).toVector();
 // output: {1, 2, 3, 4}
 // secondPage: {4, 5, 6}
 ```
+
+### Take While and Skip While
+`takeWhile` keeps the elements before the first one that does not fulfil a condition, and stops reading there. `skipWhile`
+leaves these out and keeps the rest:
+
+```c++
+collection::SVector temperatures{18, 21, 24, 31, 22, 19};
+auto beforeAlarm = temperatures.stream().takeWhile([](int element) { return element < 30; }).toVector();
+auto sinceAlarm = temperatures.stream().skipWhile([](int element) { return element < 30; }).toVector();
+// beforeAlarm: {18, 21, 24}
+// sinceAlarm: {31, 22, 19}
+```
+
+### Scan
+Like [reduce](#reduce), but passes on the result so far for every element. The initial value itself is not passed on, and its
+type is the type of the results:
+
+```c++
+std::vector<int> payments{100, -30, 50, -20};
+streams::UBStream<int> stream(payments.begin(), payments.end());
+auto balances = stream.scan(1000, [](int balance, int payment) { return balance + payment; }).toVector();
+// balances: {1100, 1070, 1120, 1100}
+```
+
+### Distinct Until Changed
+Leaves out elements that are equal to the one right before them, which requires `operator==`. Unlike `distinct`, this keeps the
+order and remembers only one element, so it also suits sources without an end:
+
+```c++
+std::vector<std::string> states{"idle", "idle", "busy", "busy", "idle"};
+streams::UBStream<std::string> stream(states.begin(), states.end());
+auto changes = stream.distinctUntilChanged().toVector();
+// changes: {"idle", "busy", "idle"}
+```
+
+### Peek
+Calls a function with every element that passes, for example to log it, and passes on the same elements:
+
+```c++
+collection::SVector data{1, 2, 3, 4};
+std::vector<int> seen;
+auto even = data.stream().peek([&](int element) { seen.push_back(element); }).filter([](int element) { return element % 2 == 0; }).toVector();
+// seen: {1, 2, 3, 4}
+// even: {2, 4}
+```
+`Stream` processes chunks, so the function may see up to 2,048 elements even if a later operation such as `limit` needs fewer.
+`UBStream` passes on one element at a time.
 
 ### Distinct
 Removes duplicates. The remaining elements are sorted, which requires `operator<`. Only for `Stream`.
@@ -385,12 +432,12 @@ auto primes = streams::Stream<int>(candidates.begin(), candidates.end()).paralle
 ### What runs in parallel
 | Operation | With `parallel()` |
 |---|---|
-| `map`, `filter` | On several threads |
+| `map`, `filter`, `peek` | On several threads |
 | `reduce`, `sum`, `count`, `min`, `max`, `head`, `tail`, `find`, matches | On several threads |
 | `sorted`, `distinct`, `reverse` | Only the operations before the first of them use several threads |
 | `collect` with `Collectors`, except `toContainer` | On several threads. Partial results are combined on the calling thread, sets and small groups also on the others |
 | `collect` with `toContainer`, `forEach`, `groupedBy`, conversions such as `toVector()` | `map` and `filter` use several threads, the rest the calling thread. The mapped elements are stored in between |
-| `limit`, `skip` | Operations before them use the calling thread |
+| `limit`, `skip`, `takeWhile`, `skipWhile`, `scan`, `distinctUntilChanged` | Operations before them use the calling thread |
 
 Only vectors and arrays can be divided. Other sources work, but use the calling thread. To process them in parallel, copy
 the elements first:
@@ -407,7 +454,7 @@ grouping on one thread. The same goes for `toSet`: it gains with many duplicates
 million elements it was up to 2.3 times slower than without `parallel()`.
 
 ### Writing safe functions
-Functions passed to `map`, `filter`, `reduce`, `find`, the matches and `Collectors` run on several threads at the same time.
+Functions passed to `map`, `filter`, `peek`, `reduce`, `find`, the matches and `Collectors` run on several threads at the same time.
 They must not modify shared data without synchronization. Often a collector does the same without shared data:
 
 ```c++

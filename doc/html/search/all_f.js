@@ -1,7 +1,7 @@
 var searchData=
 [
   ['readme_2emd_0',['README.md',['../_r_e_a_d_m_e_8md.html',1,'']]],
-  ['reduce_1',['reduce',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#af96bf81a4843952361126219b80e61c5',1,'aalbatross::utils::streams::Stream']]],
+  ['reduce_1',['reduce',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#af96bf81a4843952361126219b80e61c5',1,'aalbatross::utils::streams::Stream::reduce()'],['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#aec81b8f5d67812d1795d608a0ca068d8',1,'aalbatross::utils::streams::UBStream::reduce()']]],
   ['reducing_2',['reducing',['../structaalbatross_1_1utils_1_1streams_1_1_collectors.html#a8cdc237536d6af652dbab633a50c6cfc',1,'aalbatross::utils::streams::Collectors::reducing(BinaryOp &amp;&amp;binaryOp)'],['../structaalbatross_1_1utils_1_1streams_1_1_collectors.html#a470dc18206d257de0b5afbf5012ab518',1,'aalbatross::utils::streams::Collectors::reducing(T identity, BinaryOp &amp;&amp;binaryOp)']]],
   ['release_3',['release',['../structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a308b9498e0d06d2a8f0ecbf9306361b3',1,'aalbatross::utils::iterators::Iterator::release()'],['../structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a18dcd4ccdf82941770e419df70a496ab',1,'aalbatross::utils::iterators::ListIteratorView::release()']]],
   ['remaining_4',['remaining',['../structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a3b2239acd8ea3996701a5683955725ff',1,'aalbatross::utils::iterators::Iterator::remaining()'],['../structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a495c02a965a7be98d5fbe41e7f9375cc',1,'aalbatross::utils::iterators::ListIterator::remaining()']]],

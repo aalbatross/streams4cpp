@@ -128,6 +128,94 @@ struct UBStream {
     });
   }
   /**
+   * \fn UBStream<T, T, BASE> takeWhile(Predicate &&predicate)
+   * \brief Returns the elements before the first one that does not satisfy the predicate, and stops reading there.
+   * @param predicate stateless predicate to apply to the elements
+   * @return new stream
+   */
+  template<typename Predicate>
+  UBStream<T, T, BASE> takeWhile(Predicate &&predicate) {
+    auto function = std::make_shared<std::decay_t<Predicate>>(std::forward<Predicate>(predicate));
+    return UBStream<T, T, BASE>(typename UBStream<T, T, BASE>::FromStage{}, dSourceData_, [*this, function](Source &source, iterators::Visitor<typename UBStream<T, T, BASE>::Element> &next) {
+      visit(source, [&next, &predicate = *function](auto &&element) {
+        return predicate(std::as_const(element)) && next.accept(std::forward<decltype(element)>(element));
+      });
+    });
+  }
+
+  /**
+   * \fn UBStream<T, T, BASE> skipWhile(Predicate &&predicate)
+   * \brief Returns the first element that does not satisfy the predicate and all elements after it.
+   * @param predicate stateless predicate to apply to the elements until it is not satisfied for the first time
+   * @return new stream
+   */
+  template<typename Predicate>
+  UBStream<T, T, BASE> skipWhile(Predicate &&predicate) {
+    auto function = std::make_shared<std::decay_t<Predicate>>(std::forward<Predicate>(predicate));
+    return UBStream<T, T, BASE>(typename UBStream<T, T, BASE>::FromStage{}, dSourceData_, [*this, function](Source &source, iterators::Visitor<typename UBStream<T, T, BASE>::Element> &next) {
+      visit(source, [&next, &predicate = *function, skipping = true](auto &&element) mutable {
+        skipping = skipping && predicate(std::as_const(element));
+        return skipping || next.accept(std::forward<decltype(element)>(element));
+      });
+    });
+  }
+
+  /**
+   * \fn UBStream<Result, T, BASE> scan(Result initial, Accumulator &&accumulator)
+   * \brief Like reduce, but returns the result so far for every element, such as running totals. The initial value itself is not part of the stream.
+   * @param initial value to combine with the first element. Its type is the type of the results.
+   * @param accumulator function combining the result so far with the next element
+   * @return stream with one result per element
+   */
+  template<typename Result, typename Accumulator>
+  UBStream<Result, T, BASE> scan(Result initial, Accumulator &&accumulator) {
+    auto function = std::make_shared<std::decay_t<Accumulator>>(std::forward<Accumulator>(accumulator));
+    return UBStream<Result, T, BASE>(typename UBStream<Result, T, BASE>::FromStage{}, dSourceData_, [*this, function, initial = std::move(initial)](Source &source, iterators::Visitor<typename UBStream<Result, T, BASE>::Element> &next) {
+      Result current = initial;
+      visit(source, [&next, &current, &accumulator = *function](auto &&element) {
+        current = accumulator(current, std::forward<decltype(element)>(element));
+        // lent, not copied: operations that keep the result make their own copy
+        return next.accept(std::as_const(current));
+      });
+    });
+  }
+
+  /**
+   * \fn UBStream<T, T, BASE> distinctUntilChanged()
+   * \brief Returns the elements that are not equal to the one right before them, using operator==. Unlike distinct, this keeps the order and only remembers one element.
+   * @return new stream
+   */
+  UBStream<T, T, BASE> distinctUntilChanged() {
+    return UBStream<T, T, BASE>(typename UBStream<T, T, BASE>::FromStage{}, dSourceData_, [*this](Source &source, iterators::Visitor<typename UBStream<T, T, BASE>::Element> &next) {
+      std::optional<T> last;
+      visit(source, [&next, &last](auto &&element) {
+        if (last.has_value() && *last == element) {
+          return true;
+        }
+        last.emplace(std::forward<decltype(element)>(element));
+        return next.accept(std::as_const(*last));
+      });
+    });
+  }
+
+  /**
+   * \fn UBStream<T, T, BASE> peek(Consumer &&consumer)
+   * \brief Calls a function with every element that passes this point, for example to log it, and returns the same elements.
+   * @param consumer function that receives the elements
+   * @return stream with the same elements
+   */
+  template<typename Consumer>
+  UBStream<T, T, BASE> peek(Consumer &&consumer) {
+    auto function = std::make_shared<std::decay_t<Consumer>>(std::forward<Consumer>(consumer));
+    return UBStream<T, T, BASE>(typename UBStream<T, T, BASE>::FromStage{}, dSourceData_, [*this, function](Source &source, iterators::Visitor<typename UBStream<T, T, BASE>::Element> &next) {
+      visit(source, [&next, &consumer = *function](auto &&element) {
+        consumer(std::as_const(element));
+        return next.accept(std::forward<decltype(element)>(element));
+      });
+    });
+  }
+
+  /**
    * \fn UBStream<std::deque<T>, T, BASE> sliding(size_t windowSize)
    * \brief Groups elements in fixed size blocks by passing a "sliding window" over them (as opposed to partitioning them, as is done in grouped.) The "sliding window" step is set to one.
    * @param windowSize

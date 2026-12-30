@@ -131,6 +131,25 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a074f8e3ccf66532cbf660095aa6ad59d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; T, T, BASE &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a074f8e3ccf66532cbf660095aa6ad59d">skip</a> (size_t skipCount)</td></tr>
 <tr class="memdesc:a074f8e3ccf66532cbf660095aa6ad59d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a stream consisting of the remaining elements of this stream after discarding the first n elements of the stream. If this stream contains fewer than n elements then an empty stream will be returned.  <br /></td></tr>
 <tr class="separator:a074f8e3ccf66532cbf660095aa6ad59d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2e96bc0cc34f84a2f328edd2b09ea0e2"><td class="memTemplParams" colspan="2">template&lt;typename Predicate &gt; </td></tr>
+<tr class="memitem:a2e96bc0cc34f84a2f328edd2b09ea0e2"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; T, T, BASE &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a2e96bc0cc34f84a2f328edd2b09ea0e2">takeWhile</a> (Predicate &amp;&amp;predicate)</td></tr>
+<tr class="memdesc:a2e96bc0cc34f84a2f328edd2b09ea0e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the elements before the first one that does not satisfy the predicate, and stops reading there.  <br /></td></tr>
+<tr class="separator:a2e96bc0cc34f84a2f328edd2b09ea0e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae34ffc2ee0973209e846a074dc3c72de"><td class="memTemplParams" colspan="2">template&lt;typename Predicate &gt; </td></tr>
+<tr class="memitem:ae34ffc2ee0973209e846a074dc3c72de"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; T, T, BASE &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#ae34ffc2ee0973209e846a074dc3c72de">skipWhile</a> (Predicate &amp;&amp;predicate)</td></tr>
+<tr class="memdesc:ae34ffc2ee0973209e846a074dc3c72de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the first element that does not satisfy the predicate and all elements after it.  <br /></td></tr>
+<tr class="separator:ae34ffc2ee0973209e846a074dc3c72de"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4ead3fdba292c79e162b0f0a66618cb3"><td class="memTemplParams" colspan="2">template&lt;typename Result , typename Accumulator &gt; </td></tr>
+<tr class="memitem:a4ead3fdba292c79e162b0f0a66618cb3"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; Result, T, BASE &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a4ead3fdba292c79e162b0f0a66618cb3">scan</a> (Result initial, Accumulator &amp;&amp;accumulator)</td></tr>
+<tr class="memdesc:a4ead3fdba292c79e162b0f0a66618cb3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Like reduce, but returns the result so far for every element, such as running totals. The initial value itself is not part of the stream.  <br /></td></tr>
+<tr class="separator:a4ead3fdba292c79e162b0f0a66618cb3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac1c84d09a3993db9377d4bffebd676e7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; T, T, BASE &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#ac1c84d09a3993db9377d4bffebd676e7">distinctUntilChanged</a> ()</td></tr>
+<tr class="memdesc:ac1c84d09a3993db9377d4bffebd676e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the elements that are not equal to the one right before them, using operator==. Unlike distinct, this keeps the order and only remembers one element.  <br /></td></tr>
+<tr class="separator:ac1c84d09a3993db9377d4bffebd676e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6f2df18b6bc3a666c6d7eed4bc736368"><td class="memTemplParams" colspan="2">template&lt;typename Consumer &gt; </td></tr>
+<tr class="memitem:a6f2df18b6bc3a666c6d7eed4bc736368"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; T, T, BASE &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a6f2df18b6bc3a666c6d7eed4bc736368">peek</a> (Consumer &amp;&amp;consumer)</td></tr>
+<tr class="memdesc:a6f2df18b6bc3a666c6d7eed4bc736368"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calls a function with every element that passes this point, for example to log it, and returns the same elements.  <br /></td></tr>
+<tr class="separator:a6f2df18b6bc3a666c6d7eed4bc736368"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aed2831ccb9164258589f94612ead4f1e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; <a class="el" href="structaalbatross_1_1utils_1_1collection_1_1_s_deque.html">collection::SDeque</a>&lt; T &gt;, T, BASE &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#aed2831ccb9164258589f94612ead4f1e">sliding</a> (size_t windowSize)</td></tr>
 <tr class="memdesc:aed2831ccb9164258589f94612ead4f1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Groups elements in fixed size blocks by passing a "sliding window" over them (as opposed to partitioning them, as is done in grouped.) The "sliding window" step is set to one.  <br /></td></tr>
 <tr class="separator:aed2831ccb9164258589f94612ead4f1e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -169,8 +188,31 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a8e58bf29ab7404040c234820c21a0035"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a8e58bf29ab7404040c234820c21a0035">forEach</a> (Consumer &amp;&amp;consumer)</td></tr>
 <tr class="memdesc:a8e58bf29ab7404040c234820c21a0035"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs an action for each element of this stream.This is a terminal operation.  <br /></td></tr>
 <tr class="separator:a8e58bf29ab7404040c234820c21a0035"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a654348885525ad8eaa8887c36e260cfa"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a654348885525ad8eaa8887c36e260cfa">count</a> ()</td></tr>
+<tr class="memdesc:a654348885525ad8eaa8887c36e260cfa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the count of elements in this stream. This only returns if the stream ends.  <br /></td></tr>
+<tr class="separator:a654348885525ad8eaa8887c36e260cfa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6950e99f93777bcd2ac76a9f1c46dd7d"><td class="memItemLeft" align="right" valign="top">T&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a6950e99f93777bcd2ac76a9f1c46dd7d">sum</a> ()</td></tr>
+<tr class="memdesc:a6950e99f93777bcd2ac76a9f1c46dd7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum of all the elements in this stream. This only returns if the stream ends.  <br /></td></tr>
+<tr class="separator:a6950e99f93777bcd2ac76a9f1c46dd7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aec81b8f5d67812d1795d608a0ca068d8"><td class="memTemplParams" colspan="2">template&lt;typename BinaryAccumulator &gt; </td></tr>
+<tr class="memitem:aec81b8f5d67812d1795d608a0ca068d8"><td class="memTemplItemLeft" align="right" valign="top">T&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#aec81b8f5d67812d1795d608a0ca068d8">reduce</a> (T identity, BinaryAccumulator &amp;&amp;binaryAccumulator)</td></tr>
+<tr class="memdesc:aec81b8f5d67812d1795d608a0ca068d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Combines the elements of this stream in order, starting with the identity value. This only returns if the stream ends.  <br /></td></tr>
+<tr class="separator:aec81b8f5d67812d1795d608a0ca068d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a777e0f02cc8453b6390f297d79ee3554"><td class="memItemLeft" align="right" valign="top">std::vector&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a777e0f02cc8453b6390f297d79ee3554">toVector</a> ()</td></tr>
+<tr class="memdesc:a777e0f02cc8453b6390f297d79ee3554"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector of the elements in this stream. This only returns if the stream ends.  <br /></td></tr>
 <tr class="separator:a777e0f02cc8453b6390f297d79ee3554"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a758edd0c1ffdd858827ce3067f5e99a1"><td class="memItemLeft" align="right" valign="top">std::list&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a758edd0c1ffdd858827ce3067f5e99a1">toList</a> ()</td></tr>
+<tr class="memdesc:a758edd0c1ffdd858827ce3067f5e99a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a list of the elements in this stream. This only returns if the stream ends.  <br /></td></tr>
+<tr class="separator:a758edd0c1ffdd858827ce3067f5e99a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4db1939e2be9d17f10f9ae7f7f524107"><td class="memItemLeft" align="right" valign="top">std::deque&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a4db1939e2be9d17f10f9ae7f7f524107">toDeque</a> ()</td></tr>
+<tr class="memdesc:a4db1939e2be9d17f10f9ae7f7f524107"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a deque of the elements in this stream. This only returns if the stream ends.  <br /></td></tr>
+<tr class="separator:a4db1939e2be9d17f10f9ae7f7f524107"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae890849d5dcae5d3b484aedf9227f512"><td class="memItemLeft" align="right" valign="top">std::set&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#ae890849d5dcae5d3b484aedf9227f512">toSet</a> ()</td></tr>
+<tr class="memdesc:ae890849d5dcae5d3b484aedf9227f512"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an ordered set of the elements in this stream. This only returns if the stream ends.  <br /></td></tr>
+<tr class="separator:ae890849d5dcae5d3b484aedf9227f512"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a26e233428f7b5f1a75f906b66763a1ac"><td class="memItemLeft" align="right" valign="top">std::unordered_set&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a26e233428f7b5f1a75f906b66763a1ac">toUnorderedSet</a> ()</td></tr>
+<tr class="memdesc:a26e233428f7b5f1a75f906b66763a1ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an unordered set of the elements in this stream. This only returns if the stream ends.  <br /></td></tr>
+<tr class="separator:a26e233428f7b5f1a75f906b66763a1ac"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa3a6c1468203a3909920474d6cda066f"><td class="memTemplParams" colspan="2">template&lt;typename Supplier , typename Accumulator , typename Finisher &gt; </td></tr>
 <tr class="memitem:aa3a6c1468203a3909920474d6cda066f"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#aa3a6c1468203a3909920474d6cda066f">collect</a> (<a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">Collector</a>&lt; Supplier, Accumulator, Finisher &gt; &amp;&amp;collector)</td></tr>
 <tr class="memdesc:aa3a6c1468203a3909920474d6cda066f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a mutable reduction operation on the elements of this stream. A mutable reduction is one in which the reduced value is a mutable result container, such as an ArrayList, and elements are incorporated by updating the state of the result rather than by replacing the result. This produces a result equivalent to:  <br /></td></tr>
@@ -185,7 +227,7 @@ Friends</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T, typename S = T, typename BASE = T&gt;<br />
 class aalbatross::utils::streams::UBStream&lt; T, S, BASE &gt;</div><p>A sequence of elements supporting sequential and parallel aggregate operations on unbounded stream. </p>
-<p>To perform a computation, stream operations are composed into a stream pipeline. AType stream pipeline consists of a source (which might be an array, a collection, a generator function, an I/O channel, etc), zero or more intermediate operations (which transform a stream into another stream, such as filter(Predicate)), and a terminal operation (which produces a result or side-effect, such as count() or forEach(Consumer)). Streams are lazy; computation on the source data is only performed when the terminal operation is initiated, and source elements are consumed only as needed. Collections and streams, while bearing some superficial similarities, have different goals. Collections are primarily concerned with the efficient management of, and access to, their elements. By contrast, streams do not provide a means to directly access or manipulate their elements, and are instead concerned with declaratively describing their source and the computational operations which will be performed in aggregate on that source. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+<p>To perform a computation, stream operations are composed into a stream pipeline. AType stream pipeline consists of a source (which might be an array, a collection, a generator function, an I/O channel, etc), zero or more intermediate operations (which transform a stream into another stream, such as filter(Predicate)), and a terminal operation (which produces a result or side-effect, such as <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a654348885525ad8eaa8887c36e260cfa" title="Returns the count of elements in this stream. This only returns if the stream ends.">count()</a> or forEach(Consumer)). Streams are lazy; computation on the source data is only performed when the terminal operation is initiated, and source elements are consumed only as needed. Collections and streams, while bearing some superficial similarities, have different goals. Collections are primarily concerned with the efficient management of, and access to, their elements. By contrast, streams do not provide a means to directly access or manipulate their elements, and are instead concerned with declaratively describing their source and the computational operations which will be performed in aggregate on that source. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>target stream type </td></tr>
     <tr><td class="paramname">S</td><td>source stream type </td></tr>
@@ -422,6 +464,66 @@ template&lt;typename Supplier , typename Accumulator , typename Finisher &gt; </
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>result from the collector </dd></dl>
+
+</div>
+</div>
+<a id="a654348885525ad8eaa8887c36e260cfa" name="a654348885525ad8eaa8887c36e260cfa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a654348885525ad8eaa8887c36e260cfa">&#9670;&#160;</a></span>count()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::count </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the count of elements in this stream. This only returns if the stream ends. </p>
+<dl class="section return"><dt>Returns</dt><dd>number of elements </dd></dl>
+
+</div>
+</div>
+<a id="ac1c84d09a3993db9377d4bffebd676e7" name="ac1c84d09a3993db9377d4bffebd676e7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1c84d09a3993db9377d4bffebd676e7">&#9670;&#160;</a></span>distinctUntilChanged()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; T, T, BASE &gt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::distinctUntilChanged </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the elements that are not equal to the one right before them, using operator==. Unlike distinct, this keeps the order and only remembers one element. </p>
+<dl class="section return"><dt>Returns</dt><dd>new stream </dd></dl>
 
 </div>
 </div>
@@ -840,6 +942,145 @@ template&lt;typename Predicate &gt; </div>
 
 </div>
 </div>
+<a id="a6f2df18b6bc3a666c6d7eed4bc736368" name="a6f2df18b6bc3a666c6d7eed4bc736368"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f2df18b6bc3a666c6d7eed4bc736368">&#9670;&#160;</a></span>peek()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<div class="memtemplate">
+template&lt;typename Consumer &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; T, T, BASE &gt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::peek </td>
+          <td>(</td>
+          <td class="paramtype">Consumer &amp;&amp;&#160;</td>
+          <td class="paramname"><em>consumer</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Calls a function with every element that passes this point, for example to log it, and returns the same elements. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">consumer</td><td>function that receives the elements </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>stream with the same elements </dd></dl>
+
+</div>
+</div>
+<a id="aec81b8f5d67812d1795d608a0ca068d8" name="aec81b8f5d67812d1795d608a0ca068d8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec81b8f5d67812d1795d608a0ca068d8">&#9670;&#160;</a></span>reduce()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<div class="memtemplate">
+template&lt;typename BinaryAccumulator &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">T <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::reduce </td>
+          <td>(</td>
+          <td class="paramtype">T&#160;</td>
+          <td class="paramname"><em>identity</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">BinaryAccumulator &amp;&amp;&#160;</td>
+          <td class="paramname"><em>binaryAccumulator</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Combines the elements of this stream in order, starting with the identity value. This only returns if the stream ends. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">identity</td><td>first value, and the result if the stream is empty </td></tr>
+    <tr><td class="paramname">binaryAccumulator</td><td>function combining the result so far with the next element </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the result of the reduction </dd></dl>
+
+</div>
+</div>
+<a id="a4ead3fdba292c79e162b0f0a66618cb3" name="a4ead3fdba292c79e162b0f0a66618cb3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4ead3fdba292c79e162b0f0a66618cb3">&#9670;&#160;</a></span>scan()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<div class="memtemplate">
+template&lt;typename Result , typename Accumulator &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; Result, T, BASE &gt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::scan </td>
+          <td>(</td>
+          <td class="paramtype">Result&#160;</td>
+          <td class="paramname"><em>initial</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Accumulator &amp;&amp;&#160;</td>
+          <td class="paramname"><em>accumulator</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Like reduce, but returns the result so far for every element, such as running totals. The initial value itself is not part of the stream. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">initial</td><td>value to combine with the first element. Its type is the type of the results. </td></tr>
+    <tr><td class="paramname">accumulator</td><td>function combining the result so far with the next element </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>stream with one result per element </dd></dl>
+
+</div>
+</div>
 <a id="a074f8e3ccf66532cbf660095aa6ad59d" name="a074f8e3ccf66532cbf660095aa6ad59d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a074f8e3ccf66532cbf660095aa6ad59d">&#9670;&#160;</a></span>skip()</h2>
 
@@ -874,6 +1115,45 @@ template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>a new stream </dd></dl>
+
+</div>
+</div>
+<a id="ae34ffc2ee0973209e846a074dc3c72de" name="ae34ffc2ee0973209e846a074dc3c72de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae34ffc2ee0973209e846a074dc3c72de">&#9670;&#160;</a></span>skipWhile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<div class="memtemplate">
+template&lt;typename Predicate &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; T, T, BASE &gt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::skipWhile </td>
+          <td>(</td>
+          <td class="paramtype">Predicate &amp;&amp;&#160;</td>
+          <td class="paramname"><em>predicate</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the first element that does not satisfy the predicate and all elements after it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">predicate</td><td>stateless predicate to apply to the elements until it is not satisfied for the first time </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>new stream </dd></dl>
 
 </div>
 </div>
@@ -914,6 +1194,36 @@ template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
 
 </div>
 </div>
+<a id="a6950e99f93777bcd2ac76a9f1c46dd7d" name="a6950e99f93777bcd2ac76a9f1c46dd7d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6950e99f93777bcd2ac76a9f1c46dd7d">&#9670;&#160;</a></span>sum()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">T <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::sum </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sum of all the elements in this stream. This only returns if the stream ends. </p>
+<dl class="section return"><dt>Returns</dt><dd>sum, or T{} if the stream is empty </dd></dl>
+
+</div>
+</div>
 <a id="afe762ef95d70e521bb51a6f644f5d932" name="afe762ef95d70e521bb51a6f644f5d932"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afe762ef95d70e521bb51a6f644f5d932">&#9670;&#160;</a></span>tail()</h2>
 
@@ -944,6 +1254,165 @@ template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
 
 </div>
 </div>
+<a id="a2e96bc0cc34f84a2f328edd2b09ea0e2" name="a2e96bc0cc34f84a2f328edd2b09ea0e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e96bc0cc34f84a2f328edd2b09ea0e2">&#9670;&#160;</a></span>takeWhile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<div class="memtemplate">
+template&lt;typename Predicate &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; T, T, BASE &gt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::takeWhile </td>
+          <td>(</td>
+          <td class="paramtype">Predicate &amp;&amp;&#160;</td>
+          <td class="paramname"><em>predicate</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the elements before the first one that does not satisfy the predicate, and stops reading there. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">predicate</td><td>stateless predicate to apply to the elements </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>new stream </dd></dl>
+
+</div>
+</div>
+<a id="a4db1939e2be9d17f10f9ae7f7f524107" name="a4db1939e2be9d17f10f9ae7f7f524107"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4db1939e2be9d17f10f9ae7f7f524107">&#9670;&#160;</a></span>toDeque()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::deque&lt; T &gt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::toDeque </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a deque of the elements in this stream. This only returns if the stream ends. </p>
+<dl class="section return"><dt>Returns</dt><dd>stream as std::deque </dd></dl>
+
+</div>
+</div>
+<a id="a758edd0c1ffdd858827ce3067f5e99a1" name="a758edd0c1ffdd858827ce3067f5e99a1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a758edd0c1ffdd858827ce3067f5e99a1">&#9670;&#160;</a></span>toList()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::list&lt; T &gt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::toList </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns a list of the elements in this stream. This only returns if the stream ends. </p>
+<dl class="section return"><dt>Returns</dt><dd>stream as std::list </dd></dl>
+
+</div>
+</div>
+<a id="ae890849d5dcae5d3b484aedf9227f512" name="ae890849d5dcae5d3b484aedf9227f512"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae890849d5dcae5d3b484aedf9227f512">&#9670;&#160;</a></span>toSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::set&lt; T &gt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::toSet </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns an ordered set of the elements in this stream. This only returns if the stream ends. </p>
+<dl class="section return"><dt>Returns</dt><dd>stream as std::set </dd></dl>
+
+</div>
+</div>
+<a id="a26e233428f7b5f1a75f906b66763a1ac" name="a26e233428f7b5f1a75f906b66763a1ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a26e233428f7b5f1a75f906b66763a1ac">&#9670;&#160;</a></span>toUnorderedSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_set&lt; T &gt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE &gt;::toUnorderedSet </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns an unordered set of the elements in this stream. This only returns if the stream ends. </p>
+<dl class="section return"><dt>Returns</dt><dd>stream as std::unordered_set </dd></dl>
+
+</div>
+</div>
 <a id="a777e0f02cc8453b6390f297d79ee3554" name="a777e0f02cc8453b6390f297d79ee3554"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a777e0f02cc8453b6390f297d79ee3554">&#9670;&#160;</a></span>toVector()</h2>
 
@@ -968,7 +1437,9 @@ template&lt;typename T , typename S  = T, typename BASE  = T&gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd></dd></dl>
+
+<p>Returns a vector of the elements in this stream. This only returns if the stream ends. </p>
+<dl class="section return"><dt>Returns</dt><dd>stream as std::vector </dd></dl>
 
 </div>
 </div>

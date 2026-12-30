@@ -99,10 +99,10 @@ struct Stream {
    * \fn Stream<T, S> parallel(size_t threads)
    * \brief Returns a stream with the same elements that may process them on several threads. This applies to all operations of the stream, including the ones before this call.
    *
-   * Results have the same order as without this call. The source must be a vector or an array, others are processed sequentially, as are streams using limit or skip.
+   * Results have the same order as without this call. The source must be a vector or an array, others are processed sequentially, as are streams using limit, skip, takeWhile, skipWhile, scan or distinctUntilChanged.
    * With sorted, distinct and reverse only the operations before the first of them run in parallel.
    *
-   * Functions passed to map, filter, reduce, find and the match operations are called from several threads at the same time, so they must not modify shared data without synchronization.
+   * Functions passed to map, filter, peek, reduce, find and the match operations are called from several threads at the same time, so they must not modify shared data without synchronization.
    * The same goes for the functions given to Collectors, and to a Collector that can combine its result containers.
    * The functions passed to forEach and sorted are only called by the calling thread.
    * If functions throw, the calling thread receives the exception from the earliest part of the source that failed.
@@ -352,6 +352,116 @@ struct Stream {
         excess -= skipped;
         std::vector<T> rest(std::make_move_iterator(std::next(chunk.begin(), skipped)), std::make_move_iterator(chunk.end()));
         return rest.empty() || sink(rest);
+      });
+    });
+  }
+
+  /**
+   * \fn Stream<T, S> takeWhile(Predicate &&predicate)
+   * \brief Returns the elements before the first one that does not satisfy the predicate, and stops reading there.
+   * @param predicate stateless predicate to apply to the elements
+   * @return new stream
+   */
+  template<typename Predicate>
+  Stream<T, S> takeWhile(Predicate &&predicate) {
+    return Stream<T, S>(FromStage{}, dSource_, dWorkers_, false, [*this, predicate](iterators::Iterator<S> &source, const Sink &sink, const Workers &workers) {
+      run(source, workers, [&](std::vector<T> &chunk) {
+        const size_t taken = countLeading(chunk, predicate);
+        const bool more = taken == chunk.size();
+        while (chunk.size() > taken) {
+          chunk.pop_back();
+        }
+        return (chunk.empty() || sink(chunk)) && more;
+      });
+    });
+  }
+
+  /**
+   * \fn Stream<T, S> skipWhile(Predicate &&predicate)
+   * \brief Returns the first element that does not satisfy the predicate and all elements after it.
+   * @param predicate stateless predicate to apply to the elements until it is not satisfied for the first time
+   * @return new stream
+   */
+  template<typename Predicate>
+  Stream<T, S> skipWhile(Predicate &&predicate) {
+    return Stream<T, S>(FromStage{}, dSource_, dWorkers_, false, [*this, predicate](iterators::Iterator<S> &source, const Sink &sink, const Workers &workers) {
+      bool skipping = true;
+      run(source, workers, [&](std::vector<T> &chunk) {
+        if (!skipping) {
+          return sink(chunk);
+        }
+        const size_t skipped = countLeading(chunk, predicate);
+        skipping = skipped == chunk.size();
+        std::vector<T> rest(std::make_move_iterator(std::next(chunk.begin(), skipped)), std::make_move_iterator(chunk.end()));
+        return rest.empty() || sink(rest);
+      });
+    });
+  }
+
+  /**
+   * \fn Stream<Result, S> scan(Result initial, Accumulator &&accumulator)
+   * \brief Like reduce, but returns the result so far for every element, such as running totals. The initial value itself is not part of the stream.
+   * @param initial value to combine with the first element. Its type is the type of the results.
+   * @param accumulator function combining the result so far with the next element
+   * @return stream with one result per element
+   */
+  template<typename Result, typename Accumulator>
+  Stream<Result, S> scan(Result initial, Accumulator &&accumulator) {
+    return Stream<Result, S>(typename Stream<Result, S>::FromStage{}, dSource_, dWorkers_, false, [*this, initial = std::move(initial), accumulator](iterators::Iterator<S> &source, const typename Stream<Result, S>::Sink &sink, const Workers &workers) {
+      Result current = initial;
+      std::vector<Result> results;
+      run(source, workers, [&](std::vector<T> &chunk) {
+        results.clear();
+        results.reserve(chunk.size());
+        for (auto &&element : chunk) {
+          current = accumulator(current, T(std::move(element)));
+          results.emplace_back(current);
+        }
+        return sink(results);
+      });
+    });
+  }
+
+  /**
+   * \fn Stream<T, S> distinctUntilChanged()
+   * \brief Returns the elements that are not equal to the one right before them, using operator==. Unlike distinct, this keeps the order and only remembers one element.
+   * @return new stream
+   */
+  Stream<T, S> distinctUntilChanged() {
+    return Stream<T, S>(FromStage{}, dSource_, dWorkers_, false, [*this](iterators::Iterator<S> &source, const Sink &sink, const Workers &workers) {
+      std::optional<T> last;// of the previous chunk
+      run(source, workers, [&](std::vector<T> &chunk) {
+        std::vector<T> changed;
+        for (auto &&element : chunk) {
+          const bool isRepeated = changed.empty() ? last.has_value() && *last == element : changed.back() == element;
+          if (!isRepeated) {
+            changed.emplace_back(std::move(element));
+          }
+        }
+        if (changed.empty()) {
+          return true;
+        }
+        last.emplace(changed.back());
+        return sink(changed);
+      });
+    });
+  }
+
+  /**
+   * \fn Stream<T, S> peek(Consumer &&consumer)
+   * \brief Calls a function with every element that passes this point, for example to log it, and returns the same elements.
+   * Elements are processed in chunks, so the function may see more elements than later operations such as limit need. Parallel streams call it from several threads at the same time, in any order.
+   * @param consumer function that receives the elements
+   * @return stream with the same elements
+   */
+  template<typename Consumer>
+  Stream<T, S> peek(Consumer &&consumer) {
+    return Stream<T, S>(FromStage{}, dSource_, dWorkers_, dSplittable_, [*this, consumer](iterators::Iterator<S> &source, const Sink &sink, const Workers &workers) {
+      run(source, workers, [&](std::vector<T> &chunk) {
+        for (const auto &element : std::as_const(chunk)) {
+          consumer(element);
+        }
+        return sink(chunk);
       });
     });
   }
@@ -629,6 +739,12 @@ struct Stream {
       credit = guessedRight ? std::min(credit + 1, MAX_CREDIT) : credit - 1;
       hint = next;
     }
+  }
+
+  /// Number of elements before the first one that does not satisfy the predicate.
+  template<typename Predicate>
+  static size_t countLeading(const std::vector<T> &chunk, const Predicate &predicate) {
+    return static_cast<size_t>(std::distance(chunk.begin(), std::find_if_not(chunk.begin(), chunk.end(), [&](const T &element) { return static_cast<bool>(predicate(element)); })));
   }
 
   /// Run the pipeline.

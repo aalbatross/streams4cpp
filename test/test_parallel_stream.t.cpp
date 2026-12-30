@@ -585,3 +585,25 @@ TEST(ThreadPool, forgetsFinishedJobsWhileItsThreadsAreBusy) {
   }
   EXPECT_LT(token.use_count(), 2000);
 }
+
+TEST_P(ParallelStreamTest, prefixesScansAndChanges) {
+  compare([](auto stream) { return stream.map([](int x) { return x * 2; }).takeWhile([](int x) { return x < 9000; }).toVector(); });
+  compare([](auto stream) { return stream.map([](int x) { return x * 2; }).skipWhile([](int x) { return x < 9000; }).toVector(); });
+  compare([](auto stream) { return stream.map([](int x) { return x * 2; }).scan(5L, [](long a, int b) { return (a * 31 + b) % 1009; }).toVector(); });
+  compare([](auto stream) { return stream.map([](int x) { return x / 3000; }).distinctUntilChanged().toVector(); });
+  compare([](auto stream) { return stream.peek([](int) {}).filter([](int x) { return x % 2 == 0; }).toVector(); });
+}
+
+TEST(ParallelStream, peekRunsOnSeveralThreads) {
+  auto input = numbers(1000);
+  Meeting meeting(3);
+  std::atomic<int> seen{0};
+  const auto count = Stream<int>(input.begin(), input.end()).parallel(3).peek([&](int) {
+                                                                          meeting.meet();
+                                                                          ++seen;
+                                                                        })
+                         .count();
+  EXPECT_EQ(count, 1000);
+  EXPECT_EQ(seen, 1000);
+  EXPECT_EQ(meeting.threads(), 3);
+}

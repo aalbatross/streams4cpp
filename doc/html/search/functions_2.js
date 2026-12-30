@@ -6,6 +6,6 @@ var searchData=
   ['combine_3',['combine',['../classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html#a9b4eb8e53a27091fd961596f43a24717',1,'aalbatross::utils::streams::CombiningAccumulator']]],
   ['combiningaccumulator_4',['CombiningAccumulator',['../classaalbatross_1_1utils_1_1streams_1_1_combining_accumulator.html#aff02d8e0e494320c9144cfc898a604eb',1,'aalbatross::utils::streams::CombiningAccumulator']]],
   ['consumerprocessor_5',['ConsumerProcessor',['../structaalbatross_1_1utils_1_1streams_1_1_consumer_processor.html#a9b12a511728e88e92de50dc22daf1982',1,'aalbatross::utils::streams::ConsumerProcessor']]],
-  ['count_6',['count',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#a93cfed41d531e1898a783c45919fabf6',1,'aalbatross::utils::streams::Stream']]],
+  ['count_6',['count',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#a93cfed41d531e1898a783c45919fabf6',1,'aalbatross::utils::streams::Stream::count()'],['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a654348885525ad8eaa8887c36e260cfa',1,'aalbatross::utils::streams::UBStream::count()']]],
   ['counting_7',['counting',['../structaalbatross_1_1utils_1_1streams_1_1_collectors.html#a5b62d73ad3a8fb422bf364a494373d02',1,'aalbatross::utils::streams::Collectors']]]
 ];
