@@ -1,4 +1,6 @@
 # User Guide
+<!-- {% raw %} GitHub Pages would take double braces in the examples for template variables -->
+
 ## Introduction
 streams4cpp processes the elements of containers, files and other sources with a chain of operations:
 
@@ -738,3 +740,5 @@ The first function must return an empty container, as it is called once for ever
 - **Side effects in `map` or `filter`.** `Stream` processes elements in chunks, so do not depend on the order in which
   different operations are called, or on every element being processed when `limit` or `find` ends early.
 - **An empty result is read.** `head`, `tail`, `find`, `min` and `max` return a `std::optional`. Check it or use `value_or`.
+
+<!-- {% endraw %} -->
