@@ -76,5 +76,6 @@ var hierarchy =
       [ "aalbatross::utils::collection::SVector< S, Allocator >", "structaalbatross_1_1utils_1_1collection_1_1_s_vector.html", null ]
     ] ],
     [ "aalbatross::utils::streams::Stream< T, S >::View", "structaalbatross_1_1utils_1_1streams_1_1_stream_1_1_view.html", null ],
-    [ "aalbatross::utils::iterators::Visitor< T >", "structaalbatross_1_1utils_1_1iterators_1_1_visitor.html", null ]
+    [ "aalbatross::utils::iterators::Visitor< T >", "structaalbatross_1_1utils_1_1iterators_1_1_visitor.html", null ],
+    [ "aalbatross::utils::streams::detail::Workers", "structaalbatross_1_1utils_1_1streams_1_1detail_1_1_workers.html", null ]
 ];

@@ -18,7 +18,9 @@
 namespace aalbatross::utils::streams {
 /**
  * \class ThreadPool
- * \brief Threads shared by all parallel streams. They are started when first needed and reused afterwards.
+ * \brief Threads for parallel streams. They are started when first needed, reused afterwards, and stopped by the destructor.
+ *
+ * Streams share one pool unless given another one with parallel(pool), which has to outlive them.
  *
  * The thread that submits work takes part in it, and never waits for work that has not been started. Submitting
  * work from within a task is therefore safe, even when all threads are busy.
@@ -41,6 +43,9 @@ class ThreadPool {
 
    private:
     friend class ThreadPool;
+
+    /// Whether there are no more tasks to start.
+    bool isExhausted() const { return dNext_ >= dCount_; }
 
     /// Run tasks until all of them have been started.
     void work() {
@@ -92,7 +97,16 @@ class ThreadPool {
     std::condition_variable dAllFinished_;
   };
 
+  /// Starts as many threads as the work submitted to it asks for.
   ThreadPool() = default;
+
+  /**
+   * \fn ThreadPool(std::size_t workers)
+   * \brief a pool with a limited number of threads.
+   * @param workers maximum number of threads to start, at most 256. Threads that submit work take part in it in addition to these, so with 0 they do all of it.
+   */
+  explicit ThreadPool(std::size_t workers) : dMaxWorkers_(std::min(workers, MAX_WORKERS)), dMaxThreads_(dMaxWorkers_ + 1) {}
+
   ThreadPool(const ThreadPool &) = delete;
   ThreadPool &operator=(const ThreadPool &) = delete;
 
@@ -109,7 +123,7 @@ class ThreadPool {
 
   /**
    * \fn ThreadPool &shared()
-   * \brief the pool used by parallel streams.
+   * \brief the pool used by parallel streams that were not given another one.
    */
   static ThreadPool &shared() {
     static ThreadPool pool;
@@ -118,6 +132,9 @@ class ThreadPool {
 
   /// Number of threads the hardware can run at the same time, at least one.
   static std::size_t hardwareThreads() { return std::max<std::size_t>(1, std::thread::hardware_concurrency()); }
+
+  /// Number of threads a stream using this pool may run on, including the calling one. Without a limit, what the hardware supports.
+  std::size_t maxThreads() const { return dMaxThreads_; }
 
   /**
    * \fn bool run(std::size_t count, std::size_t threads, Job::Task task)
@@ -129,7 +146,7 @@ class ThreadPool {
    */
   bool run(std::size_t count, std::size_t threads, Job::Task task) {
     const auto job = std::make_shared<Job>(count, std::move(task));
-    if (const std::size_t helpers = std::min({threads, count, MAX_WORKERS + 1}); helpers > 1) {
+    if (const std::size_t helpers = std::min({threads, count, dMaxWorkers_ + 1}); helpers > 1) {
       submit(job, helpers - 1);
     }
     job->work();
@@ -138,6 +155,7 @@ class ThreadPool {
 
  private:
   static constexpr std::size_t MAX_WORKERS = 256;
+  static constexpr std::size_t MAX_QUEUED = 4 * MAX_WORKERS;
 
   void submit(const std::shared_ptr<Job> &job, std::size_t helpers) {
     {
@@ -148,6 +166,10 @@ class ThreadPool {
         } catch (const std::system_error &) {
           break;// no more threads available: the existing ones, or just the caller, do the work
         }
+      }
+      if (dQueue_.size() > MAX_QUEUED) {
+        // the threads are busy with something slow, while others completed their jobs without them
+        dQueue_.erase(std::remove_if(dQueue_.begin(), dQueue_.end(), [](const auto &queued) { return queued->isExhausted(); }), dQueue_.end());
       }
       dQueue_.insert(dQueue_.end(), helpers, job);
     }
@@ -170,11 +192,21 @@ class ThreadPool {
     }
   }
 
+  const std::size_t dMaxWorkers_ = MAX_WORKERS;
+  const std::size_t dMaxThreads_ = hardwareThreads();
   std::mutex dMutex_;
   std::condition_variable dWorkAvailable_;
   std::deque<std::shared_ptr<Job>> dQueue_;
   std::vector<std::thread> dWorkers_;
   bool dStopping_ = false;
 };
+
+namespace detail {
+/// What a stream may run on.
+struct Workers {
+  ThreadPool *pool = nullptr;// empty for the shared one, which is only created when needed
+  std::size_t threads = 1;   // including the calling one
+};
+}// namespace detail
 }// namespace aalbatross::utils::streams
 #endif// INCLUDED_STREAMS4CPP_THREADPOOL_H_

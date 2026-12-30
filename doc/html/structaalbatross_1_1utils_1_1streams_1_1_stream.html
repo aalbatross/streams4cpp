@@ -120,8 +120,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a34bce9d4eb452a155ef81089c899792d"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a34bce9d4eb452a155ef81089c899792d">Stream</a> (Iter &amp;&amp;begin, Iter &amp;&amp;end)</td></tr>
 <tr class="separator:a34bce9d4eb452a155ef81089c899792d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad72ee20ac0da47fd8860615be6c1c720"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream</a>&lt; T, S &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad72ee20ac0da47fd8860615be6c1c720">parallel</a> (const size_t threads=0) const</td></tr>
-<tr class="memdesc:ad72ee20ac0da47fd8860615be6c1c720"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a stream with the same elements that may process them on several threads. This applies to all operations of the stream, including the ones before this call.  <br /></td></tr>
 <tr class="separator:ad72ee20ac0da47fd8860615be6c1c720"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a93670bee28484fabf96f408a5307f95d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream</a>&lt; T, S &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a93670bee28484fabf96f408a5307f95d">parallel</a> (<a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">ThreadPool</a> &amp;pool) const</td></tr>
+<tr class="separator:a93670bee28484fabf96f408a5307f95d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3bd658d5237a385e665cf14b8380a0bf"><td class="memTemplParams" colspan="2">template&lt;typename Predicate &gt; </td></tr>
 <tr class="memitem:a3bd658d5237a385e665cf14b8380a0bf"><td class="memTemplItemLeft" align="right" valign="top">bool&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a3bd658d5237a385e665cf14b8380a0bf">allMatch</a> (Predicate &amp;&amp;predicate)</td></tr>
 <tr class="memdesc:a3bd658d5237a385e665cf14b8380a0bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns whether all elements of this stream match the provided predicate. May not evaluate the predicate on all elements if not necessary for determining the result. If the stream is empty then true is returned and the predicate is not evaluated.  <br /></td></tr>
@@ -865,7 +866,7 @@ template&lt;typename Predicate &gt; </div>
 </div>
 </div>
 <a id="ad72ee20ac0da47fd8860615be6c1c720" name="ad72ee20ac0da47fd8860615be6c1c720"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad72ee20ac0da47fd8860615be6c1c720">&#9670;&#160;</a></span>parallel()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad72ee20ac0da47fd8860615be6c1c720">&#9670;&#160;</a></span>parallel() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -890,15 +891,33 @@ template&lt;typename T , typename S  = T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Returns a stream with the same elements that may process them on several threads. This applies to all operations of the stream, including the ones before this call. </p>
-<p>Results have the same order as without this call. The source must be a vector or an array, others are processed sequentially, as are streams using limit or skip. With sorted, distinct and reverse only the operations before the first of them run in parallel.</p>
-<p>Functions passed to map, filter, reduce, find and the match operations are called from several threads at the same time, so they must not modify shared data without synchronization. The same goes for the functions given to <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html" title="Implementations of Collector that implement various useful reduction operations, such as accumulating...">Collectors</a>, and to a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> that can combine its result containers. The functions passed to forEach and sorted are only called by the calling thread. If functions throw, the calling thread receives the exception from the earliest part of the source that failed. Distributing the work takes time: this helps with many elements or slow functions, and makes short computations slower. </p><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">threads</td><td>maximum number of threads to use including the calling one, 0 to use what the hardware supports, 1 to process sequentially. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html" title="A sequence of elements supporting sequential and parallel aggregate operations on bound container.">Stream</a> object with the same elements and operations. </dd></dl>
+</div>
+</div>
+<a id="a93670bee28484fabf96f408a5307f95d" name="a93670bee28484fabf96f408a5307f95d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93670bee28484fabf96f408a5307f95d">&#9670;&#160;</a></span>parallel() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename S  = T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream</a>&lt; T, S &gt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream</a>&lt; T, S &gt;::parallel </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">ThreadPool</a> &amp;&#160;</td>
+          <td class="paramname"><em>pool</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

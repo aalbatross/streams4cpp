@@ -471,6 +471,33 @@ try {
 // message: "not a number: two"
 ```
 
+### Using your own thread pool
+All parallel streams share one pool, which starts threads when they are first needed and reuses them. Pass a `ThreadPool` to
+use other threads:
+
+```c++
+streams::ThreadPool pool(4);
+collection::SVector data{1, 2, 3, 4};
+auto sum = data.stream().parallel(pool).map([](int element) { return element * element; }).sum();
+auto large = data.stream().parallel(pool).filter([](int element) { return element > 2; }).toVector();
+// sum: 30
+// large: {3, 4}
+```
+
+This does not make a single stream faster, but it lets you
+
+- limit the threads of several streams together: `parallel(4)` limits only one stream, while a pool of 4 never has more than 4
+  threads, however many streams use it at the same time
+- keep work apart, so that slow background work does not take threads away from other streams
+- decide when the threads end: the destructor of the pool stops them, while the shared ones exist until the program ends.
+
+Each thread that runs a stream takes part in the work, in addition to the threads of the pool. A stream using a pool of 4 runs on
+up to 5 threads, and with `ThreadPool pool(0)` it runs on the calling thread only. If `parallel` is called more than once, the
+last call counts.
+
+The pool has to outlive the streams that use it. Several threads may use the same pool at the same time, but each of them needs
+its own stream: a stream and its copies share their position in the source.
+
 ### Linking
 Programs using streams may have to be linked with the thread library, for example with `-pthread`. The CMake target
 `streams4cpp` does this.
