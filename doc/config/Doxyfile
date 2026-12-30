@@ -129,14 +129,17 @@ FILE_PATTERNS          = *.h \
                          *.markdown \
                          *.md
 RECURSIVE              = YES
-EXCLUDE                =
+EXCLUDE                = ./release \
+                         ./venv \
+                         ./.venv \
+                         ./.claude
 EXCLUDE_SYMLINKS       = NO
-EXCLUDE_PATTERNS       =
+EXCLUDE_PATTERNS       = */cmake-build-*
 EXCLUDE_SYMBOLS        =
 EXAMPLE_PATH           =
 EXAMPLE_PATTERNS       = *
 EXAMPLE_RECURSIVE      = NO
-IMAGE_PATH             = ./doc/images/.
+IMAGE_PATH             =
 INPUT_FILTER           =
 FILTER_PATTERNS        =
 FILTER_SOURCE_FILES    = NO

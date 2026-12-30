@@ -1,5 +1,13 @@
 var searchData=
 [
-  ['hasnext_0',['hasNext',['../structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a5b00aa2f4994df8aaa45479e5ccedf28',1,'aalbatross::utils::iterators::Iterator::hasNext()'],['../structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a11a7f33d46ea841fff30acbef9fe2437',1,'aalbatross::utils::iterators::ListIterator::hasNext()'],['../structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a6ce3fd66aafa782bf96cc28f169714cc',1,'aalbatross::utils::iterators::ListIteratorView::hasNext()']]],
-  ['head_1',['head',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#ae77b75ab264a3f184863be878c3683f5',1,'aalbatross::utils::streams::Stream::head()'],['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a7cfdf26256cc69283970e4684f4741fa',1,'aalbatross::utils::streams::UBStream::head()']]]
+  ['filter_0',['filter',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#a73a3a91162621b3b1c196eeadd1d7fa6',1,'aalbatross::utils::streams::Stream::filter()'],['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a4c0258a804567d8923c66e3536c9a7e9',1,'aalbatross::utils::streams::UBStream::filter()']]],
+  ['filterprocessor_1',['FilterProcessor',['../structaalbatross_1_1utils_1_1streams_1_1_filter_processor.html#aefd70c2845880f2ba693f5d6940a8643',1,'aalbatross::utils::streams::FilterProcessor']]],
+  ['find_2',['find',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#a24bbe8134f01f9291e7ee37aaa9cb543',1,'aalbatross::utils::streams::Stream::find()'],['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a169f57676b9cd63711e389bc6f7cf05a',1,'aalbatross::utils::streams::UBStream::find()']]],
+  ['finisher_3',['finisher',['../classaalbatross_1_1utils_1_1streams_1_1_collector.html#aae699c206c99ce60da28e672295318dd',1,'aalbatross::utils::streams::Collector']]],
+  ['fixed_4',['fixed',['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#aeb28b823cd06e3a0f83ed7bda0db9063',1,'aalbatross::utils::streams::UBStream']]],
+  ['fixedwindowprocessor_5',['FixedWindowProcessor',['../structaalbatross_1_1utils_1_1streams_1_1_fixed_window_processor.html#a3c5c875288b613dd54b9614c40111097',1,'aalbatross::utils::streams::FixedWindowProcessor']]],
+  ['flatmapprocessor_6',['FlatMapProcessor',['../structaalbatross_1_1utils_1_1streams_1_1_flat_map_processor.html#a770b19ea1f4285a259631991a93f10a6',1,'aalbatross::utils::streams::FlatMapProcessor']]],
+  ['flatten_7',['flatten',['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#ac5d6295098ca94ace68079914c7b80ec',1,'aalbatross::utils::streams::UBStream']]],
+  ['foreach_8',['forEach',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#a422801da412060181b664ffb11dbc18b',1,'aalbatross::utils::streams::Stream::forEach()'],['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a8e58bf29ab7404040c234820c21a0035',1,'aalbatross::utils::streams::UBStream::forEach()']]],
+  ['foreachremaining_9',['forEachRemaining',['../structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#aeb2502856689e439595b564f1d4f5e75',1,'aalbatross::utils::iterators::Iterator']]]
 ];

@@ -3,7 +3,13 @@
 
 #include "iterator.h"
 
+#include <algorithm>
+#include <iterator>
+#include <memory>
 #include <optional>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 namespace aalbatross::utils::iterators {
 /**
@@ -56,7 +62,71 @@ struct ListIterator : public Iterator<T> {
    */
   inline void reset() override { dCurrent_ = dBegin_; }
 
+  /**
+   * \fn void visitRemaining(Visitor<T> &visitor)
+   * \brief pass the remaining elements to the visitor in place, until it returns false.
+   */
+  void visitRemaining(Visitor<T> &visitor) override {
+    bool more = true;
+    while (more && dCurrent_ != dEnd_) {
+      more = visitor.accept(static_cast<const T &>(*dCurrent_));
+      ++dCurrent_;
+    }
+  }
+
+  /**
+   * \fn std::vector<T> remaining()
+   * \brief copy the remaining elements in bulk.
+   * @return remaining elements in iteration order
+   */
+  std::vector<T> remaining() override {
+    std::vector<T> result(dCurrent_, dEnd_);
+    dCurrent_ = dEnd_;
+    return result;
+  }
+
+  /**
+   * \fn bool nextChunk(std::vector<T> &chunk, std::size_t max)
+   * \brief copy up to max elements into chunk, replacing its content.
+   * @return false if there were no more elements
+   */
+  bool nextChunk(std::vector<T> &chunk, std::size_t max) override {
+    using Category = typename std::iterator_traits<Iter>::iterator_category;
+    if constexpr (std::is_base_of_v<std::random_access_iterator_tag, Category> && std::is_copy_assignable_v<T>) {
+      const auto count = std::min(max, static_cast<std::size_t>(dEnd_ - dCurrent_));
+      const auto last = std::next(dCurrent_, count);
+      chunk.assign(dCurrent_, last);
+      dCurrent_ = last;
+    } else {
+      chunk.clear();
+      for (; chunk.size() < max && dCurrent_ != dEnd_; ++dCurrent_) {
+        chunk.emplace_back(*dCurrent_);
+      }
+    }
+    return !chunk.empty();
+  }
+
+  /**
+   * \fn std::pair<const T *, std::size_t> remainingSpan()
+   * \brief view the remaining elements in place when iterating over an array or vector.
+   * @return first element and count, or a null pointer if empty or not contiguous
+   */
+  std::pair<const T *, std::size_t> remainingSpan() override {
+    if constexpr (IS_CONTIGUOUS) {
+      if (dCurrent_ != dEnd_) {
+        const std::pair<const T *, std::size_t> span{std::addressof(*dCurrent_), static_cast<std::size_t>(dEnd_ - dCurrent_)};
+        dCurrent_ = dEnd_;
+        return span;
+      }
+    }
+    return {nullptr, 0};
+  }
+
  private:
+  // vector<bool> packs its elements, so there is no bool to point to
+  static constexpr bool IS_CONTIGUOUS = std::is_same_v<Iter, T *> || std::is_same_v<Iter, const T *>
+      || (!std::is_same_v<T, bool> && (std::is_same_v<Iter, typename std::vector<T>::iterator> || std::is_same_v<Iter, typename std::vector<T>::const_iterator>) );
+
   Iter dBegin_;
   Iter dEnd_;
   Iter dCurrent_;

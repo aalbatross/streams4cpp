@@ -1,8 +1,36 @@
 #ifndef INCLUDED_STREAMS4CPP_ITERATOR_H
 #define INCLUDED_STREAMS4CPP_ITERATOR_H
 
-#include "functional"
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <utility>
+#include <vector>
 namespace aalbatross::utils::iterators {
+/**
+ * \class Visitor
+ * \brief Receives elements one at a time.
+ * @tparam T
+ */
+template<typename T>
+struct Visitor {
+  virtual ~Visitor() = default;
+
+  /**
+   * \fn bool accept(const T &element)
+   * \brief receive an element that stays owned by the caller.
+   * @return false to receive no more elements
+   */
+  virtual bool accept(const T &element) = 0;
+
+  /**
+   * \fn bool accept(T &&element)
+   * \brief receive an element that may be moved from.
+   * @return false to receive no more elements
+   */
+  virtual bool accept(T &&element) = 0;
+};
+
 /**
  * \class Iterator
  * \brief Interface to traverse a bound or unbound source of data.
@@ -31,6 +59,56 @@ struct Iterator {
    * \brief reset the source to start from beginning again.
    */
   virtual void reset() = 0;
+
+  /**
+   * \fn void visitRemaining(Visitor<T> &visitor)
+   * \brief pass the remaining elements to the visitor until it returns false. Elements after that are not consumed.
+   */
+  virtual void visitRemaining(Visitor<T> &visitor) {
+    while (hasNext() && visitor.accept(next().value())) {}
+  }
+
+  /**
+   * \fn std::vector<T> remaining()
+   * \brief consume the remaining elements and return copies of them. The iterator can still be reset.
+   * @return remaining elements in iteration order
+   */
+  virtual std::vector<T> remaining() {
+    std::vector<T> result;
+    while (hasNext()) {
+      result.emplace_back(next().value());
+    }
+    return result;
+  }
+
+  /**
+   * \fn bool nextChunk(std::vector<T> &chunk, std::size_t max)
+   * \brief consume up to max elements, replacing the content of chunk with them.
+   * @return false if there were no more elements
+   */
+  virtual bool nextChunk(std::vector<T> &chunk, std::size_t max) {
+    chunk.clear();
+    while (chunk.size() < max && hasNext()) {
+      chunk.emplace_back(next().value());
+    }
+    return !chunk.empty();
+  }
+
+  /**
+   * \fn std::pair<const T *, std::size_t> remainingSpan()
+   * \brief consume the remaining elements and return a view of them, if they are contiguous in memory.
+   * The view is valid as long as the underlying container is not modified.
+   * @return first element and count, or a null pointer with nothing consumed if there is no such view
+   */
+  virtual std::pair<const T *, std::size_t> remainingSpan() { return {nullptr, 0}; }
+
+  /**
+   * \fn std::vector<T> release()
+   * \brief consume the remaining elements, moving them out if the iterator owns them.
+   * The iterator must not be used afterwards.
+   * @return remaining elements in iteration order
+   */
+  virtual std::vector<T> release() { return remaining(); }
 
   /**
    * \fn void forEachRemaining(std::function<void(T)> consumer)

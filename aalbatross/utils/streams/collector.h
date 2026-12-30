@@ -1,6 +1,7 @@
 #ifndef INCLUDED_STREAMS4CPP_COLLECTOR_H_
 #define INCLUDED_STREAMS4CPP_COLLECTOR_H_
 #include <functional>
+#include <vector>
 
 namespace aalbatross::utils::streams {
 /**
@@ -29,7 +30,7 @@ class Collector {
 
   explicit Collector(Supplier &&supplier, Accumulator &&accumulator, Finisher &&finisher) : dSupplier_(supplier), dAccumulator_(accumulator), dFinisher_(finisher) {}
 
-  Collector(Collector &) = default;
+  Collector(const Collector &) = default;
   Collector(Collector &&) noexcept = default;
 
   Collector &operator=(const Collector &) = default;
@@ -41,9 +42,14 @@ class Collector {
 
   template<typename T>
   auto apply(std::vector<T> &input) const {
-    auto container = std::move(dSupplier_());
-    for (T &item : input) {
-      dAccumulator_(container, item);
+    return apply(input.begin(), input.end());
+  }
+
+  template<typename Iter>
+  auto apply(Iter begin, Iter end) const {
+    auto container = dSupplier_();
+    for (; begin != end; ++begin) {
+      dAccumulator_(container, *begin);
     }
     return dFinisher_(container);
   }

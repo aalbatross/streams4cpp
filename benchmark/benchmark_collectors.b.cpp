@@ -1,9 +1,16 @@
 #include <aalbatross/utils/streams/collectors.h>
 #include <aalbatross/utils/streams/stream.h>
+#include <aalbatross/utils/streams/ub_stream.h>
+#include <algorithm>
 #include <benchmark/benchmark.h>
 #include <cstdlib>
 #include <memory>
 #include <new>
+#include <numeric>
+#include <random>
+#include <string>
+#include <string_view>
+#include <vector>
 
 using namespace aalbatross::utils::streams;
 constexpr size_t MAX = 1000000;
@@ -43,6 +50,16 @@ class TestMemoryManager : public benchmark::MemoryManager {
   }
 };
 
+// MAX elements with the given number of distinct values, in the same random order on every run
+static std::vector<size_t> shuffled(size_t distinct) {
+  std::vector<size_t> data;
+  for (size_t i = 0; i < MAX; i++) {
+    data.emplace_back(i % distinct);
+  }
+  std::shuffle(data.begin(), data.end(), std::mt19937_64(42));
+  return data;
+}
+
 static void BM_StreamGroupByOnSingleColumn(benchmark::State &state) {
   std::vector<size_t> data;
   for (size_t i = 0; i < MAX; i++) {
@@ -50,9 +67,9 @@ static void BM_StreamGroupByOnSingleColumn(benchmark::State &state) {
   }
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state) {
-    stream.collect(Collectors::groupingBy<size_t>([](auto element) { return element; }));
+    benchmark::DoNotOptimize(stream.collect(Collectors::groupingBy<size_t>([](auto element) { return element; })));
   }
-  state.SetItemsProcessed(MAX);
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 static void BM_StreamGroupByCascadingWithDuplicates(benchmark::State &state) {
@@ -62,8 +79,8 @@ static void BM_StreamGroupByCascadingWithDuplicates(benchmark::State &state) {
   }
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state)
-    stream.collect(Collectors::groupingBy<size_t>([](auto element) { return element; }, Collectors::averaging()));
-  state.SetItemsProcessed(MAX);
+    benchmark::DoNotOptimize(stream.collect(Collectors::groupingBy<size_t>([](auto element) { return element; }, Collectors::averaging())));
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 static void BM_StreamGroupByCascadingWithNoDuplicates(benchmark::State &state) {
@@ -73,8 +90,16 @@ static void BM_StreamGroupByCascadingWithNoDuplicates(benchmark::State &state) {
   }
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state)
-    stream.collect(Collectors::groupingBy<size_t>([](auto element) { return element; }, Collectors::averaging()));
-  state.SetItemsProcessed(MAX);
+    benchmark::DoNotOptimize(stream.collect(Collectors::groupingBy<size_t>([](auto element) { return element; }, Collectors::averaging())));
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamGroupByCascadingWithNoDuplicatesShuffled(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.collect(Collectors::groupingBy<size_t>([](auto element) { return element; }, Collectors::averaging())));
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 static void BM_StreamPartitionByCascadingWithDuplicates(benchmark::State &state) {
@@ -84,8 +109,8 @@ static void BM_StreamPartitionByCascadingWithDuplicates(benchmark::State &state)
   }
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state)
-    stream.collect(Collectors::partitioningBy<size_t>([](auto element) { return element % 2 == 0; }, Collectors::averaging()));
-  state.SetItemsProcessed(MAX);
+    benchmark::DoNotOptimize(stream.collect(Collectors::partitioningBy<size_t>([](auto element) { return element % 2 == 0; }, Collectors::averaging())));
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 static void BM_StreamPartitionByCascadingWithNoDuplicates(benchmark::State &state) {
@@ -95,19 +120,21 @@ static void BM_StreamPartitionByCascadingWithNoDuplicates(benchmark::State &stat
   }
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state)
-    stream.collect(Collectors::partitioningBy<size_t>([](auto element) { return element % 2 == 0; }, Collectors::averaging()));
-  state.SetItemsProcessed(MAX);
+    benchmark::DoNotOptimize(stream.collect(Collectors::partitioningBy<size_t>([](auto element) { return element % 2 == 0; }, Collectors::averaging())));
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 static void BM_StreamJoiningString(benchmark::State &state) {
-  std::vector<std::string_view> data;
+  std::vector<std::string> strings;
+  strings.reserve(MAX);
   for (size_t i = 0; i < MAX; i++) {
-    data.emplace_back(std::to_string(i) + "times");
+    strings.emplace_back(std::to_string(i) + "times");
   }
+  std::vector<std::string_view> data(strings.begin(), strings.end());
   Stream<std::string_view> stream(data.begin(), data.end());
   for (auto _ : state)
-    stream.collect(Collectors::joining(",", "{", "}"));
-  state.SetItemsProcessed(MAX);
+    benchmark::DoNotOptimize(stream.collect(Collectors::joining(",", "{", "}")));
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 static void BM_StreamCounting(benchmark::State &state) {
@@ -117,8 +144,8 @@ static void BM_StreamCounting(benchmark::State &state) {
   }
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state)
-    stream.collect(Collectors::counting());
-  state.SetItemsProcessed(MAX);
+    benchmark::DoNotOptimize(stream.collect(Collectors::counting()));
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 static void BM_StreamSumming(benchmark::State &state) {
@@ -128,8 +155,8 @@ static void BM_StreamSumming(benchmark::State &state) {
   }
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state)
-    stream.collect(Collectors::summingLong([](auto element) { return element; }));
-  state.SetItemsProcessed(MAX);
+    benchmark::DoNotOptimize(stream.collect(Collectors::summingLong([](auto element) { return element; })));
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 static void BM_StreamAveraging(benchmark::State &state) {
@@ -139,8 +166,8 @@ static void BM_StreamAveraging(benchmark::State &state) {
   }
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state)
-    stream.collect(Collectors::averaging());
-  state.SetItemsProcessed(MAX);
+    benchmark::DoNotOptimize(stream.collect(Collectors::averaging()));
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 static void BM_StreamToVector(benchmark::State &state) {
@@ -150,8 +177,8 @@ static void BM_StreamToVector(benchmark::State &state) {
   }
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state)
-    stream.toVector();
-  state.SetItemsProcessed(MAX);
+    benchmark::DoNotOptimize(stream.toVector());
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 static void BM_StreamToSet(benchmark::State &state) {
@@ -161,8 +188,16 @@ static void BM_StreamToSet(benchmark::State &state) {
   }
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state)
-    stream.toSet();
-  state.SetItemsProcessed(MAX);
+    benchmark::DoNotOptimize(stream.toSet());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamToSetShuffled(benchmark::State &state) {
+  auto data = shuffled(1000);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.toSet());
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 static void BM_StreamToList(benchmark::State &state) {
@@ -172,14 +207,168 @@ static void BM_StreamToList(benchmark::State &state) {
   }
   Stream<size_t> stream(data.begin(), data.end());
   for (auto _ : state)
-    stream.toList();
-  state.SetItemsProcessed(MAX);
+    benchmark::DoNotOptimize(stream.toList());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamMapFilterMapSumming(benchmark::State &state) {
+  auto data = shuffled(1000);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.map([](size_t element) { return element * 3; })
+                                 .filter([](size_t element) { return element % 2 == 0; })
+                                 .map([](size_t element) { return element + 1; })
+                                 .collect(Collectors::summingLong([](auto element) { return element; })));
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamMapFilterToVector(benchmark::State &state) {
+  auto data = shuffled(1000);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.map([](size_t element) { return element * 3; })
+                                 .filter([](size_t element) { return element % 2 == 0; })
+                                 .toVector());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamFilterShuffledCounting(benchmark::State &state) {
+  auto data = shuffled(1000);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.filter([](size_t element) { return element < 500; }).collect(Collectors::counting()));
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamMapFilterStringJoining(benchmark::State &state) {
+  auto data = shuffled(1000);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.map([](size_t element) { return std::to_string(element); })
+                                 .filter([](const std::string &element) { return element.size() == 3; })
+                                 .collect(Collectors::joining(",")));
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamMapLimit(benchmark::State &state) {
+  auto data = shuffled(1000);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.map([](size_t element) { return element * 3; }).limit(10).toVector());
+}
+
+static void BM_StreamMapFilterHead(benchmark::State &state) {
+  std::vector<size_t> data;
+  for (size_t i = 0; i < MAX; i++) {
+    data.emplace_back(i);
+  }
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.map([](size_t element) { return element * 3; }).filter([](size_t element) { return element > 100; }).head());
+}
+
+static void BM_StreamFindHalfway(benchmark::State &state) {
+  std::vector<size_t> data;
+  for (size_t i = 0; i < MAX; i++) {
+    data.emplace_back(i);
+  }
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.find([](size_t element) { return element == MAX / 2; }));
+}
+
+static void BM_StreamAnyMatchWithoutMatch(benchmark::State &state) {
+  std::vector<size_t> data;
+  for (size_t i = 0; i < MAX; i++) {
+    data.emplace_back(i);
+  }
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.anyMatch([](size_t element) { return element == MAX; }));
+}
+
+static void BM_StreamAllMatchFailingFirst(benchmark::State &state) {
+  std::vector<size_t> data;
+  for (size_t i = 0; i < MAX; i++) {
+    data.emplace_back(i);
+  }
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.allMatch([](size_t element) { return element > 0; }));
+}
+
+static void BM_StreamTail(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.tail());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamMax(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.max());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_StreamMin(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  Stream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.min());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_UBStreamToVector(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  UBStream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.toVector());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_UBStreamMapFilterMapSumming(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  UBStream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.map([](size_t element) { return element * 3; })
+                                 .filter([](size_t element) { return element % 2 == 0; })
+                                 .map([](size_t element) { return element + 1; })
+                                 .collect(Collectors::summingLong([](auto element) { return element; })));
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_UBStreamMapLimit(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  UBStream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.map([](size_t element) { return element * 3; }).limit(10).toVector());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_UBStreamFixedWindowSumming(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  UBStream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.fixed(10).map([](const auto &window) { return std::accumulate(window.begin(), window.end(), size_t{0}); }).toVector());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
+static void BM_UBStreamSlidingWindowSumming(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  UBStream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.sliding(10).map([](const auto &window) { return std::accumulate(window.begin(), window.end(), size_t{0}); }).toVector());
+  state.SetItemsProcessed(state.iterations() * MAX);
 }
 
 // Register the function as a benchmark
 BENCHMARK(BM_StreamGroupByOnSingleColumn);
 BENCHMARK(BM_StreamGroupByCascadingWithDuplicates);
 BENCHMARK(BM_StreamGroupByCascadingWithNoDuplicates);
+BENCHMARK(BM_StreamGroupByCascadingWithNoDuplicatesShuffled);
 BENCHMARK(BM_StreamPartitionByCascadingWithDuplicates);
 BENCHMARK(BM_StreamPartitionByCascadingWithNoDuplicates);
 BENCHMARK(BM_StreamJoiningString);
@@ -188,7 +377,25 @@ BENCHMARK(BM_StreamSumming);
 BENCHMARK(BM_StreamAveraging);
 BENCHMARK(BM_StreamToVector);
 BENCHMARK(BM_StreamToSet);
+BENCHMARK(BM_StreamToSetShuffled);
 BENCHMARK(BM_StreamToList);
+BENCHMARK(BM_StreamMapFilterMapSumming);
+BENCHMARK(BM_StreamMapFilterToVector);
+BENCHMARK(BM_StreamFilterShuffledCounting);
+BENCHMARK(BM_StreamMapFilterStringJoining);
+BENCHMARK(BM_StreamMapLimit);
+BENCHMARK(BM_StreamMapFilterHead);
+BENCHMARK(BM_StreamFindHalfway);
+BENCHMARK(BM_StreamAnyMatchWithoutMatch);
+BENCHMARK(BM_StreamAllMatchFailingFirst);
+BENCHMARK(BM_StreamTail);
+BENCHMARK(BM_StreamMax);
+BENCHMARK(BM_StreamMin);
+BENCHMARK(BM_UBStreamToVector);
+BENCHMARK(BM_UBStreamMapFilterMapSumming);
+BENCHMARK(BM_UBStreamMapLimit);
+BENCHMARK(BM_UBStreamFixedWindowSumming);
+BENCHMARK(BM_UBStreamSlidingWindowSumming);
 
 int main(int argc, char *argv[]) {
   std::unique_ptr<benchmark::MemoryManager> mm(new TestMemoryManager());

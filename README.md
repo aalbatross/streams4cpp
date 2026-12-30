@@ -20,6 +20,8 @@ Streams differ from collections in several ways:
 ## Documentation
 Refer [documentation](https://aalbatross.github.io/streams4cpp/doc/html/index.html) for detailed API review.
 
+See [the comparison with loops and C++ ranges](doc/Comparison.md) for when to use streams4cpp, and [the benchmarks](doc/Benchmark.md) for its performance.
+
 ## Illustrative Examples
 ### Word Count in a File
 Counting frequency of each word in the file.
@@ -128,6 +130,10 @@ for (const auto &employee : employees) {
 - git
 
 ### Installation Steps
+If you have not used conan before, create its default profile once:
+```commandline
+% conan profile detect
+```
 Run the following command to get the library installed:
 ```commandline
 % git clone https://github.com/aalbatross/streams4cpp.git

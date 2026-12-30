@@ -106,4 +106,96 @@ TEST(UBStreamTestFixture, MovingAverageTest) {
   EXPECT_THAT(elements, ::testing::ElementsAre(DoubleEq(161.95), DoubleEq(262.795), DoubleEq(361.96), DoubleEq(462.165), DoubleEq(561.065), DoubleEq(805.015), DoubleEq(1551.06)));
 }
 
+struct CountingSource final : public iterators::Iterator<int> {
+  bool hasNext() override {
+    ++read;
+    return true;
+  }
+  std::optional<int> next() override { return read; }
+  void reset() override { read = 0; }
+  int read = 0;
+};
+
+TEST(UBStreamTestFixture, EndlessSourceIsReadOnlyAsFarAsNeeded) {
+  auto source = std::make_shared<CountingSource>();
+  streams::UBStream<int> stream{std::shared_ptr<iterators::Iterator<int>>(source)};
+  auto even = stream.filter([](int element) { return element % 2 == 0; });
+
+  EXPECT_THAT(even.limit(3).toVector(), ::testing::ElementsAre(2, 4, 6));
+  EXPECT_EQ(source->read, 6);
+  EXPECT_THAT(even.limit(3).toVector(), ::testing::ElementsAre(2, 4, 6));
+  EXPECT_TRUE(stream.limit(0).toVector().empty());
+  EXPECT_EQ(source->read, 0);
+  EXPECT_THAT(stream.skip(5).limit(2).toVector(), ::testing::ElementsAre(6, 7));
+
+  EXPECT_EQ(even.head(), 2);
+  EXPECT_EQ(source->read, 2);
+  EXPECT_EQ(even.find([](int element) { return element > 9; }), 10);
+  EXPECT_TRUE(stream.anyMatch([](int element) { return element == 7; }));
+  EXPECT_FALSE(stream.allMatch([](int element) { return element < 7; }));
+  EXPECT_FALSE(stream.noneMatch([](int element) { return element == 7; }));
+
+  auto flattened = stream.fixed(3).flatten([](int element) { return element * 10; }).limit(4);
+  EXPECT_THAT(flattened.toVector(), ::testing::ElementsAre(10, 20, 30, 40));
+  EXPECT_EQ(source->read, 6);
+}
+
+TEST(UBStreamTestFixture, ElementsPassOneAtATime) {
+  std::vector data{1, 2};
+  std::vector<std::string> log;
+  streams::UBStream<int> stream(data.begin(), data.end());
+  stream.map([&log](int element) { log.emplace_back("map " + std::to_string(element)); return element; })
+      .forEach([&log](int element) { log.emplace_back("use " + std::to_string(element)); });
+  EXPECT_THAT(log, ::testing::ElementsAre("map 1", "use 1", "map 2", "use 2"));
+}
+
+TEST(UBStreamTestFixture, StringsAndEmptyResults) {
+  std::vector<std::string> data{"b", "c", "a", "c"};
+  const auto original = data;
+  streams::UBStream<std::string> stream(data.begin(), data.end());
+  EXPECT_EQ(stream.toVector(), original);
+  EXPECT_EQ(stream.max(), "c");
+  EXPECT_EQ(stream.min(), "a");
+  EXPECT_EQ(stream.tail(), "c");
+  auto windows = stream.sliding(3);
+  for (int i = 0; i < 2; i++) {
+    auto result = windows.toVector();
+    ASSERT_EQ(result.size(), 2);
+    EXPECT_THAT(result[0], ::testing::ElementsAre("b", "c", "a"));
+    EXPECT_THAT(result[1], ::testing::ElementsAre("c", "a", "c"));
+  }
+  EXPECT_EQ(data, original);
+
+  auto nothing = stream.filter([](const std::string &) { return false; });
+  EXPECT_FALSE(nothing.head().has_value());
+  EXPECT_FALSE(nothing.tail().has_value());
+  EXPECT_FALSE(nothing.max().has_value());
+  EXPECT_FALSE(nothing.min().has_value());
+}
+
+struct RepeatProcessor final : public streams::Processor {
+  void reset() override {}
+
+ protected:
+  void processImpl(const std::any &value) override {
+    dListener_->process(std::any_cast<int>(value));
+    dListener_->process(std::any_cast<int>(value));
+  }
+};
+
+TEST(UBStreamTestFixture, CustomProcessors) {
+  std::vector data{1, 2, 3};
+  auto source = std::make_shared<iterators::ListIterator<std::vector<int>::iterator>>(data.begin(), data.end());
+  auto name = [](int element) { return std::to_string(element); };
+  std::vector<std::shared_ptr<streams::Processor>> processors{
+      std::make_shared<RepeatProcessor>(),
+      std::make_shared<streams::SkipProcessor<int>>(1),
+      std::make_shared<streams::MapProcessor<decltype(name), int>>(std::move(name))};
+  streams::UBStream<std::string, int, int> stream(processors, source);
+  for (int i = 0; i < 2; i++) {
+    EXPECT_THAT(stream.toVector(), ::testing::ElementsAre("1", "2", "2", "3", "3"));
+    EXPECT_THAT(stream.map([](const std::string &element) { return element + "!"; }).limit(3).toVector(), ::testing::ElementsAre("1!", "2!", "2!"));
+  }
+}
+
 }// namespace aalbatross::utils::test

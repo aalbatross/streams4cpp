@@ -19,6 +19,9 @@ conan_cmake_install(PATH_OR_REFERENCE ${CMAKE_CURRENT_SOURCE_DIR}
                     REMOTE conancenter
                     SETTINGS ${settings})
 
+# conan writes the package files used by find_package to its output folder
+list(PREPEND CMAKE_PREFIX_PATH ${CMAKE_BINARY_DIR})
+
 
 file(GLOB_RECURSE ALL_SOURCE_FILES ${PROJECT_SOURCE_DIR}/aalbatross/utils/*.h)
 file(GLOB ALL_TEST_FILES ${PROJECT_SOURCE_DIR}/test/*.cpp)
@@ -96,6 +99,7 @@ add_library(${PROJECT_NAME} INTERFACE
         aalbatross/utils/collection/streamableunorderedmap.h
         aalbatross/utils/streams/collectors.h
         aalbatross/utils/streams/collector.h
+        aalbatross/utils/streams/grouptable.h
         aalbatross/utils/streams/processor.h
         aalbatross/utils/streams/ub_stream.h )
 

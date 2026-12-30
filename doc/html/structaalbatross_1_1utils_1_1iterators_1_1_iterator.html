@@ -107,8 +107,9 @@ Inheritance diagram for aalbatross::utils::iterators::Iterator&lt; T &gt;:</div>
  <div class="center">
   <img src="structaalbatross_1_1utils_1_1iterators_1_1_iterator.png" usemap="#aalbatross::utils::iterators::Iterator_3C_20T_20_3E_map" alt=""/>
   <map id="aalbatross::utils::iterators::Iterator_3C_20T_20_3E_map" name="aalbatross::utils::iterators::Iterator_3C_20T_20_3E_map">
-<area href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html" title="Concrete Class implementation of Iterator to iterate over a sequential list of elements." alt="aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;" shape="rect" coords="0,56,338,80"/>
-<area href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html" title="Concrete Class implementation of Iterator to iterate over a sequential list of elements." alt="aalbatross::utils::iterators::ListIteratorView&lt; Container, T &gt;" shape="rect" coords="348,56,686,80"/>
+<area href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html" alt="aalbatross::utils::iterators::ListIterator&lt; typename std::vector&lt; S &gt;::iterator &gt;" shape="rect" coords="0,56,434,80"/>
+<area href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html" title="Concrete Class implementation of Iterator to iterate over a sequential list of elements." alt="aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;" shape="rect" coords="444,56,878,80"/>
+<area href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html" title="Concrete Class implementation of Iterator to iterate over a sequential list of elements." alt="aalbatross::utils::iterators::ListIteratorView&lt; Container, T &gt;" shape="rect" coords="888,56,1322,80"/>
   </map>
 </div></div>
 <table class="memberdecls">
@@ -125,6 +126,21 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a4a531f8da968de6781189c0729424aa3"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a4a531f8da968de6781189c0729424aa3">reset</a> ()=0</td></tr>
 <tr class="memdesc:a4a531f8da968de6781189c0729424aa3"><td class="mdescLeft">&#160;</td><td class="mdescRight">reset the source to start from beginning again.  <br /></td></tr>
 <tr class="separator:a4a531f8da968de6781189c0729424aa3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a89b99741ed3b4c52c9a1d9a9329c55c2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a89b99741ed3b4c52c9a1d9a9329c55c2">visitRemaining</a> (<a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_visitor.html">Visitor</a>&lt; T &gt; &amp;visitor)</td></tr>
+<tr class="memdesc:a89b99741ed3b4c52c9a1d9a9329c55c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">pass the remaining elements to the visitor until it returns false. Elements after that are not consumed.  <br /></td></tr>
+<tr class="separator:a89b99741ed3b4c52c9a1d9a9329c55c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3b2239acd8ea3996701a5683955725ff"><td class="memItemLeft" align="right" valign="top">virtual std::vector&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a3b2239acd8ea3996701a5683955725ff">remaining</a> ()</td></tr>
+<tr class="memdesc:a3b2239acd8ea3996701a5683955725ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">consume the remaining elements and return copies of them. The iterator can still be reset.  <br /></td></tr>
+<tr class="separator:a3b2239acd8ea3996701a5683955725ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5d3ab792352fc1b84bdc3f2f4fac422a"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a5d3ab792352fc1b84bdc3f2f4fac422a">nextChunk</a> (std::vector&lt; T &gt; &amp;chunk, std::size_t max)</td></tr>
+<tr class="memdesc:a5d3ab792352fc1b84bdc3f2f4fac422a"><td class="mdescLeft">&#160;</td><td class="mdescRight">consume up to max elements, replacing the content of chunk with them.  <br /></td></tr>
+<tr class="separator:a5d3ab792352fc1b84bdc3f2f4fac422a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae4c7ff9d35df95abc93fa38006c22c6e"><td class="memItemLeft" align="right" valign="top">virtual std::pair&lt; const T *, std::size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#ae4c7ff9d35df95abc93fa38006c22c6e">remainingSpan</a> ()</td></tr>
+<tr class="memdesc:ae4c7ff9d35df95abc93fa38006c22c6e"><td class="mdescLeft">&#160;</td><td class="mdescRight">consume the remaining elements and return a view of them, if they are contiguous in memory. The view is valid as long as the underlying container is not modified.  <br /></td></tr>
+<tr class="separator:ae4c7ff9d35df95abc93fa38006c22c6e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a308b9498e0d06d2a8f0ecbf9306361b3"><td class="memItemLeft" align="right" valign="top">virtual std::vector&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a308b9498e0d06d2a8f0ecbf9306361b3">release</a> ()</td></tr>
+<tr class="memdesc:a308b9498e0d06d2a8f0ecbf9306361b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">consume the remaining elements, moving them out if the iterator owns them. The iterator must not be used afterwards.  <br /></td></tr>
+<tr class="separator:a308b9498e0d06d2a8f0ecbf9306361b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeb2502856689e439595b564f1d4f5e75"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#aeb2502856689e439595b564f1d4f5e75">forEachRemaining</a> (std::function&lt; void(T)&gt; consumer)</td></tr>
 <tr class="memdesc:aeb2502856689e439595b564f1d4f5e75"><td class="mdescLeft">&#160;</td><td class="mdescRight">iterate over each remaining element and apply consumer on them.  <br /></td></tr>
 <tr class="separator:aeb2502856689e439595b564f1d4f5e75"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -231,7 +247,7 @@ template&lt;typename T &gt; </div>
 <p>check if source or container has more element. </p>
 <dl class="section return"><dt>Returns</dt><dd>true if element exist else false </dd></dl>
 
-<p>Implemented in <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a6ce3fd66aafa782bf96cc28f169714cc">aalbatross::utils::iterators::ListIteratorView&lt; Container, T &gt;</a>, and <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a11a7f33d46ea841fff30acbef9fe2437">aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;</a>.</p>
+<p>Implemented in <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a6ce3fd66aafa782bf96cc28f169714cc">aalbatross::utils::iterators::ListIteratorView&lt; Container, T &gt;</a>, <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a11a7f33d46ea841fff30acbef9fe2437">aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;</a>, and <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a11a7f33d46ea841fff30acbef9fe2437">aalbatross::utils::iterators::ListIterator&lt; typename std::vector&lt; S &gt;::iterator &gt;</a>.</p>
 
 </div>
 </div>
@@ -263,7 +279,146 @@ template&lt;typename T &gt; </div>
 <p>next element </p>
 <dl class="section return"><dt>Returns</dt><dd>element </dd></dl>
 
-<p>Implemented in <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a88425409cd899009598a431e6518b5b6">aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;</a>, and <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a75d80931cd1de0663f3567cf51e3e318">aalbatross::utils::iterators::ListIteratorView&lt; Container, T &gt;</a>.</p>
+<p>Implemented in <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a88425409cd899009598a431e6518b5b6">aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;</a>, <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a88425409cd899009598a431e6518b5b6">aalbatross::utils::iterators::ListIterator&lt; typename std::vector&lt; S &gt;::iterator &gt;</a>, and <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a75d80931cd1de0663f3567cf51e3e318">aalbatross::utils::iterators::ListIteratorView&lt; Container, T &gt;</a>.</p>
+
+</div>
+</div>
+<a id="a5d3ab792352fc1b84bdc3f2f4fac422a" name="a5d3ab792352fc1b84bdc3f2f4fac422a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d3ab792352fc1b84bdc3f2f4fac422a">&#9670;&#160;</a></span>nextChunk()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">aalbatross::utils::iterators::Iterator</a>&lt; T &gt;::nextChunk </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; T &gt; &amp;&#160;</td>
+          <td class="paramname"><em>chunk</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>max</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>consume up to max elements, replacing the content of chunk with them. </p>
+<dl class="section return"><dt>Returns</dt><dd>false if there were no more elements </dd></dl>
+
+<p>Reimplemented in <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a9c8f6b55e520c10bdc6f4c997928d00f">aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;</a>, and <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a9c8f6b55e520c10bdc6f4c997928d00f">aalbatross::utils::iterators::ListIterator&lt; typename std::vector&lt; S &gt;::iterator &gt;</a>.</p>
+
+</div>
+</div>
+<a id="a308b9498e0d06d2a8f0ecbf9306361b3" name="a308b9498e0d06d2a8f0ecbf9306361b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a308b9498e0d06d2a8f0ecbf9306361b3">&#9670;&#160;</a></span>release()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; T &gt; <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">aalbatross::utils::iterators::Iterator</a>&lt; T &gt;::release </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>consume the remaining elements, moving them out if the iterator owns them. The iterator must not be used afterwards. </p>
+<dl class="section return"><dt>Returns</dt><dd>remaining elements in iteration order </dd></dl>
+
+<p>Reimplemented in <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a18dcd4ccdf82941770e419df70a496ab">aalbatross::utils::iterators::ListIteratorView&lt; Container, T &gt;</a>.</p>
+
+</div>
+</div>
+<a id="a3b2239acd8ea3996701a5683955725ff" name="a3b2239acd8ea3996701a5683955725ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b2239acd8ea3996701a5683955725ff">&#9670;&#160;</a></span>remaining()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; T &gt; <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">aalbatross::utils::iterators::Iterator</a>&lt; T &gt;::remaining </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>consume the remaining elements and return copies of them. The iterator can still be reset. </p>
+<dl class="section return"><dt>Returns</dt><dd>remaining elements in iteration order </dd></dl>
+
+<p>Reimplemented in <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a495c02a965a7be98d5fbe41e7f9375cc">aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;</a>, and <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a495c02a965a7be98d5fbe41e7f9375cc">aalbatross::utils::iterators::ListIterator&lt; typename std::vector&lt; S &gt;::iterator &gt;</a>.</p>
+
+</div>
+</div>
+<a id="ae4c7ff9d35df95abc93fa38006c22c6e" name="ae4c7ff9d35df95abc93fa38006c22c6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4c7ff9d35df95abc93fa38006c22c6e">&#9670;&#160;</a></span>remainingSpan()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::pair&lt; const T *, std::size_t &gt; <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">aalbatross::utils::iterators::Iterator</a>&lt; T &gt;::remainingSpan </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>consume the remaining elements and return a view of them, if they are contiguous in memory. The view is valid as long as the underlying container is not modified. </p>
+<dl class="section return"><dt>Returns</dt><dd>first element and count, or a null pointer with nothing consumed if there is no such view </dd></dl>
+
+<p>Reimplemented in <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a9f88ca627af6a3573b94578ac520cd73">aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;</a>, and <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a9f88ca627af6a3573b94578ac520cd73">aalbatross::utils::iterators::ListIterator&lt; typename std::vector&lt; S &gt;::iterator &gt;</a>.</p>
 
 </div>
 </div>
@@ -294,7 +449,39 @@ template&lt;typename T &gt; </div>
 
 <p>reset the source to start from beginning again. </p>
 
-<p>Implemented in <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a7081966ccfc53491d4c3abcfe0238a30">aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;</a>, and <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a7757b34781eda48c34fdb4a19cfbf30c">aalbatross::utils::iterators::ListIteratorView&lt; Container, T &gt;</a>.</p>
+<p>Implemented in <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a7081966ccfc53491d4c3abcfe0238a30">aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;</a>, <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a7081966ccfc53491d4c3abcfe0238a30">aalbatross::utils::iterators::ListIterator&lt; typename std::vector&lt; S &gt;::iterator &gt;</a>, and <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html#a7757b34781eda48c34fdb4a19cfbf30c">aalbatross::utils::iterators::ListIteratorView&lt; Container, T &gt;</a>.</p>
+
+</div>
+</div>
+<a id="a89b99741ed3b4c52c9a1d9a9329c55c2" name="a89b99741ed3b4c52c9a1d9a9329c55c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89b99741ed3b4c52c9a1d9a9329c55c2">&#9670;&#160;</a></span>visitRemaining()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">aalbatross::utils::iterators::Iterator</a>&lt; T &gt;::visitRemaining </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_visitor.html">Visitor</a>&lt; T &gt; &amp;&#160;</td>
+          <td class="paramname"><em>visitor</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>pass the remaining elements to the visitor until it returns false. Elements after that are not consumed. </p>
+
+<p>Reimplemented in <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a7071b806f19f774900683954180d992c">aalbatross::utils::iterators::ListIterator&lt; Iter, T &gt;</a>, and <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a7071b806f19f774900683954180d992c">aalbatross::utils::iterators::ListIterator&lt; typename std::vector&lt; S &gt;::iterator &gt;</a>.</p>
 
 </div>
 </div>

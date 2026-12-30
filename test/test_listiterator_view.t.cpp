@@ -1,3 +1,11 @@
+#include <array>
+#include <iterator>
+#include <list>
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+
 #include <aalbatross/utils/iterators/listiterator_view.h>
 
 #include <gmock/gmock.h>
@@ -178,6 +186,45 @@ TEST(ListIteratorViewFixture, ReturnEmptyListIterator) {
 
   EXPECT_THAT(out,
               ::testing::UnorderedElementsAre());
+}
+
+// the original is destroyed before the copy is used, so sharing its elements would be detected by a sanitizer
+template<typename Container>
+void expectIndependentCopies(Container data) {
+  using View = iterators::ListIteratorView<Container>;
+  const std::vector<typename Container::value_type> all(data.begin(), data.end());
+  const std::vector<typename Container::value_type> rest(std::next(all.begin()), all.end());
+
+  auto original = std::make_unique<View>(data);
+  ASSERT_TRUE(original->hasNext());
+  auto copied = std::make_unique<View>(*original);
+  Container other = data;
+  View copyAssigned(other);
+  copyAssigned = *original;
+  EXPECT_EQ(original->remaining(), rest);
+  original.reset();
+
+  // the position is copied too, and consuming one does not affect the other
+  EXPECT_EQ(copyAssigned.remaining(), rest);
+  View moved(std::move(*copied));
+  copied.reset();
+  EXPECT_EQ(moved.next(), all.front());
+  EXPECT_EQ(moved.remaining(), rest);
+  moved.reset();
+  EXPECT_EQ(moved.remaining(), all);
+
+  auto source = std::make_unique<View>(data);
+  View moveAssigned(other);
+  moveAssigned = std::move(*source);
+  source.reset();
+  EXPECT_EQ(moveAssigned.remaining(), all);
+}
+
+TEST(ListIteratorViewFixture, CopiesAndMovesAreIndependent) {
+  expectIndependentCopies(std::vector<int>{1, 2, 3});
+  expectIndependentCopies(std::array<int, 3>{1, 2, 3});
+  expectIndependentCopies(std::set<int>{1, 2, 3});
+  expectIndependentCopies(std::list<std::string>{"a", "b", "c"});
 }
 
 }// namespace aalbatross::utils::test

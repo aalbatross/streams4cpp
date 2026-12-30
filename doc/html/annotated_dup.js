@@ -15,7 +15,8 @@ var annotated_dup =
         [ "iterators", "namespaceaalbatross_1_1utils_1_1iterators.html", [
           [ "Iterator", "structaalbatross_1_1utils_1_1iterators_1_1_iterator.html", "structaalbatross_1_1utils_1_1iterators_1_1_iterator" ],
           [ "ListIterator", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator" ],
-          [ "ListIteratorView", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view" ]
+          [ "ListIteratorView", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view.html", "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator_view" ],
+          [ "Visitor", "structaalbatross_1_1utils_1_1iterators_1_1_visitor.html", "structaalbatross_1_1utils_1_1iterators_1_1_visitor" ]
         ] ],
         [ "streams", "namespaceaalbatross_1_1utils_1_1streams.html", [
           [ "Collector", "classaalbatross_1_1utils_1_1streams_1_1_collector.html", "classaalbatross_1_1utils_1_1streams_1_1_collector" ],
@@ -24,6 +25,7 @@ var annotated_dup =
           [ "FilterProcessor", "structaalbatross_1_1utils_1_1streams_1_1_filter_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_filter_processor" ],
           [ "FixedWindowProcessor", "structaalbatross_1_1utils_1_1streams_1_1_fixed_window_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_fixed_window_processor" ],
           [ "FlatMapProcessor", "structaalbatross_1_1utils_1_1streams_1_1_flat_map_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_flat_map_processor" ],
+          [ "GroupTable", "classaalbatross_1_1utils_1_1streams_1_1_group_table.html", "classaalbatross_1_1utils_1_1streams_1_1_group_table" ],
           [ "LimitProcessor", "structaalbatross_1_1utils_1_1streams_1_1_limit_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_limit_processor" ],
           [ "MapProcessor", "structaalbatross_1_1utils_1_1streams_1_1_map_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_map_processor" ],
           [ "Processor", "structaalbatross_1_1utils_1_1streams_1_1_processor.html", "structaalbatross_1_1utils_1_1streams_1_1_processor" ],

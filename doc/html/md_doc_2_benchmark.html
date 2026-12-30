@@ -93,12 +93,237 @@ $(document).ready(function(){initNavTree('md_doc_2_benchmark.html',''); initResi
   <div class="headertitle"><div class="title">Benchmarks</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md0"></a>stream4cpp benchmark is obtained using <a href="https://github.com/google/benchmark">Google Benchmark</a> suite.</p>
-<p>All the benchmark is executed on 1M data. </p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md0"></a>The streams4cpp benchmarks use the <a href="https://github.com/google/benchmark">Google Benchmark</a> suite. Every benchmark processes 1 million elements per iteration. The source is <a href="https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_collectors.b.cpp">benchmark_collectors.b.cpp</a>. See <a class="el" href="md_doc_2_comparison.html">Comparison</a> for how streams4cpp performs next to loops and C++ ranges.</p>
 <h1><a class="anchor" id="autotoc_md1"></a>
+Environment</h1>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone"></th><th class="markdownTableHeadNone"></th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">CPU   </td><td class="markdownTableBodyNone">Apple M4 Pro    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">OS   </td><td class="markdownTableBodyNone">macOS 27.3.1    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Compiler   </td><td class="markdownTableBodyNone">Apple clang 21.0.0, C++17, Release build    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Google Benchmark   </td><td class="markdownTableBodyNone">1.7.1    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Date   </td><td class="markdownTableBodyNone">2026-12-30   </td></tr>
+</table>
+<h1><a class="anchor" id="autotoc_md2"></a>
 Collectors Benchmark Results</h1>
-<p><img src="benchmark.png" alt="" class="inline" title="Benchmark"/>     </p>
-</div></div><!-- contents -->
+<p>Times are CPU time per iteration, as the median of 5 runs. Lower is better.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Benchmark   </th><th class="markdownTableHeadNone">Operation   </th><th class="markdownTableHeadRight">Time (ms)   </th><th class="markdownTableHeadRight">Elements per second    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamGroupByOnSingleColumn</code>   </td><td class="markdownTableBodyNone"><code>groupingBy</code>, 10 keys   </td><td class="markdownTableBodyRight">2.46   </td><td class="markdownTableBodyRight">406M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamGroupByCascadingWithDuplicates</code>   </td><td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 10 keys   </td><td class="markdownTableBodyRight">1.13   </td><td class="markdownTableBodyRight">882M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamGroupByCascadingWithNoDuplicates</code>   </td><td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 1M unique keys   </td><td class="markdownTableBodyRight">17.55   </td><td class="markdownTableBodyRight">57M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamGroupByCascadingWithNoDuplicatesShuffled</code>   </td><td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 1M unique keys, shuffled   </td><td class="markdownTableBodyRight">24.37   </td><td class="markdownTableBodyRight">41M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamPartitionByCascadingWithDuplicates</code>   </td><td class="markdownTableBodyNone"><code>partitioningBy</code> + <code>averaging</code>, 10 distinct values   </td><td class="markdownTableBodyRight">0.545   </td><td class="markdownTableBodyRight">1,834M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamPartitionByCascadingWithNoDuplicates</code>   </td><td class="markdownTableBodyNone"><code>partitioningBy</code> + <code>averaging</code>, 1M distinct values   </td><td class="markdownTableBodyRight">0.546   </td><td class="markdownTableBodyRight">1,832M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamJoiningString</code>   </td><td class="markdownTableBodyNone"><code>joining</code>   </td><td class="markdownTableBodyRight">6.15   </td><td class="markdownTableBodyRight">162M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamCounting</code>   </td><td class="markdownTableBodyNone"><code>counting</code>   </td><td class="markdownTableBodyRight">&lt; 0.001   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamSumming</code>   </td><td class="markdownTableBodyNone"><code>summingLong</code>   </td><td class="markdownTableBodyRight">0.070   </td><td class="markdownTableBodyRight">14,266M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamAveraging</code>   </td><td class="markdownTableBodyNone"><code>averaging</code>   </td><td class="markdownTableBodyRight">0.509   </td><td class="markdownTableBodyRight">1,964M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamToVector</code>   </td><td class="markdownTableBodyNone"><code>toVector</code>   </td><td class="markdownTableBodyRight">0.094   </td><td class="markdownTableBodyRight">10,636M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamToSet</code>   </td><td class="markdownTableBodyNone"><code>toSet</code>, 1,000 distinct values   </td><td class="markdownTableBodyRight">2.20   </td><td class="markdownTableBodyRight">454M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamToSetShuffled</code>   </td><td class="markdownTableBodyNone"><code>toSet</code>, 1,000 distinct values, shuffled   </td><td class="markdownTableBodyRight">25.47   </td><td class="markdownTableBodyRight">39M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamToList</code>   </td><td class="markdownTableBodyNone"><code>toList</code>   </td><td class="markdownTableBodyRight">9.87   </td><td class="markdownTableBodyRight">101M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamMapFilterMapSumming</code>   </td><td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, <code>summingLong</code>   </td><td class="markdownTableBodyRight">0.584   </td><td class="markdownTableBodyRight">1,713M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamMapFilterToVector</code>   </td><td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">0.633   </td><td class="markdownTableBodyRight">1,581M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamFilterShuffledCounting</code>   </td><td class="markdownTableBodyNone"><code>filter</code> keeping a random half, <code>counting</code>   </td><td class="markdownTableBodyRight">0.348   </td><td class="markdownTableBodyRight">2,870M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamMapFilterStringJoining</code>   </td><td class="markdownTableBodyNone"><code>map</code> to string, <code>filter</code>, <code>joining</code>   </td><td class="markdownTableBodyRight">13.08   </td><td class="markdownTableBodyRight">76M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamMapLimit</code>   </td><td class="markdownTableBodyNone"><code>map</code>, <code>limit(10)</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">0.001   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamMapFilterHead</code>   </td><td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>head</code>   </td><td class="markdownTableBodyRight">0.001   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamFindHalfway</code>   </td><td class="markdownTableBodyNone"><code>find</code>, match halfway   </td><td class="markdownTableBodyRight">0.115   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamAnyMatchWithoutMatch</code>   </td><td class="markdownTableBodyNone"><code>anyMatch</code>, no match   </td><td class="markdownTableBodyRight">0.344   </td><td class="markdownTableBodyRight">2,905M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamAllMatchFailingFirst</code>   </td><td class="markdownTableBodyNone"><code>allMatch</code>, first element fails   </td><td class="markdownTableBodyRight">&lt; 0.001   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamTail</code>   </td><td class="markdownTableBodyNone"><code>tail</code>   </td><td class="markdownTableBodyRight">0.098   </td><td class="markdownTableBodyRight">10,235M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_StreamMax</code>   </td><td class="markdownTableBodyNone"><code>max</code>   </td><td class="markdownTableBodyRight">0.215   </td><td class="markdownTableBodyRight">4,650M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_StreamMin</code>   </td><td class="markdownTableBodyNone"><code>min</code>   </td><td class="markdownTableBodyRight">0.216   </td><td class="markdownTableBodyRight">4,627M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_UBStreamToVector</code>   </td><td class="markdownTableBodyNone"><code>UBStream</code>: <code>toVector</code>   </td><td class="markdownTableBodyRight">2.75   </td><td class="markdownTableBodyRight">363M    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_UBStreamMapFilterMapSumming</code>   </td><td class="markdownTableBodyNone"><code>UBStream</code>: <code>map</code>, <code>filter</code>, <code>map</code>, <code>summingLong</code>   </td><td class="markdownTableBodyRight">5.28   </td><td class="markdownTableBodyRight">189M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_UBStreamMapLimit</code>   </td><td class="markdownTableBodyNone"><code>UBStream</code>: <code>map</code>, <code>limit(10)</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">&lt; 0.001   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>BM_UBStreamFixedWindowSumming</code>   </td><td class="markdownTableBodyNone"><code>UBStream</code>: <code>fixed(10)</code>, <code>map</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">2.13   </td><td class="markdownTableBodyRight">470M    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>BM_UBStreamSlidingWindowSumming</code>   </td><td class="markdownTableBodyNone"><code>UBStream</code>: <code>sliding(10)</code>, <code>map</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">6.15   </td><td class="markdownTableBodyRight">163M   </td></tr>
+</table>
+<p><code>counting</code> has no meaningful throughput: for a <code>std::vector</code> source the compiler can work out the count without visiting the elements. The operations that stop reading the source early have none either.</p>
+<h1><a class="anchor" id="autotoc_md3"></a>
+Improvement Over the Previous Implementation</h1>
+<p>The previous implementation is the library as of commit <code>e604b8e</code>. Both versions were run alternately on the machine above.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Operation   </th><th class="markdownTableHeadRight">Before (ms)   </th><th class="markdownTableHeadRight">After (ms)   </th><th class="markdownTableHeadRight">Speedup    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>groupingBy</code>, 10 keys   </td><td class="markdownTableBodyRight">10.08   </td><td class="markdownTableBodyRight">2.46   </td><td class="markdownTableBodyRight">4.1x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 10 keys   </td><td class="markdownTableBodyRight">10.97   </td><td class="markdownTableBodyRight">1.13   </td><td class="markdownTableBodyRight">9.7x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 1M unique keys   </td><td class="markdownTableBodyRight">65.24   </td><td class="markdownTableBodyRight">17.55   </td><td class="markdownTableBodyRight">3.7x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 1M unique keys, shuffled   </td><td class="markdownTableBodyRight">190.34   </td><td class="markdownTableBodyRight">24.37   </td><td class="markdownTableBodyRight">7.8x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>partitioningBy</code> + <code>averaging</code>, 10 distinct values   </td><td class="markdownTableBodyRight">10.12   </td><td class="markdownTableBodyRight">0.545   </td><td class="markdownTableBodyRight">18.6x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>partitioningBy</code> + <code>averaging</code>, 1M distinct values   </td><td class="markdownTableBodyRight">10.16   </td><td class="markdownTableBodyRight">0.546   </td><td class="markdownTableBodyRight">18.6x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>joining</code>   </td><td class="markdownTableBodyRight">23.97   </td><td class="markdownTableBodyRight">6.15   </td><td class="markdownTableBodyRight">3.9x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>counting</code>   </td><td class="markdownTableBodyRight">5.61   </td><td class="markdownTableBodyRight">&lt; 0.001   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>summingLong</code>   </td><td class="markdownTableBodyRight">5.34   </td><td class="markdownTableBodyRight">0.070   </td><td class="markdownTableBodyRight">76.2x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>averaging</code>   </td><td class="markdownTableBodyRight">6.21   </td><td class="markdownTableBodyRight">0.509   </td><td class="markdownTableBodyRight">12.2x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>toVector</code>   </td><td class="markdownTableBodyRight">4.88   </td><td class="markdownTableBodyRight">0.094   </td><td class="markdownTableBodyRight">51.9x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>toSet</code>, 1,000 distinct values   </td><td class="markdownTableBodyRight">8.93   </td><td class="markdownTableBodyRight">2.20   </td><td class="markdownTableBodyRight">4.1x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>toSet</code>, 1,000 distinct values, shuffled   </td><td class="markdownTableBodyRight">29.38   </td><td class="markdownTableBodyRight">25.47   </td><td class="markdownTableBodyRight">1.2x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>toList</code>   </td><td class="markdownTableBodyRight">13.19   </td><td class="markdownTableBodyRight">9.87   </td><td class="markdownTableBodyRight">1.3x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, <code>summingLong</code>   </td><td class="markdownTableBodyRight">14.01   </td><td class="markdownTableBodyRight">0.584   </td><td class="markdownTableBodyRight">24.0x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">12.54   </td><td class="markdownTableBodyRight">0.633   </td><td class="markdownTableBodyRight">19.8x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>filter</code> keeping a random half, <code>counting</code>   </td><td class="markdownTableBodyRight">9.76   </td><td class="markdownTableBodyRight">0.348   </td><td class="markdownTableBodyRight">28.0x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code> to string, <code>filter</code>, <code>joining</code>   </td><td class="markdownTableBodyRight">35.49   </td><td class="markdownTableBodyRight">13.08   </td><td class="markdownTableBodyRight">2.7x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code>, <code>limit(10)</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">6.43   </td><td class="markdownTableBodyRight">0.001   </td><td class="markdownTableBodyRight">5925.9x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>head</code>   </td><td class="markdownTableBodyRight">10.54   </td><td class="markdownTableBodyRight">0.001   </td><td class="markdownTableBodyRight">9573.5x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>find</code>, match halfway   </td><td class="markdownTableBodyRight">5.25   </td><td class="markdownTableBodyRight">0.115   </td><td class="markdownTableBodyRight">45.6x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>anyMatch</code>, no match   </td><td class="markdownTableBodyRight">5.64   </td><td class="markdownTableBodyRight">0.344   </td><td class="markdownTableBodyRight">16.4x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>allMatch</code>, first element fails   </td><td class="markdownTableBodyRight">4.92   </td><td class="markdownTableBodyRight">&lt; 0.001   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>tail</code>   </td><td class="markdownTableBodyRight">4.86   </td><td class="markdownTableBodyRight">0.098   </td><td class="markdownTableBodyRight">49.8x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>max</code>   </td><td class="markdownTableBodyRight">5.44   </td><td class="markdownTableBodyRight">0.215   </td><td class="markdownTableBodyRight">25.3x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>min</code>   </td><td class="markdownTableBodyRight">5.39   </td><td class="markdownTableBodyRight">0.216   </td><td class="markdownTableBodyRight">24.9x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>UBStream</code>: <code>toVector</code>   </td><td class="markdownTableBodyRight">3.59   </td><td class="markdownTableBodyRight">2.75   </td><td class="markdownTableBodyRight">1.3x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>UBStream</code>: <code>map</code>, <code>filter</code>, <code>map</code>, <code>summingLong</code>   </td><td class="markdownTableBodyRight">13.08   </td><td class="markdownTableBodyRight">5.28   </td><td class="markdownTableBodyRight">2.5x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>UBStream</code>: <code>map</code>, <code>limit(10)</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">5.90   </td><td class="markdownTableBodyRight">&lt; 0.001   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>UBStream</code>: <code>fixed(10)</code>, <code>map</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">15.31   </td><td class="markdownTableBodyRight">2.13   </td><td class="markdownTableBodyRight">7.2x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>UBStream</code>: <code>sliding(10)</code>, <code>map</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">114.12   </td><td class="markdownTableBodyRight">6.15   </td><td class="markdownTableBodyRight">18.6x   </td></tr>
+</table>
+<p>All sources here are vectors. Without intermediate operations <code>collect</code> reads them in place. <code>map</code>, <code>filter</code>, <code>limit</code> and <code>skip</code> pass small chunks of elements down the chain, while <code>sorted</code>, <code>distinct</code> and <code>reverse</code> need all elements first. <code>UBStream</code> is meant for sources without an end, so it passes on every element as soon as it is read instead of waiting for a chunk to fill.</p>
+<h1><a class="anchor" id="autotoc_md4"></a>
+Results on Linux With GCC</h1>
+<p>The same comparison on an Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 3 runs. The previous implementation does not compile there without adding a missing <code>#include &lt;optional&gt;</code>, which was done for this comparison.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Operation   </th><th class="markdownTableHeadRight">Before (ms)   </th><th class="markdownTableHeadRight">After (ms)   </th><th class="markdownTableHeadRight">Speedup    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>groupingBy</code>, 10 keys   </td><td class="markdownTableBodyRight">74.97   </td><td class="markdownTableBodyRight">5.08   </td><td class="markdownTableBodyRight">14.8x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 10 keys   </td><td class="markdownTableBodyRight">62.37   </td><td class="markdownTableBodyRight">4.01   </td><td class="markdownTableBodyRight">15.5x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 1M unique keys   </td><td class="markdownTableBodyRight">323.19   </td><td class="markdownTableBodyRight">129.84   </td><td class="markdownTableBodyRight">2.5x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>groupingBy</code> + <code>averaging</code>, 1M unique keys, shuffled   </td><td class="markdownTableBodyRight">477.15   </td><td class="markdownTableBodyRight">106.81   </td><td class="markdownTableBodyRight">4.5x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>partitioningBy</code> + <code>averaging</code>, 10 distinct values   </td><td class="markdownTableBodyRight">43.90   </td><td class="markdownTableBodyRight">1.64   </td><td class="markdownTableBodyRight">26.8x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>partitioningBy</code> + <code>averaging</code>, 1M distinct values   </td><td class="markdownTableBodyRight">40.06   </td><td class="markdownTableBodyRight">1.65   </td><td class="markdownTableBodyRight">24.4x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>joining</code>   </td><td class="markdownTableBodyRight">86.67   </td><td class="markdownTableBodyRight">13.29   </td><td class="markdownTableBodyRight">6.5x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>counting</code>   </td><td class="markdownTableBodyRight">16.65   </td><td class="markdownTableBodyRight">&lt; 0.001   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>summingLong</code>   </td><td class="markdownTableBodyRight">17.92   </td><td class="markdownTableBodyRight">0.353   </td><td class="markdownTableBodyRight">50.8x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>averaging</code>   </td><td class="markdownTableBodyRight">19.27   </td><td class="markdownTableBodyRight">1.23   </td><td class="markdownTableBodyRight">15.6x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>toVector</code>   </td><td class="markdownTableBodyRight">16.03   </td><td class="markdownTableBodyRight">0.633   </td><td class="markdownTableBodyRight">25.3x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>toSet</code>, 1,000 distinct values   </td><td class="markdownTableBodyRight">44.07   </td><td class="markdownTableBodyRight">6.61   </td><td class="markdownTableBodyRight">6.7x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>toSet</code>, 1,000 distinct values, shuffled   </td><td class="markdownTableBodyRight">66.63   </td><td class="markdownTableBodyRight">41.56   </td><td class="markdownTableBodyRight">1.6x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>toList</code>   </td><td class="markdownTableBodyRight">51.95   </td><td class="markdownTableBodyRight">40.10   </td><td class="markdownTableBodyRight">1.3x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, <code>summingLong</code>   </td><td class="markdownTableBodyRight">38.95   </td><td class="markdownTableBodyRight">2.06   </td><td class="markdownTableBodyRight">18.9x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">32.93   </td><td class="markdownTableBodyRight">2.14   </td><td class="markdownTableBodyRight">15.4x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>filter</code> keeping a random half, <code>counting</code>   </td><td class="markdownTableBodyRight">24.76   </td><td class="markdownTableBodyRight">1.31   </td><td class="markdownTableBodyRight">18.8x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code> to string, <code>filter</code>, <code>joining</code>   </td><td class="markdownTableBodyRight">232.98   </td><td class="markdownTableBodyRight">33.42   </td><td class="markdownTableBodyRight">7.0x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code>, <code>limit(10)</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">20.03   </td><td class="markdownTableBodyRight">0.003   </td><td class="markdownTableBodyRight">7417.8x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>head</code>   </td><td class="markdownTableBodyRight">35.48   </td><td class="markdownTableBodyRight">0.004   </td><td class="markdownTableBodyRight">8064.8x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>find</code>, match halfway   </td><td class="markdownTableBodyRight">16.89   </td><td class="markdownTableBodyRight">0.402   </td><td class="markdownTableBodyRight">42.0x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>anyMatch</code>, no match   </td><td class="markdownTableBodyRight">18.34   </td><td class="markdownTableBodyRight">0.734   </td><td class="markdownTableBodyRight">25.0x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>allMatch</code>, first element fails   </td><td class="markdownTableBodyRight">16.21   </td><td class="markdownTableBodyRight">&lt; 0.001   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>tail</code>   </td><td class="markdownTableBodyRight">15.81   </td><td class="markdownTableBodyRight">0.377   </td><td class="markdownTableBodyRight">42.0x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>max</code>   </td><td class="markdownTableBodyRight">16.72   </td><td class="markdownTableBodyRight">1.00   </td><td class="markdownTableBodyRight">16.7x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>min</code>   </td><td class="markdownTableBodyRight">16.63   </td><td class="markdownTableBodyRight">1.27   </td><td class="markdownTableBodyRight">13.1x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>UBStream</code>: <code>toVector</code>   </td><td class="markdownTableBodyRight">14.29   </td><td class="markdownTableBodyRight">2.82   </td><td class="markdownTableBodyRight">5.1x    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>UBStream</code>: <code>map</code>, <code>filter</code>, <code>map</code>, <code>summingLong</code>   </td><td class="markdownTableBodyRight">34.66   </td><td class="markdownTableBodyRight">10.42   </td><td class="markdownTableBodyRight">3.3x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>UBStream</code>: <code>map</code>, <code>limit(10)</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">19.29   </td><td class="markdownTableBodyRight">&lt; 0.001   </td><td class="markdownTableBodyRight">n/a    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>UBStream</code>: <code>fixed(10)</code>, <code>map</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">30.91   </td><td class="markdownTableBodyRight">5.26   </td><td class="markdownTableBodyRight">5.9x    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>UBStream</code>: <code>sliding(10)</code>, <code>map</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">170.70   </td><td class="markdownTableBodyRight">12.40   </td><td class="markdownTableBodyRight">13.8x   </td></tr>
+</table>
+<h1><a class="anchor" id="autotoc_md5"></a>
+Running the Benchmarks</h1>
+<p>Configure a Release build as described in the <a class="el" href="index.html#md__r_e_a_d_m_e">README</a>, then run: </p><div class="fragment"><div class="line">% cmake --build release/. --target streams4cpp.b</div>
+<div class="line">% ./release/benchmark/streams4cpp.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true</div>
+</div><!-- fragment --> </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->
 <!-- start footer part -->
