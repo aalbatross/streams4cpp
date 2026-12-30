@@ -102,7 +102,8 @@ struct Stream {
    * With sorted, distinct and reverse only the operations before the first of them run in parallel.
    *
    * Functions passed to map, filter, reduce, find and the match operations are called from several threads at the same time, so they must not modify shared data without synchronization.
-   * The functions passed to forEach, sorted and collect are only called by the calling thread.
+   * The same goes for the functions given to Collectors, and to a Collector that can combine its result containers.
+   * The functions passed to forEach and sorted are only called by the calling thread.
    * If functions throw, the calling thread receives the exception from the earliest part of the source that failed.
    * Distributing the work takes time: this helps with many elements or slow functions, and makes short computations slower.
    * @param threads maximum number of threads to use including the calling one, 0 to use what the hardware supports, 1 to process sequentially.
@@ -410,9 +411,21 @@ struct Stream {
   template<typename Supplier, typename Accumulator, typename Finisher>
   auto collect(Collector<Supplier, Accumulator, Finisher> &&collector) {
     using State = std::decay_t<std::invoke_result_t<const Supplier &>>;
+    dSource_->reset();
+    if constexpr (IsCombining<Accumulator>::value) {
+      if (auto partials = mapSlices<State>([&](iterators::Iterator<S> &slice) { return accumulateSlice<State>(slice, collector); })) {
+        const auto accumulator = collector.accumulator();
+        State &container = *partials->front();
+        for (size_t i = 1; i < partials->size(); i++) {
+          auto &later = (*partials)[i];
+          accumulator.combine(container, std::move(*later));
+          later.reset();
+        }
+        return collector.finisher()(container);
+      }
+    }
     if constexpr (std::is_same_v<T, S> && std::is_invocable_v<const Accumulator &, State &, const T &>) {
       if (!dStage_) {
-        dSource_->reset();
         if (const auto [first, count] = dSource_->remainingSpan(); first != nullptr) {
           return collector.apply(first, first + count);
         }
@@ -420,7 +433,6 @@ struct Stream {
     }
     const auto accumulate = collector.accumulator();
     auto container = collector.supplier()();
-    dSource_->reset();
     runInOrder([&](std::vector<T> &chunk) {
       for (auto &&element : chunk) {
         accumulate(container, element);
@@ -675,25 +687,13 @@ struct Stream {
     return runSlices(source, threads, prepare, [&](size_t index, iterators::Iterator<S> &slice, const auto &isNeeded) {
              std::vector<T> elements;
              run(slice, [&](std::vector<T> &chunk) {
-               append(elements, chunk);
+               detail::append(elements, chunk);
                return isNeeded();
              });
              partials[index] = std::move(elements);
              return true;
            })
         .has_value();
-  }
-
-  static void append(std::vector<T> &result, std::vector<T> &chunk) {
-    if (result.capacity() == 0) {
-      result.swap(chunk);
-    } else if constexpr (std::is_trivially_copyable_v<T> && std::is_copy_assignable_v<T>) {
-      result.insert(result.end(), chunk.begin(), chunk.end());
-    } else {
-      for (auto &&element : chunk) {
-        result.emplace_back(std::move(element));
-      }
-    }
   }
 
   std::vector<T> elementsOf(iterators::Iterator<S> &source, size_t threads) const {
@@ -710,16 +710,47 @@ struct Stream {
       }
       result.reserve(total);
       for (auto &partial : partials) {
-        append(result, partial);
+        detail::append(result, partial);
         partial = std::vector<T>();
       }
       return result;
     }
     run(source, threads, [&](std::vector<T> &chunk) {
-      append(result, chunk);
+      detail::append(result, chunk);
       return true;
     });
     return result;
+  }
+
+  // Reading in place and in chunks are separate functions, and both fill a local container before returning it.
+  // Otherwise compilers cannot tell who else may access the container, and generate slower code.
+  template<typename State, typename Supplier, typename Accumulator, typename Finisher>
+  std::optional<State> accumulateSlice(iterators::Iterator<S> &slice, const Collector<Supplier, Accumulator, Finisher> &collector) const {
+    if constexpr (std::is_same_v<T, S> && std::is_invocable_v<const Accumulator &, State &, const T &>) {
+      if (!dStage_) {
+        const std::pair<const T *, size_t> span = slice.remainingSpan();
+        const auto accumulate = collector.accumulator();
+        State container = collector.supplier()();
+        for (const T *element = span.first; element != span.first + span.second; ++element) {
+          accumulate(container, *element);
+        }
+        return std::optional<State>(std::move(container));
+      }
+    }
+    return accumulateChunks<State>(slice, collector);
+  }
+
+  template<typename State, typename Supplier, typename Accumulator, typename Finisher>
+  std::optional<State> accumulateChunks(iterators::Iterator<S> &source, const Collector<Supplier, Accumulator, Finisher> &collector) const {
+    const auto accumulate = collector.accumulator();
+    State container = collector.supplier()();
+    run(source, [&](std::vector<T> &chunk) {
+      for (auto &&element : chunk) {
+        accumulate(container, element);
+      }
+      return true;
+    });
+    return std::optional<State>(std::move(container));
   }
 
   /// First element that no other element is better than.

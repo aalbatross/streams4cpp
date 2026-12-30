@@ -1,3 +1,4 @@
+#include "aalbatross/utils/streams/collectors.h"
 #include "aalbatross/utils/streams/stream.h"
 #include "aalbatross/utils/streams/threadpool.h"
 
@@ -8,6 +9,7 @@
 #include <string>
 #include <vector>
 
+using aalbatross::utils::streams::Collectors;
 using aalbatross::utils::streams::Stream;
 using aalbatross::utils::streams::ThreadPool;
 
@@ -26,6 +28,14 @@ const auto slowVector = [](auto stream) { return stream.map(slow).filter([](doub
 const auto cheapSum = [](auto stream) { return stream.map([](int x) { return static_cast<std::int64_t>(x) * 3; }).filter([](std::int64_t x) { return x % 2 == 0; }).sum(); };
 const auto strings = [](auto stream) { return stream.map([](int x) { return std::to_string(x); }).toVector(); };
 const auto findLate = [](auto stream) { return stream.map(slow).find([last = slow(900000)](double x) { return x >= last; }); };
+
+const auto collectAverage = [](auto stream) { return stream.collect(Collectors::averaging([](int x) { return x; })); };
+const auto collectSlowSum = [](auto stream) { return stream.collect(Collectors::summingDouble(slow)); };
+const auto collectJoined = [](auto stream) { return stream.map([](int x) { return std::to_string(x); }).collect(Collectors::joining(",")); };
+const auto collectSet = [](auto stream) { return stream.map([](int x) { return x % 1000; }).collect(Collectors::toSet<int>()); };
+const auto collectFewGroups = [](auto stream) { return stream.collect(Collectors::groupingBy<int>([](int x) { return x % 10; }, Collectors::averaging([](int x) { return x; }))); };
+const auto collectGroupsOfElements = [](auto stream) { return stream.collect(Collectors::groupingBy<int>([](int x) { return x % 10; })); };
+const auto collectManyGroups = [](auto stream) { return stream.collect(Collectors::groupingBy<int>([](int x) { return x; }, Collectors::averaging([](int x) { return x; }))); };
 
 /// Arguments: number of elements, threads. 0 threads leaves out the call to parallel().
 template<typename Operation>
@@ -63,5 +73,12 @@ BENCHMARK_CAPTURE(run, slow_vector, slowVector)->Apply(threadCounts);
 BENCHMARK_CAPTURE(run, strings, strings)->Apply(threadCounts);
 BENCHMARK_CAPTURE(run, find_at_90_percent, findLate)->Apply(threadCounts);
 BENCHMARK_CAPTURE(run, cheap_sum, cheapSum)->Apply(threadCounts);
+BENCHMARK_CAPTURE(run, collect_average, collectAverage)->Apply(threadCounts);
+BENCHMARK_CAPTURE(run, collect_slow_sum, collectSlowSum)->Apply(threadCounts);
+BENCHMARK_CAPTURE(run, collect_joined, collectJoined)->Apply(threadCounts);
+BENCHMARK_CAPTURE(run, collect_set, collectSet)->Apply(threadCounts);
+BENCHMARK_CAPTURE(run, collect_10_groups, collectFewGroups)->Apply(threadCounts);
+BENCHMARK_CAPTURE(run, collect_10_groups_of_elements, collectGroupsOfElements)->Apply(threadCounts);
+BENCHMARK_CAPTURE(run, collect_1M_groups, collectManyGroups)->Apply(threadCounts);
 BENCHMARK_CAPTURE(run, slow_sum_sizes, slowSum)->Apply(sizes);
 BENCHMARK_CAPTURE(run, cheap_sum_sizes, cheapSum)->Apply(sizes);

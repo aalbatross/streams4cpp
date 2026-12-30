@@ -257,3 +257,97 @@ TEST(ThreadPool, reportsTheLowestIndexToRunningTasks) {
   }));
   EXPECT_FALSE(stillNeeded);
 }
+
+TEST_P(ParallelStreamTest, everyCollector) {
+  // once in place and once after an operation
+  const auto collect = [this](const auto &makeCollector) {
+    compare([&](auto stream) { return stream.collect(makeCollector()); });
+    compare([&](auto stream) { return stream.map([](int x) { return (x * 7919) % 1009; }).collect(makeCollector()); });
+  };
+  const auto lastDigit = [](int x) { return x % 10; };
+  const auto toLong = [](int x) { return static_cast<long>(x); };
+  const auto less = [](int a, int b) { return a / 5 < b / 5; };// many elements are equal: the first has to win
+  const auto text = [](int x) { return std::to_string(x); };
+
+  collect([&] { return Collectors::counting(); });
+  collect([&] { return Collectors::summingLong(toLong); });
+  collect([&] { return Collectors::summingDouble(toLong); });
+  collect([&] { return Collectors::minBy<int>(less); });
+  collect([&] { return Collectors::maxBy<int>(less); });
+  collect([&] { return Collectors::reducing<int>([](int a, int b) { return std::max(a, b); }); });
+  collect([&] { return Collectors::reducing<int>(100, [](int a, int b) { return static_cast<int>(static_cast<unsigned>(a) + static_cast<unsigned>(b)); }); });
+  collect([&] { return Collectors::toVector<int>(); });
+  collect([&] { return Collectors::toSet<int>(); });
+  collect([&] { return Collectors::toContainer(std::list<int>{-1, -2}); });
+  collect([&] { return Collectors::toMap<int>(lastDigit, text); });
+  collect([&] { return Collectors::toMap<int>(lastDigit, toLong, [](long a, long b) { return a + b; }); });
+  collect([&] { return Collectors::mapping(text, Collectors::joining(", ", "[", "]")); });
+  collect([&] { return Collectors::collectingAndThen(Collectors::counting(), [](size_t count) { return count * 2; }); });
+  collect([&] { return Collectors::groupingBy<int>(lastDigit); });
+  collect([&] { return Collectors::groupingBy<int>([](int x) { return x; }); });
+  collect([&] { return Collectors::groupingByOrdered<int>(lastDigit); });
+  collect([&] { return Collectors::groupingBy<int>(lastDigit, Collectors::mapping(text, Collectors::joining(",", "<", ">"))); });
+  collect([&] { return Collectors::groupingByOrdered<int>(lastDigit, Collectors::groupingBy<int>([](int x) { return x % 3; }, Collectors::counting())); });
+  collect([&] { return Collectors::groupingBy<int>(lastDigit, Collectors::toContainer(std::list<int>{-1})); });
+  collect([&] { return Collectors::partitioningBy<int>([](int x) { return x > 500; }); });
+  collect([&] { return Collectors::partitioningBy<int>([](int x) { return x > 500; }, Collectors::toSet<int>()); });
+  collect([&] { return Collectors::partitioningBy<int>([](int x) { return x > 500; }, Collectors::toContainer(std::list<int>{-1})); });
+}
+
+TEST_P(ParallelStreamTest, averaging) {
+  if (!input.empty()) {
+    compare([](auto stream) { return stream.collect(Collectors::averaging([](int x) { return x; })); });
+    compare([](auto stream) { return stream.collect(Collectors::groupingBy<int>([](int x) { return x % 10; }, Collectors::averaging())); });
+  }
+}
+
+TEST(ParallelStream, collectorsUseSeveralThreads) {
+  auto input = numbers(100);
+  Meeting plain(3);
+  Stream<int>(input.begin(), input.end()).parallel(3).collect(Collectors::summingLong([&](int x) { plain.meet(); return x; }));
+  EXPECT_EQ(plain.threads(), 3);
+  Meeting nested(3);
+  Stream<int>(input.begin(), input.end()).parallel(3).collect(Collectors::groupingBy<int>([&](int x) { nested.meet(); return x % 2; }, Collectors::mapping([](int x) { return x; }, Collectors::collectingAndThen(Collectors::counting(), [](size_t count) { return count; }))));
+  EXPECT_EQ(nested.threads(), 3);
+}
+
+TEST(ParallelStream, customCollectorsMayCombine) {
+  auto input = numbers(20000);
+  auto stream = Stream<int>(input.begin(), input.end()).parallel(4);
+  // three functions: the calling thread accumulates
+  const auto caller = std::this_thread::get_id();
+  bool sameThread = true;
+  const auto sequential = stream.map([](int x) { return x; }).collect(Collector{[] { return std::vector<int>(); }, [&](std::vector<int> &state, int x) {
+                                                                                  sameThread = sameThread && std::this_thread::get_id() == caller;
+                                                                                  state.push_back(x); }, [](std::vector<int> &state) { return state; }});
+  EXPECT_TRUE(sameThread);
+  EXPECT_EQ(sequential, input);
+  // four functions: combined in order
+  const auto combined = stream.collect(Collector{[] { return std::vector<int>(); },
+                                                 [](std::vector<int> &state, int x) { state.push_back(x); },
+                                                 [](std::vector<int> &state) { return state; },
+                                                 [](std::vector<int> &state, std::vector<int> &&later) { state.insert(state.end(), later.begin(), later.end()); }});
+  EXPECT_EQ(combined, input);
+}
+
+TEST(ParallelStream, collectorsSupportTypesThatCannotBeAssigned) {
+  auto input = numbers(5000);
+  auto stream = Stream<int>(input.begin(), input.end()).map([](int x) { return Unassignable{x}; }).parallel(4);
+  const auto less = [](const Unassignable &a, const Unassignable &b) { return a.value < b.value; };
+  EXPECT_EQ(stream.collect(Collectors::maxBy<Unassignable>(less))->value, 4999);
+  EXPECT_EQ(stream.collect(Collectors::toVector<Unassignable>()).size(), 5000);
+  EXPECT_EQ(stream.collect(Collectors::groupingBy<Unassignable>([](const Unassignable &x) { return x.value % 2; }))[1].size(), 2500);
+}
+
+TEST(ParallelStream, customCollectorsMayHaveAStateThatCannotBeMoved) {
+  auto input = numbers(5000);
+  const auto count = [] {
+    return Collector{[] { return std::atomic<int>(0); },
+                     [](std::atomic<int> &state, int) { ++state; },
+                     [](std::atomic<int> &state) { return state.load(); }};
+  };
+  auto stream = Stream<int>(input.begin(), input.end());
+  EXPECT_EQ(stream.collect(count()), 5000);
+  EXPECT_EQ(stream.map([](int x) { return x; }).collect(count()), 5000);
+  EXPECT_EQ(stream.map([](int x) { return x; }).parallel(4).collect(count()), 5000);
+}
