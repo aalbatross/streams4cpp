@@ -35,7 +35,7 @@ Times are CPU time per iteration, as the median of 5 runs. Lower is better.
 | `BM_StreamToList` | `toList` | 9.37 | 107M |
 | `BM_StreamMapFilterMapSumming` | `map`, `filter`, `map`, `summingLong` | 0.435 | 2,299M |
 | `BM_StreamMapFilterToVector` | `map`, `filter`, `toVector` | 0.487 | 2,053M |
-| `BM_StreamFilterShuffledCounting` | `filter` keeping a random half, `counting` | 0.230 | 4,347M |
+| `BM_StreamFilterShuffledCounting` | `filter` keeping a random half, `counting` | 0.070 | 14,286M |
 | `BM_StreamMapFilterStringJoining` | `map` to string, `filter`, `joining` | 11.27 | 89M |
 | `BM_StreamMapLimit` | `map`, `limit(10)`, `toVector` | < 0.001 | n/a |
 | `BM_StreamMapFilterHead` | `map`, `filter`, `head` | 0.001 | n/a |
@@ -82,7 +82,7 @@ The same benchmarks on an Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15
 | `toList` | 39.71 |
 | `map`, `filter`, `map`, `summingLong` | 1.47 |
 | `map`, `filter`, `toVector` | 1.64 |
-| `filter` keeping a random half, `counting` | 0.931 |
+| `filter` keeping a random half, `counting` | 0.653 |
 | `map` to string, `filter`, `joining` | 33.07 |
 | `map`, `limit(10)`, `toVector` | 0.001 |
 | `map`, `filter`, `head` | 0.003 |

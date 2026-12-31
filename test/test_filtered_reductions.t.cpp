@@ -119,6 +119,17 @@ TEST(FilteredReduction, passesOnExceptions) {
   EXPECT_THROW(streamOf(data).parallel(4).filter(fails).sum(), std::runtime_error);
 }
 
+TYPED_TEST(FilteredReduction, collectsTheSameCount) {
+  for (const size_t size : {0, 1, 2047, 2048, 2049, 20000}) {
+    const auto data = randomNumbers<TypeParam>(size);
+    const auto isBelow = [](TypeParam element) { return static_cast<int>(element) < 50; };
+    const auto expected = static_cast<size_t>(std::count_if(data.begin(), data.end(), isBelow));
+    EXPECT_EQ(streamOf(data).collect(Collectors::counting()), size);
+    EXPECT_EQ(streamOf(data).filter(isBelow).collect(Collectors::counting()), expected);
+    EXPECT_EQ(streamOf(data).parallel(3).filter(isBelow).collect(Collectors::counting()), expected);
+  }
+}
+
 TYPED_TEST(FilteredReduction, addsUpResultsOfMapLikeALoop) {
   const auto change = [](int element) { return static_cast<TypeParam>(element / 3); };
   for (const size_t size : {0, 1, 2, 2047, 2048, 2049, 20000}) {
@@ -167,6 +178,9 @@ TEST(MappedReduction, callsTheFunctionOnceForEveryElementInOrder) {
   seen.clear();
   EXPECT_EQ(streamOf(data).map(twice).count(), data.size());
   EXPECT_EQ(seen, data);
+  seen.clear();
+  EXPECT_EQ(streamOf(data).map(twice).collect(Collectors::counting()), data.size());
+  EXPECT_EQ(seen, data);
 }
 
 int threeTimes(int element) { return element * 3; }
@@ -202,4 +216,5 @@ TEST(MappedReduction, worksForOtherElementsAndLimits) {
   EXPECT_EQ(streamOf(words).map([](const std::string &word) { return word + "!"; }).sum(), "apple!boy!!a long word that needs memory of its own!");
   EXPECT_EQ(streamOf(words).limit(2).map([](const std::string &word) { return word.size(); }).sum(), 8);
   EXPECT_EQ(streamOf(words).map([](const std::string &word) { return word.size(); }).limit(2).sum(), 8);
+  EXPECT_EQ(streamOf(words).filter([](const std::string &word) { return !word.empty(); }).collect(Collectors::counting()), 3);
 }

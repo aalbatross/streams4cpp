@@ -43,6 +43,17 @@ template<typename Accumulator, typename Combiner>
 struct IsCombining<CombiningAccumulator<Accumulator, Combiner>> : std::true_type {};
 
 namespace detail {
+/// Accumulator of the collector that counts elements. As it does not look at them, streams can count without storing them.
+struct CountElement {
+  template<typename Element>
+  void operator()(std::size_t &count, const Element &) const { ++count; }
+};
+
+template<typename Accumulator>
+struct IsCounting : std::false_type {};
+template<typename Combiner>
+struct IsCounting<CombiningAccumulator<CountElement, Combiner>> : std::true_type {};
+
 /**
  * Up to how many elements two result containers may have together for the threads of a parallel stream to combine them.
  * Larger ones are combined by the calling thread, as are containers without a function size(), for which this is 0.

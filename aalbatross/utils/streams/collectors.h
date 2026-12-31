@@ -152,7 +152,7 @@ struct Collectors final {
    */
   static auto counting() {
     return streams::Collector{[] { return size_t{0}; },
-                              [](size_t &count, const auto &) { ++count; },
+                              detail::CountElement{},
                               [](size_t &count) -> size_t { return count; },
                               [](size_t &count, size_t &&later) { count += later; }};
   }

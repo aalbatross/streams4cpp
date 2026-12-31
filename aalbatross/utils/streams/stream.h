@@ -1013,6 +1013,12 @@ struct Stream {
   template<typename Supplier, typename Accumulator, typename Finisher>
   auto collect(Collector<Supplier, Accumulator, Finisher> &&collector) {
     using State = std::decay_t<std::invoke_result_t<const Supplier &>>;
+    if constexpr (detail::IsCounting<Accumulator>::value) {
+      if (hasStage()) {// otherwise the size of the source is enough
+        State result = count();
+        return collector.finisher()(result);
+      }
+    }
     dSource_->reset();
     if constexpr (IsCombining<Accumulator>::value) {
       if (auto partials = accumulateSlices<State>(collector)) {
