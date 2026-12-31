@@ -287,7 +287,7 @@ Operations of Stream and UBStream</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>repeat(9)</code> of 100,000 elements, <code>sum</code>   </td><td class="markdownTableBodyRight">0.066   </td><td class="markdownTableBodyRight">0.066   </td><td class="markdownTableBodyRight">0.253   </td><td class="markdownTableBodyRight">0.487    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>range</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">0.115   </td><td class="markdownTableBodyRight">1.71   </td><td class="markdownTableBodyRight">0.867   </td><td class="markdownTableBodyRight">2.51    </td></tr>
+<td class="markdownTableBodyNone"><code>range</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">0.115   </td><td class="markdownTableBodyRight">&lt; 0.001   </td><td class="markdownTableBodyRight">0.867   </td><td class="markdownTableBodyRight">0.235    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>generate</code>, <code>limit</code>, <code>sum</code>   </td><td class="markdownTableBodyRight">0.915   </td><td class="markdownTableBodyRight">1.03   </td><td class="markdownTableBodyRight">1.54   </td><td class="markdownTableBodyRight">2.49    </td></tr>
 <tr class="markdownTableRowEven">
@@ -301,7 +301,8 @@ Operations of Stream and UBStream</h1>
 </table>
 <ul>
 <li>Operations that only pass elements on, such as <code>concatWith</code> or <code>defaultIfEmpty</code>, cost almost nothing. <code>count</code> without other operations only looks at the size of the vector.</li>
-<li><code>UBStream</code> passes on one element at a time and is slower for <code>takeWhile</code>, <code>skipWhile</code>, <code>peek</code>, <code>zipWith</code> and <code>range</code>, but as fast or faster for <code>scan</code>, <code>takeUntil</code> and <code>distinctUntilChanged</code>, where chunks do not help.</li>
+<li><code>UBStream</code> passes on one element at a time and is slower for <code>takeWhile</code>, <code>skipWhile</code>, <code>peek</code> and <code>zipWith</code>, but as fast or faster for <code>scan</code>, <code>takeUntil</code> and <code>distinctUntilChanged</code>, where chunks do not help.</li>
+<li>For <code>range</code> followed by <code>sum</code>, Apple clang replaces the loop of <code>UBStream</code> with a formula. That does not work with most other operations in between: with a <code>map</code>, it takes about 0.2 ms on the Mac.</li>
 <li><code>zipWith</code> of <code>Stream</code> reads the second stream into memory first, which makes it fast, but needs a stream that ends.</li>
 <li>The <code>buffer</code> operations only exist in <code>UBStream</code>.</li>
 <li>Results of the windows and buffers vary by up to 20% with GCC, depending on what else is in the same source file.</li>

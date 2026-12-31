@@ -1,10 +1,12 @@
 #include <aalbatross/utils/streams/collectors.h>
 #include <aalbatross/utils/streams/stream.h>
+#include <aalbatross/utils/streams/ub_stream.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <functional>
 #include <gtest/gtest.h>
+#include <list>
 #include <memory>
 #include <numeric>
 #include <random>
@@ -217,4 +219,107 @@ TEST(MappedReduction, worksForOtherElementsAndLimits) {
   EXPECT_EQ(streamOf(words).limit(2).map([](const std::string &word) { return word.size(); }).sum(), 8);
   EXPECT_EQ(streamOf(words).map([](const std::string &word) { return word.size(); }).limit(2).sum(), 8);
   EXPECT_EQ(streamOf(words).filter([](const std::string &word) { return !word.empty(); }).collect(Collectors::counting()), 3);
+}
+
+template<typename T>
+class UBFilteredReduction : public testing::Test {};
+TYPED_TEST_SUITE(UBFilteredReduction, Numbers);
+
+TYPED_TEST(UBFilteredReduction, isTheSameAsALoop) {
+  const auto isOdd = [](TypeParam element) { return static_cast<int>(element) % 2 != 0; };
+  for (const size_t size : {0, 1, 2, 1000}) {
+    const auto data = randomNumbers<TypeParam>(size);
+    const std::list<TypeParam> list(data.begin(), data.end());
+    for (const int limit : {0, 1, 50, 100}) {
+      const auto isBelow = [limit](TypeParam element) { return static_cast<int>(element) < limit; };
+      size_t count = 0;
+      size_t countOdd = 0;
+      TypeParam sum{};
+      TypeParam sumOdd{};
+      for (const TypeParam element : data) {
+        if (isBelow(element)) {
+          ++count;
+          sum = static_cast<TypeParam>(sum + element);
+          if (isOdd(element)) {
+            ++countOdd;
+            sumOdd = static_cast<TypeParam>(sumOdd + element);
+          }
+        }
+      }
+      for (UBStream<TypeParam> stream : {UBStream<TypeParam>(data.begin(), data.end()), UBStream<TypeParam>(list.begin(), list.end())}) {
+        EXPECT_EQ(stream.filter(isBelow).count(), count) << size << " " << limit;
+        EXPECT_EQ(stream.filter(isBelow).sum(), sum) << size << " " << limit;
+        EXPECT_EQ(stream.filter(isBelow).collect(Collectors::counting()), count) << size << " " << limit;
+        EXPECT_EQ(stream.filter(isBelow).filter(isOdd).count(), countOdd) << size << " " << limit;
+        EXPECT_EQ(stream.filter(isBelow).filter(isOdd).sum(), sumOdd) << size << " " << limit;
+        EXPECT_EQ(UBStream<TypeParam>(stream.filter(isBelow)).filter(isOdd).sum(), sumOdd) << size << " " << limit;
+      }
+    }
+  }
+}
+
+TEST(UBFilteredReduction, onlyAsksLaterFiltersAboutMatches) {
+  const std::vector<int> data{4, 0, 2, 0, 1};
+  UBStream<int> stream(data.begin(), data.end());
+  std::vector<int> first;
+  std::vector<int> second;
+  const auto filtered = [&] {
+    return stream.filter([&first](int element) { first.push_back(element); return element != 0; }).filter([&second](int element) { second.push_back(element); return 4 / element > 1; });
+  };
+  EXPECT_EQ(filtered().count(), 2);
+  EXPECT_EQ(first, data);
+  EXPECT_EQ(second, (std::vector<int>{4, 2, 1}));
+  EXPECT_EQ(filtered().sum(), 3);
+  EXPECT_THROW(stream.filter([](int element) { return element != 0 ? true : throw std::runtime_error("failed"); }).count(), std::runtime_error);
+}
+
+TEST(UBFilteredReduction, worksWithOtherOperations) {
+  const auto isEven = [](int element) { return element % 2 == 0; };
+  auto numbers = UBStream<int>::range(0);
+  EXPECT_EQ(numbers.limit(10).filter(isEven).sum(), 20);
+  EXPECT_EQ(numbers.filter(isEven).limit(10).sum(), 90);
+  EXPECT_EQ(numbers.filter(isEven).takeWhile([](int element) { return element < 9; }).filter([](int element) { return element > 2; }).count(), 3);
+  EXPECT_EQ(numbers.limit(5).filter(isEven).repeat(1).filter(isEven).count(), 6);
+  EXPECT_EQ(numbers.limit(5).concatWith(numbers.limit(3)).filter(isEven).count(), 5);
+  EXPECT_EQ(numbers.limit(5).filter([](int element) { return element > 9; }).defaultIfEmpty(7).filter([](int element) { return element == 7; }).sum(), 7);
+  EXPECT_EQ(numbers.limit(6).zipWith(numbers.skip(1), [](int a, int b) { return a * b; }).filter([](int element) { return element > 2; }).sum(), 68);
+}
+
+TEST(UBFilteredReduction, acceptsFunctionsWithAState) {
+  const std::vector<int> data{1, 2, 3, 4, 5, 6};
+  UBStream<int> stream(data.begin(), data.end());
+  EXPECT_EQ(stream.filter([position = 0](int) mutable { return position++ % 2 == 0; }).sum(), 9);
+  EXPECT_EQ(stream.filter([](int element) { return element & 4; }).count(), 3);
+  EXPECT_EQ(stream.filter([](int element) { return element & 4; }).toVector(), (std::vector<int>{4, 5, 6}));
+  const std::vector<std::string> words{"apple", "boy", ""};
+  EXPECT_EQ(UBStream<std::string>(words.begin(), words.end()).filter([](const std::string &word) { return !word.empty(); }).count(), 2);
+  EXPECT_EQ(UBStream<std::string>(words.begin(), words.end()).filter([](const std::string &word) { return !word.empty(); }).sum(), "appleboy");
+}
+
+TEST(UBRange, readsNoMoreThanNeeded) {
+  std::vector<int> seen;
+  auto numbers = UBStream<int>::range(5).peek([&seen](int element) { seen.push_back(element); });
+  EXPECT_EQ(numbers.limit(3).sum(), 18);
+  EXPECT_EQ(seen, (std::vector<int>{5, 6, 7}));
+  seen.clear();
+  EXPECT_EQ(numbers.find([](int element) { return element > 6; }), 7);
+  EXPECT_EQ(seen, (std::vector<int>{5, 6, 7}));
+}
+
+TEST(UBRange, knowsItsPositionAfterStopping) {
+  aalbatross::utils::iterators::RangeIterator<int> range(0, 6);
+  int sum = 0;
+  const auto untilThree = [&sum](int element) {
+    sum += element;
+    return element < 3;
+  };
+  range.passRemaining(untilThree);
+  EXPECT_EQ(sum, 6);
+  EXPECT_EQ(range.remaining(), (std::vector<int>{4, 5}));
+  range.reset();
+  const auto fails = [](int element) { return element < 2 ? true : throw std::runtime_error("failed"); };
+  EXPECT_THROW(range.passRemaining(fails), std::runtime_error);
+  EXPECT_EQ(range.remaining(), (std::vector<int>{3, 4, 5}));
+  EXPECT_EQ(UBStream<signed char>::range(-128).count(), 256);
+  EXPECT_EQ(UBStream<signed char>::range(100).sum(), static_cast<signed char>(3178));
 }

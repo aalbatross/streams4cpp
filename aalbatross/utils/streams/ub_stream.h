@@ -127,6 +127,42 @@ struct Receiver {
   bool accept(T &&element) { return function(std::move(element)); }
 };
 
+/// The function at the end of a reduction that also takes elements that do not match, together with that information. Filters
+/// right before it then need no branch, which the CPU often cannot predict.
+template<typename Add>
+struct ReductionFunction {
+  Add add;// called with an element, and whether it belongs to the result
+
+  template<typename Element>
+  bool operator()(const Element &element) {
+    add(element, true);
+    return true;
+  }
+};
+template<typename Add>
+ReductionFunction(Add) -> ReductionFunction<Add>;
+
+template<typename Function>
+struct IsReductionFunction : std::false_type {};
+template<typename Add>
+struct IsReductionFunction<ReductionFunction<Add>> : std::true_type {};
+
+/// Operation of filter.
+template<typename Predicate>
+struct Filtering {
+  Predicate &predicate;// may have a state of its own
+
+  template<typename Next, typename Element>
+  bool operator()(Next &next, Element &&element) const {
+    return !predicate(std::as_const(element)) || next.accept(std::forward<Element>(element));
+  }
+};
+
+template<typename Operation>
+struct IsFiltering : std::false_type {};
+template<typename Predicate>
+struct IsFiltering<Filtering<Predicate>> : std::true_type {};
+
 // A stage is the operations of a stream. It has no state, so that a stream can be used again, and two functions:
 // - run(source, function) pushes the elements of the source, one at a time, through the operations into the function,
 //   until that returns false
@@ -153,6 +189,12 @@ struct AnyStage {
         if (const auto [first, count] = source.remainingSpan(); first != nullptr) {
           for (auto element = first; element != first + count && function(*element); ++element) {}
           return;
+        }
+        if constexpr (std::is_integral_v<T> && !std::is_same_v<T, bool>) {
+          if (auto *range = dynamic_cast<iterators::RangeIterator<T> *>(&source)) {
+            range->passRemaining(function);
+            return;
+          }
         }
         FunctionVisitor<T, std::remove_reference_t<Function>> visitor(function);
         source.visitRemaining(visitor);
@@ -228,7 +270,11 @@ struct OperationStage {
   void run(Source &source, Function &&function) const {
     Receiver<T, std::remove_reference_t<Function>> next{function};
     Operation operation = dMakeOperation_();
-    if constexpr (HasFinish<Operation, T>::value) {
+    if constexpr (IsFiltering<Operation>::value && IsReductionFunction<std::remove_reference_t<Function>>::value) {
+      // the predicate only gets elements that match the filters before it
+      ReductionFunction matching{[&](const T &element, bool matches) { function.add(element, matches && operation.predicate(element)); }};
+      dPrevious_.run(source, matching);
+    } else if constexpr (HasFinish<Operation, T>::value) {
       bool more = true;
       dPrevious_.run(source, [&](auto &&element) {
         more = operation(next, std::forward<decltype(element)>(element));
@@ -624,11 +670,8 @@ struct UBStream {
   template<typename Predicate>
   auto filter(Predicate &&predicate) {
     auto function = detail::hold<const T &>(std::forward<Predicate>(predicate));
-    return then<T>([function] {
-      return [&predicate = *function](auto &next, auto &&element) {
-        return !predicate(std::as_const(element)) || next.accept(std::forward<decltype(element)>(element));
-      };
-    });
+    using Function = std::remove_reference_t<decltype(*function)>;
+    return then<T>([function] { return detail::Filtering<Function>{*function}; });
   }
 
   /**
@@ -1122,10 +1165,7 @@ struct UBStream {
    */
   size_t count() {
     size_t result = 0;
-    start([&](auto &&) {
-      ++result;
-      return true;
-    });
+    start(detail::ReductionFunction{[&result](const T &, bool matches) { result += matches ? 1 : 0; }});
     return result;
   }
 
@@ -1136,7 +1176,13 @@ struct UBStream {
    * @return sum, or T{} if the stream is empty
    */
   T sum() {
-    return reduce(T{}, [](const auto &x_1, const auto &y_1) { return x_1 + y_1; });
+    if constexpr (std::is_integral_v<T>) {
+      T result{};
+      start(detail::ReductionFunction{[&result](const T &element, bool matches) { result = static_cast<T>(result + (matches ? element : T{})); }});
+      return result;
+    } else {
+      return reduce(T{}, [](const auto &x_1, const auto &y_1) { return x_1 + y_1; });
+    }
   }
 
   /**
@@ -1202,6 +1248,10 @@ struct UBStream {
    */
   template<typename Supplier, typename Accumulator, typename Finisher>
   auto collect(Collector<Supplier, Accumulator, Finisher> &&collector) {
+    if constexpr (detail::IsCounting<Accumulator>::value) {
+      size_t result = count();
+      return collector.finisher()(result);
+    }
     const auto accumulate = collector.accumulator();
     auto container = collector.supplier()();
     start([&](auto &&element) {

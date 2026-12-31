@@ -119,7 +119,7 @@ Time in milliseconds for 1 million elements, as the median of 5 runs, on the two
 | `startWith`, two halves, `sum` | 0.067 | 0.067 | 0.353 | 0.538 |
 | `zipWith` a second stream, `sum` | 0.428 | 2.43 | 1.80 | 5.88 |
 | `repeat(9)` of 100,000 elements, `sum` | 0.066 | 0.066 | 0.253 | 0.487 |
-| `range`, `sum` | 0.115 | 1.71 | 0.867 | 2.51 |
+| `range`, `sum` | 0.115 | < 0.001 | 0.867 | 0.235 |
 | `generate`, `limit`, `sum` | 0.915 | 1.03 | 1.54 | 2.49 |
 | `buffer(10)`, `map`, `sum` | n/a | 1.25 | n/a | 5.81 |
 | `buffer(10, 5)`, `map`, `sum` | n/a | 1.87 | n/a | 7.90 |
@@ -128,8 +128,10 @@ Time in milliseconds for 1 million elements, as the median of 5 runs, on the two
 
 - Operations that only pass elements on, such as `concatWith` or `defaultIfEmpty`, cost almost nothing. `count` without other
   operations only looks at the size of the vector.
-- `UBStream` passes on one element at a time and is slower for `takeWhile`, `skipWhile`, `peek`, `zipWith` and `range`, but as fast or
+- `UBStream` passes on one element at a time and is slower for `takeWhile`, `skipWhile`, `peek` and `zipWith`, but as fast or
   faster for `scan`, `takeUntil` and `distinctUntilChanged`, where chunks do not help.
+- For `range` followed by `sum`, Apple clang replaces the loop of `UBStream` with a formula. That does not work with most other
+  operations in between: with a `map`, it takes about 0.2 ms on the Mac.
 - `zipWith` of `Stream` reads the second stream into memory first, which makes it fast, but needs a stream that ends.
 - The `buffer` operations only exist in `UBStream`.
 - Results of the windows and buffers vary by up to 20% with GCC, depending on what else is in the same source file.

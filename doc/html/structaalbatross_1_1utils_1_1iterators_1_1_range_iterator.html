@@ -131,6 +131,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a216339eb106ae410eaf4c224e558f20d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_range_iterator.html#a216339eb106ae410eaf4c224e558f20d">visitRemaining</a> (<a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_visitor.html">Visitor</a>&lt; T &gt; &amp;visitor) override</td></tr>
 <tr class="memdesc:a216339eb106ae410eaf4c224e558f20d"><td class="mdescLeft">&#160;</td><td class="mdescRight">pass the remaining elements to the visitor until it returns false. Elements after that are not consumed.  <br /></td></tr>
 <tr class="separator:a216339eb106ae410eaf4c224e558f20d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a653a9ef69d2abfcb153f81bf34f67d6e"><td class="memTemplParams" colspan="2">template&lt;typename Function &gt; </td></tr>
+<tr class="memitem:a653a9ef69d2abfcb153f81bf34f67d6e"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_range_iterator.html#a653a9ef69d2abfcb153f81bf34f67d6e">passRemaining</a> (Function &amp;&amp;function)</td></tr>
+<tr class="memdesc:a653a9ef69d2abfcb153f81bf34f67d6e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pass the remaining integers to a function until it returns false. Unlike with a visitor, compilers see the whole loop.  <br /></td></tr>
+<tr class="separator:a653a9ef69d2abfcb153f81bf34f67d6e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abfabc247e7c008d2e53fbc35f4a93301"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_range_iterator.html#abfabc247e7c008d2e53fbc35f4a93301">nextChunk</a> (std::vector&lt; T &gt; &amp;chunk, std::size_t max) override</td></tr>
 <tr class="memdesc:abfabc247e7c008d2e53fbc35f4a93301"><td class="mdescLeft">&#160;</td><td class="mdescRight">consume up to max elements, replacing the content of chunk with them.  <br /></td></tr>
 <tr class="separator:abfabc247e7c008d2e53fbc35f4a93301"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -354,6 +358,38 @@ template&lt;typename T &gt; </div>
 <dl class="section return"><dt>Returns</dt><dd>false if there were no more elements </dd></dl>
 
 <p>Reimplemented from <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a5d3ab792352fc1b84bdc3f2f4fac422a">aalbatross::utils::iterators::Iterator&lt; T &gt;</a>.</p>
+
+</div>
+</div>
+<a id="a653a9ef69d2abfcb153f81bf34f67d6e" name="a653a9ef69d2abfcb153f81bf34f67d6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a653a9ef69d2abfcb153f81bf34f67d6e">&#9670;&#160;</a></span>passRemaining()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<div class="memtemplate">
+template&lt;typename Function &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_range_iterator.html">aalbatross::utils::iterators::RangeIterator</a>&lt; T &gt;::passRemaining </td>
+          <td>(</td>
+          <td class="paramtype">Function &amp;&amp;&#160;</td>
+          <td class="paramname"><em>function</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Pass the remaining integers to a function until it returns false. Unlike with a visitor, compilers see the whole loop. </p>
 
 </div>
 </div>
