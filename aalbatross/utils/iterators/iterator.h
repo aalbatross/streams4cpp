@@ -125,7 +125,7 @@ struct Iterator {
    */
   inline void forEachRemaining(std::function<void(T)> consumer) {
     while (hasNext()) {
-      consumer(next());
+      consumer(next().value());
     }
   }
 };

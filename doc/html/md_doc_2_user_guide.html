@@ -224,7 +224,7 @@ Keeping a copy with view</h2>
 <div class="line"><span class="keyword">auto</span> view = makeView();</div>
 <div class="line"><span class="keyword">auto</span> output = view.stream().map([](<span class="keywordtype">int</span> element) { <span class="keywordflow">return</span> element * 10; }).toVector();</div>
 <div class="line"><span class="comment">// output: {10, 20, 30}</span></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a815bfa6371e2c7bedec1a9ad9a7f5ff2"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2">aalbatross::utils::streams::Stream::view</a></div><div class="ttdeci">View view()</div><div class="ttdoc">Creates Stream View which copies internal iterator.</div><div class="ttdef"><b>Definition</b> stream.h:1196</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a815bfa6371e2c7bedec1a9ad9a7f5ff2"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2">aalbatross::utils::streams::Stream::view</a></div><div class="ttdeci">View view()</div><div class="ttdoc">Creates Stream View which copies all elements of the source, even if this stream has been used before...</div><div class="ttdef"><b>Definition</b> stream.h:1196</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md34"></a>
 From a file</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -512,7 +512,8 @@ Min and Max</h2>
 <div class="line"><span class="comment">// smallest: 2</span></div>
 <div class="line"><span class="comment">// largest: 13</span></div>
 <div class="line"><span class="comment">// nothing: empty</span></div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md63"></a>
+</div><!-- fragment --><p>Leave out floating point values that are not a number first, for example with <code>filter</code>. No value is smaller or larger than those, so the result depends on their position, and can be another one with <code>parallel()</code>.</p>
+<h2><a class="anchor" id="autotoc_md63"></a>
 Match</h2>
 <p>Checks whether all, any or none of the elements fulfil a condition. This stops as soon as the result is known.</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -894,7 +895,7 @@ Collect as any container</h3>
 <div class="line"><span class="comment">// extended: {0, 0, 3, 1, 2, 3}</span></div>
 </div><!-- fragment --><h3><a class="anchor" id="autotoc_md93"></a>
 Collect as map</h3>
-<p>The parameters are functions returning the key and the value. If a key occurs several times, the last value is used, unless a third function combines them. It starts with a default value, such as 0:</p>
+<p>The parameters are functions returning the key and the value. If a key occurs several times, the last value is used, unless a third function combines them. It gets the value so far and the next one:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">auto</span> lastTitle = posts.stream().collect(Collectors::toMap&lt;BlogPost&gt;([](<span class="keyword">const</span> BlogPost &amp;post) { <span class="keywordflow">return</span> post.author; },</div>
 <div class="line">                                                                    [](<span class="keyword">const</span> BlogPost &amp;post) { <span class="keywordflow">return</span> post.title; }));</div>

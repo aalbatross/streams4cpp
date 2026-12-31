@@ -31,7 +31,7 @@ struct SMap final : public std::map<Key, T, Compare, Allocator>, public SCollect
                 const Allocator &alloc = Allocator()) : std::map<Key, T, Compare, Allocator>(comp, alloc) {}
   explicit SMap(std::initializer_list<std::pair<const Key, T>> init,
                 const Compare &comp = Compare(),
-                const Allocator &alloc = Allocator()) : std::map<Key, T>(init, comp, alloc) {}
+                const Allocator &alloc = Allocator()) : std::map<Key, T, Compare, Allocator>(init, comp, alloc) {}
   SMap(const SMap &) = default;
   SMap(SMap &&) noexcept = default;
 

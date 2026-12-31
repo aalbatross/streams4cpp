@@ -375,7 +375,7 @@ $(document).ready(function(){initNavTree('stream_8h_source.html',''); initResiza
 <div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>  }</div>
 <div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span> </div>
 <div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Iter&gt;</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno"><a class="line" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7de4f24ead21c90a6b7a03384fa6ba70">  310</a></span>  <span class="keyword">explicit</span> <a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7de4f24ead21c90a6b7a03384fa6ba70">Stream</a>(Iter &amp;&amp;begin, Iter &amp;&amp;end) : dSource_(std::make_shared&lt;iterators::ListIterator&lt;Iter&gt;&gt;(std::forward&lt;Iter&gt;(begin), std::forward&lt;Iter&gt;(end))) {</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno"><a class="line" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7304fdd6ab40d0cf12377706d93aa460">  310</a></span>  <span class="keyword">explicit</span> <a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7304fdd6ab40d0cf12377706d93aa460">Stream</a>(Iter begin, Iter end) : dSource_(std::make_shared&lt;iterators::ListIterator&lt;Iter&gt;&gt;(std::move(begin), std::move(end))) {</div>
 <div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>    <span class="keyword">static_assert</span>(std::is_same_v&lt;T, S&gt;, <span class="stringliteral">&quot;a stream without a mapper yields the elements of its source&quot;</span>);</div>
 <div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>  }</div>
 <div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span> </div>
@@ -487,7 +487,7 @@ $(document).ready(function(){initNavTree('stream_8h_source.html',''); initResiza
 <div class="line"><a id="l00504" name="l00504"></a><span class="lineno">  504</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Discriminator&gt;</div>
 <div class="line"><a id="l00505" name="l00505"></a><span class="lineno"><a class="line" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a4114d691a0556cc100f48ee69dc2d218">  505</a></span>  <span class="keyword">auto</span> <a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a4114d691a0556cc100f48ee69dc2d218">groupedBy</a>(Discriminator &amp;&amp;discriminator) {</div>
 <div class="line"><a id="l00506" name="l00506"></a><span class="lineno">  506</span>    <span class="keyword">auto</span> vec = <a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ae10e09a4e7011893e8ab6994f6346a86">toVector</a>();</div>
-<div class="line"><a id="l00507" name="l00507"></a><span class="lineno">  507</span>    <span class="keyword">using </span>K = <span class="keyword">typename</span> std::invoke_result&lt;Discriminator, T&gt;::type;</div>
+<div class="line"><a id="l00507" name="l00507"></a><span class="lineno">  507</span>    <span class="keyword">using </span>K = std::decay_t&lt;std::invoke_result_t&lt;Discriminator, T&gt;&gt;;</div>
 <div class="line"><a id="l00508" name="l00508"></a><span class="lineno">  508</span>    std::unordered_map&lt;K, std::vector&lt;T&gt;&gt; output;</div>
 <div class="line"><a id="l00509" name="l00509"></a><span class="lineno">  509</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> element : vec) {</div>
 <div class="line"><a id="l00510" name="l00510"></a><span class="lineno">  510</span>      K key = discriminator(element);</div>
@@ -978,357 +978,358 @@ $(document).ready(function(){initNavTree('stream_8h_source.html',''); initResiza
 <div class="line"><a id="l01189" name="l01189"></a><span class="lineno"><a class="line" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#aacdaec4546fe0d3af779af69a069a814"> 1189</a></span>  <span class="keyword">auto</span> <a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#aacdaec4546fe0d3af779af69a069a814">toDeque</a>() { <span class="keywordflow">return</span> to&lt;std::deque&lt;T&gt;&gt;(); }</div>
 <div class="line"><a id="l01190" name="l01190"></a><span class="lineno"> 1190</span> </div>
 <div class="line"><a id="l01196" name="l01196"></a><span class="lineno"><a class="line" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2"> 1196</a></span>  <a class="code hl_struct" href="structaalbatross_1_1utils_1_1streams_1_1_stream_view.html">View</a> <a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2">view</a>() {</div>
-<div class="line"><a id="l01197" name="l01197"></a><span class="lineno"> 1197</span>    <span class="keywordflow">return</span> <a class="code hl_struct" href="structaalbatross_1_1utils_1_1streams_1_1_stream_view.html">View</a>(*dSource_);</div>
-<div class="line"><a id="l01198" name="l01198"></a><span class="lineno"> 1198</span>  }</div>
-<div class="line"><a id="l01199" name="l01199"></a><span class="lineno"> 1199</span> </div>
-<div class="line"><a id="l01200" name="l01200"></a><span class="lineno"> 1200</span> <span class="keyword">private</span>:</div>
-<div class="line"><a id="l01201" name="l01201"></a><span class="lineno"> 1201</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span>, <span class="keyword">typename</span>, <span class="keyword">typename</span>&gt;</div>
-<div class="line"><a id="l01202" name="l01202"></a><span class="lineno"><a class="line" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ae69ac62a8d2cff37e0a8e6022d39e849"> 1202</a></span>  <span class="keyword">friend</span> <span class="keyword">struct </span><a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream</a>;</div>
-<div class="line"><a id="l01203" name="l01203"></a><span class="lineno"> 1203</span> </div>
-<div class="line"><a id="l01204" name="l01204"></a><span class="lineno"> 1204</span>  <span class="keyword">using </span>Workers = detail::Workers;</div>
-<div class="line"><a id="l01205" name="l01205"></a><span class="lineno"> 1205</span> </div>
-<div class="line"><a id="l01206" name="l01206"></a><span class="lineno"> 1206</span>  <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream</a>(std::shared_ptr&lt;<a class="code hl_class" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">iterators::Iterator&lt;S&gt;</a>&gt; source, <span class="keyword">const</span> Workers &amp;workers, <span class="keywordtype">bool</span> splittable, Stage stage)</div>
-<div class="line"><a id="l01207" name="l01207"></a><span class="lineno"> 1207</span>      : dStage_(std::move(stage)), dSource_(std::move(source)), dWorkers_(workers), dSplittable_(splittable) {}</div>
-<div class="line"><a id="l01208" name="l01208"></a><span class="lineno"> 1208</span> </div>
-<div class="line"><a id="l01210" name="l01210"></a><span class="lineno"> 1210</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> E, <span class="keyword">typename</span> NextStage&gt;</div>
-<div class="line"><a id="l01211" name="l01211"></a><span class="lineno"> 1211</span>  <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream&lt;E, S, NextStage&gt;</a> with(<span class="keywordtype">bool</span> splittable, NextStage stage)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01212" name="l01212"></a><span class="lineno"> 1212</span>    <span class="keywordflow">return</span> <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream&lt;E, S, NextStage&gt;</a>(dSource_, dWorkers_, splittable, std::move(stage));</div>
-<div class="line"><a id="l01213" name="l01213"></a><span class="lineno"> 1213</span>  }</div>
-<div class="line"><a id="l01214" name="l01214"></a><span class="lineno"> 1214</span> </div>
-<div class="line"><a id="l01216" name="l01216"></a><span class="lineno"> 1216</span>  [[nodiscard]] <span class="keywordtype">bool</span> hasStage()<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01217" name="l01217"></a><span class="lineno"> 1217</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;Stage, detail::AnyChunkStage&lt;T, S&gt;&gt;) {</div>
-<div class="line"><a id="l01218" name="l01218"></a><span class="lineno"> 1218</span>      <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><span class="keywordtype">bool</span><span class="keyword">&gt;</span>(dStage_);</div>
-<div class="line"><a id="l01219" name="l01219"></a><span class="lineno"> 1219</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l01220" name="l01220"></a><span class="lineno"> 1220</span>      <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l01221" name="l01221"></a><span class="lineno"> 1221</span>    }</div>
-<div class="line"><a id="l01222" name="l01222"></a><span class="lineno"> 1222</span>  }</div>
-<div class="line"><a id="l01223" name="l01223"></a><span class="lineno"> 1223</span> </div>
-<div class="line"><a id="l01225" name="l01225"></a><span class="lineno"> 1225</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> SLICES_PER_THREAD = 4;</div>
-<div class="line"><a id="l01226" name="l01226"></a><span class="lineno"> 1226</span> </div>
-<div class="line"><a id="l01227" name="l01227"></a><span class="lineno"> 1227</span>  Stage dStage_;</div>
-<div class="line"><a id="l01228" name="l01228"></a><span class="lineno"> 1228</span>  std::shared_ptr&lt;iterators::Iterator&lt;S&gt;&gt; dSource_;</div>
-<div class="line"><a id="l01229" name="l01229"></a><span class="lineno"> 1229</span>  Workers dWorkers_;</div>
-<div class="line"><a id="l01230" name="l01230"></a><span class="lineno"> 1230</span>  <span class="keywordtype">bool</span> dSplittable_ = <span class="keyword">true</span>;<span class="comment">// whether every operation treats each element independently of the others</span></div>
-<div class="line"><a id="l01231" name="l01231"></a><span class="lineno"> 1231</span> </div>
-<div class="line"><a id="l01234" name="l01234"></a><span class="lineno"> 1234</span>  <span class="keyword">static</span> <span class="keywordtype">void</span> insertAll(std::set&lt;T&gt; &amp;result, std::vector&lt;T&gt; &amp;elements) {</div>
-<div class="line"><a id="l01235" name="l01235"></a><span class="lineno"> 1235</span>    <span class="keyword">constexpr</span> <span class="keywordtype">int</span> MAX_CREDIT = 64;</div>
-<div class="line"><a id="l01236" name="l01236"></a><span class="lineno"> 1236</span>    <span class="keywordtype">int</span> credit = MAX_CREDIT;</div>
-<div class="line"><a id="l01237" name="l01237"></a><span class="lineno"> 1237</span>    <span class="keyword">auto</span> hint = result.end();</div>
-<div class="line"><a id="l01238" name="l01238"></a><span class="lineno"> 1238</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;&amp;element : elements) {</div>
-<div class="line"><a id="l01239" name="l01239"></a><span class="lineno"> 1239</span>      <span class="keywordflow">if</span> (credit == 0) {</div>
-<div class="line"><a id="l01240" name="l01240"></a><span class="lineno"> 1240</span>        result.insert(T(std::move(element)));</div>
-<div class="line"><a id="l01241" name="l01241"></a><span class="lineno"> 1241</span>        <span class="keywordflow">continue</span>;</div>
-<div class="line"><a id="l01242" name="l01242"></a><span class="lineno"> 1242</span>      }</div>
-<div class="line"><a id="l01243" name="l01243"></a><span class="lineno"> 1243</span>      <span class="keyword">const</span> <span class="keyword">auto</span> position = result.insert(hint, T(std::move(element)));</div>
-<div class="line"><a id="l01244" name="l01244"></a><span class="lineno"> 1244</span>      <span class="keyword">const</span> <span class="keyword">auto</span> next = std::next(position);</div>
-<div class="line"><a id="l01245" name="l01245"></a><span class="lineno"> 1245</span>      <span class="keyword">const</span> <span class="keywordtype">bool</span> guessedRight = position == hint || next == hint;</div>
-<div class="line"><a id="l01246" name="l01246"></a><span class="lineno"> 1246</span>      credit = guessedRight ? std::min(credit + 1, MAX_CREDIT) : credit - 1;</div>
-<div class="line"><a id="l01247" name="l01247"></a><span class="lineno"> 1247</span>      hint = next;</div>
-<div class="line"><a id="l01248" name="l01248"></a><span class="lineno"> 1248</span>    }</div>
-<div class="line"><a id="l01249" name="l01249"></a><span class="lineno"> 1249</span>  }</div>
-<div class="line"><a id="l01250" name="l01250"></a><span class="lineno"> 1250</span> </div>
-<div class="line"><a id="l01252" name="l01252"></a><span class="lineno"> 1252</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Elements, <span class="keyword">typename</span> Predicate&gt;</div>
-<div class="line"><a id="l01253" name="l01253"></a><span class="lineno"> 1253</span>  <span class="keyword">static</span> <span class="keywordtype">size_t</span> countLeading(<span class="keyword">const</span> Elements &amp;chunk, <span class="keyword">const</span> Predicate &amp;predicate) {</div>
-<div class="line"><a id="l01254" name="l01254"></a><span class="lineno"> 1254</span>    <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(std::distance(chunk.begin(), std::find_if_not(chunk.begin(), chunk.end(), [&amp;](<span class="keyword">const</span> T &amp;element) { return static_cast&lt;bool&gt;(predicate(element)); })));</div>
-<div class="line"><a id="l01255" name="l01255"></a><span class="lineno"> 1255</span>  }</div>
-<div class="line"><a id="l01256" name="l01256"></a><span class="lineno"> 1256</span> </div>
-<div class="line"><a id="l01257" name="l01257"></a><span class="lineno"> 1257</span>  <span class="keyword">auto</span> repeated(std::optional&lt;size_t&gt; times)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01258" name="l01258"></a><span class="lineno"> 1258</span>    <span class="keywordflow">return</span> with&lt;T&gt;(<span class="keyword">false</span>, [stage = dStage_, times](iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> <span class="keyword">auto</span> &amp;sink, <span class="keyword">const</span> Workers &amp;workers) {</div>
-<div class="line"><a id="l01259" name="l01259"></a><span class="lineno"> 1259</span>      <span class="keywordtype">bool</span> more = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l01260" name="l01260"></a><span class="lineno"> 1260</span>      <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; more &amp;&amp; (!times.has_value() || i &lt;= *times); i++) {</div>
-<div class="line"><a id="l01261" name="l01261"></a><span class="lineno"> 1261</span>        <span class="keywordflow">if</span> (i &gt; 0) {</div>
-<div class="line"><a id="l01262" name="l01262"></a><span class="lineno"> 1262</span>          source.reset();</div>
-<div class="line"><a id="l01263" name="l01263"></a><span class="lineno"> 1263</span>        }</div>
-<div class="line"><a id="l01264" name="l01264"></a><span class="lineno"> 1264</span>        <span class="keywordtype">bool</span> isEmpty = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l01265" name="l01265"></a><span class="lineno"> 1265</span>        stage(source, [&amp;](<span class="keyword">auto</span> &amp;chunk) {</div>
-<div class="line"><a id="l01266" name="l01266"></a><span class="lineno"> 1266</span>          isEmpty = isEmpty &amp;&amp; chunk.empty();</div>
-<div class="line"><a id="l01267" name="l01267"></a><span class="lineno"> 1267</span>          more = sink(chunk);</div>
-<div class="line"><a id="l01268" name="l01268"></a><span class="lineno"> 1268</span>          <span class="keywordflow">return</span> more; }, workers);</div>
-<div class="line"><a id="l01269" name="l01269"></a><span class="lineno"> 1269</span>        more = more &amp;&amp; !isEmpty;</div>
-<div class="line"><a id="l01270" name="l01270"></a><span class="lineno"> 1270</span>      }</div>
-<div class="line"><a id="l01271" name="l01271"></a><span class="lineno"> 1271</span>    });</div>
-<div class="line"><a id="l01272" name="l01272"></a><span class="lineno"> 1272</span>  }</div>
-<div class="line"><a id="l01273" name="l01273"></a><span class="lineno"> 1273</span> </div>
-<div class="line"><a id="l01275" name="l01275"></a><span class="lineno"> 1275</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Sink&gt;</div>
-<div class="line"><a id="l01276" name="l01276"></a><span class="lineno"> 1276</span>  <span class="keywordtype">void</span> run(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Sink &amp;sink)<span class="keyword"> const </span>{ run(source, dWorkers_, sink); }</div>
-<div class="line"><a id="l01277" name="l01277"></a><span class="lineno"> 1277</span> </div>
-<div class="line"><a id="l01278" name="l01278"></a><span class="lineno"> 1278</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Sink&gt;</div>
-<div class="line"><a id="l01279" name="l01279"></a><span class="lineno"> 1279</span>  <span class="keywordtype">void</span> run(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Workers &amp;workers, <span class="keyword">const</span> Sink &amp;sink)<span class="keyword"> const </span>{ dStage_(source, sink, workers); }</div>
-<div class="line"><a id="l01280" name="l01280"></a><span class="lineno"> 1280</span> </div>
-<div class="line"><a id="l01287" name="l01287"></a><span class="lineno"> 1287</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Prepare, <span class="keyword">typename</span> Process&gt;</div>
-<div class="line"><a id="l01288" name="l01288"></a><span class="lineno"> 1288</span>  std::optional&lt;bool&gt; runSlices(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Workers &amp;workers, <span class="keyword">const</span> Prepare &amp;prepare, <span class="keyword">const</span> Process &amp;process)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01289" name="l01289"></a><span class="lineno"> 1289</span>    <span class="keywordflow">if</span> (workers.threads &lt;= 1 || !dSplittable_) {</div>
-<div class="line"><a id="l01290" name="l01290"></a><span class="lineno"> 1290</span>      <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l01291" name="l01291"></a><span class="lineno"> 1291</span>    }</div>
-<div class="line"><a id="l01292" name="l01292"></a><span class="lineno"> 1292</span>    <span class="keyword">const</span> std::pair&lt;const S *, size_t&gt; span = source.remainingSpan();</div>
-<div class="line"><a id="l01293" name="l01293"></a><span class="lineno"> 1293</span>    <span class="keywordflow">if</span> (span.first == <span class="keyword">nullptr</span>) {</div>
-<div class="line"><a id="l01294" name="l01294"></a><span class="lineno"> 1294</span>      <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l01295" name="l01295"></a><span class="lineno"> 1295</span>    }</div>
-<div class="line"><a id="l01296" name="l01296"></a><span class="lineno"> 1296</span>    <span class="keyword">const</span> <span class="keywordtype">size_t</span> slices = workers.threads &lt; span.second / SLICES_PER_THREAD ? workers.threads * SLICES_PER_THREAD : span.second;</div>
-<div class="line"><a id="l01297" name="l01297"></a><span class="lineno"> 1297</span>    prepare(slices);</div>
-<div class="line"><a id="l01298" name="l01298"></a><span class="lineno"> 1298</span>    <span class="keyword">const</span> <span class="keyword">auto</span> startOf = [&amp;](<span class="keywordtype">size_t</span> index) { <span class="keywordflow">return</span> span.first + (span.second / slices * index + std::min(index, span.second % slices)); };</div>
-<div class="line"><a id="l01299" name="l01299"></a><span class="lineno"> 1299</span>    ThreadPool &amp;pool = workers.pool != <span class="keyword">nullptr</span> ? *workers.pool : <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a8f58eb1f31c1bbd056a97bd42b19ed1e">ThreadPool::shared</a>();</div>
-<div class="line"><a id="l01300" name="l01300"></a><span class="lineno"> 1300</span>    <span class="keywordflow">return</span> pool.run(slices, workers.threads, [&amp;](<span class="keywordtype">size_t</span> index, <span class="keyword">const</span> ThreadPool::Job &amp;job) {</div>
-<div class="line"><a id="l01301" name="l01301"></a><span class="lineno"> 1301</span>      iterators::ListIterator&lt;const S *&gt; slice(startOf(index), startOf(index + 1));</div>
-<div class="line"><a id="l01302" name="l01302"></a><span class="lineno"> 1302</span>      return process(index, slice, [&amp;job, index] { return job.isNeeded(index); });</div>
-<div class="line"><a id="l01303" name="l01303"></a><span class="lineno"> 1303</span>    });</div>
-<div class="line"><a id="l01304" name="l01304"></a><span class="lineno"> 1304</span>  }</div>
-<div class="line"><a id="l01305" name="l01305"></a><span class="lineno"> 1305</span> </div>
-<div class="line"><a id="l01307" name="l01307"></a><span class="lineno"> 1307</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Partial, <span class="keyword">typename</span> Process&gt;</div>
-<div class="line"><a id="l01308" name="l01308"></a><span class="lineno"> 1308</span>  std::optional&lt;std::vector&lt;std::optional&lt;Partial&gt;&gt;&gt; mapSlices(<span class="keyword">const</span> Process &amp;process)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01309" name="l01309"></a><span class="lineno"> 1309</span>    std::vector&lt;std::optional&lt;Partial&gt;&gt; partials;</div>
-<div class="line"><a id="l01310" name="l01310"></a><span class="lineno"> 1310</span>    <span class="keyword">const</span> <span class="keyword">auto</span> prepare = [&amp;](<span class="keywordtype">size_t</span> slices) { partials.resize(slices); };</div>
-<div class="line"><a id="l01311" name="l01311"></a><span class="lineno"> 1311</span>    <span class="keywordflow">if</span> (!runSlices(*dSource_, dWorkers_, prepare, [&amp;](<span class="keywordtype">size_t</span> index, iterators::Iterator&lt;S&gt; &amp;slice, <span class="keyword">const</span> <span class="keyword">auto</span> &amp;) {</div>
-<div class="line"><a id="l01312" name="l01312"></a><span class="lineno"> 1312</span>          <span class="keywordflow">if</span> (std::optional&lt;Partial&gt; partial = process(slice)) {</div>
-<div class="line"><a id="l01313" name="l01313"></a><span class="lineno"> 1313</span>            partials[index].emplace(std::move(*partial));<span class="comment">// unlike an assignment, works for types with const members</span></div>
-<div class="line"><a id="l01314" name="l01314"></a><span class="lineno"> 1314</span>          }</div>
-<div class="line"><a id="l01315" name="l01315"></a><span class="lineno"> 1315</span>          <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l01316" name="l01316"></a><span class="lineno"> 1316</span>        })) {</div>
-<div class="line"><a id="l01317" name="l01317"></a><span class="lineno"> 1317</span>      <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l01318" name="l01318"></a><span class="lineno"> 1318</span>    }</div>
-<div class="line"><a id="l01319" name="l01319"></a><span class="lineno"> 1319</span>    <span class="keywordflow">return</span> partials;</div>
-<div class="line"><a id="l01320" name="l01320"></a><span class="lineno"> 1320</span>  }</div>
-<div class="line"><a id="l01321" name="l01321"></a><span class="lineno"> 1321</span> </div>
-<div class="line"><a id="l01323" name="l01323"></a><span class="lineno"> 1323</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Sink&gt;</div>
-<div class="line"><a id="l01324" name="l01324"></a><span class="lineno"> 1324</span>  <span class="keywordtype">void</span> runInOrder(<span class="keyword">const</span> Sink &amp;sink)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01325" name="l01325"></a><span class="lineno"> 1325</span>    std::vector&lt;std::vector&lt;T&gt;&gt; partials;</div>
-<div class="line"><a id="l01326" name="l01326"></a><span class="lineno"> 1326</span>    <span class="keywordflow">if</span> (hasStage() &amp;&amp; gatherSlices(*dSource_, dWorkers_, partials)) {</div>
-<div class="line"><a id="l01327" name="l01327"></a><span class="lineno"> 1327</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;partial : partials) {</div>
-<div class="line"><a id="l01328" name="l01328"></a><span class="lineno"> 1328</span>        <span class="keywordflow">if</span> (!sink(partial)) {</div>
-<div class="line"><a id="l01329" name="l01329"></a><span class="lineno"> 1329</span>          <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l01330" name="l01330"></a><span class="lineno"> 1330</span>        }</div>
-<div class="line"><a id="l01331" name="l01331"></a><span class="lineno"> 1331</span>        partial = std::vector&lt;T&gt;();</div>
-<div class="line"><a id="l01332" name="l01332"></a><span class="lineno"> 1332</span>      }</div>
-<div class="line"><a id="l01333" name="l01333"></a><span class="lineno"> 1333</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l01334" name="l01334"></a><span class="lineno"> 1334</span>    }</div>
-<div class="line"><a id="l01335" name="l01335"></a><span class="lineno"> 1335</span>    run(*dSource_, sink);</div>
-<div class="line"><a id="l01336" name="l01336"></a><span class="lineno"> 1336</span>  }</div>
-<div class="line"><a id="l01337" name="l01337"></a><span class="lineno"> 1337</span> </div>
-<div class="line"><a id="l01339" name="l01339"></a><span class="lineno"> 1339</span>  <span class="keywordtype">bool</span> gatherSlices(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Workers &amp;workers, std::vector&lt;std::vector&lt;T&gt;&gt; &amp;partials)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01340" name="l01340"></a><span class="lineno"> 1340</span>    <span class="keyword">const</span> <span class="keyword">auto</span> prepare = [&amp;](<span class="keywordtype">size_t</span> slices) { partials.resize(slices); };</div>
-<div class="line"><a id="l01341" name="l01341"></a><span class="lineno"> 1341</span>    <span class="keywordflow">return</span> runSlices(source, workers, prepare, [&amp;](<span class="keywordtype">size_t</span> index, iterators::Iterator&lt;S&gt; &amp;slice, <span class="keyword">const</span> <span class="keyword">auto</span> &amp;isNeeded) {</div>
-<div class="line"><a id="l01342" name="l01342"></a><span class="lineno"> 1342</span>             std::vector&lt;T&gt; elements;</div>
-<div class="line"><a id="l01343" name="l01343"></a><span class="lineno"> 1343</span>             run(slice, [&amp;](<span class="keyword">auto</span> &amp;chunk) {</div>
-<div class="line"><a id="l01344" name="l01344"></a><span class="lineno"> 1344</span>               detail::append(elements, chunk);</div>
-<div class="line"><a id="l01345" name="l01345"></a><span class="lineno"> 1345</span>               <span class="keywordflow">return</span> isNeeded();</div>
-<div class="line"><a id="l01346" name="l01346"></a><span class="lineno"> 1346</span>             });</div>
-<div class="line"><a id="l01347" name="l01347"></a><span class="lineno"> 1347</span>             partials[index] = std::move(elements);</div>
-<div class="line"><a id="l01348" name="l01348"></a><span class="lineno"> 1348</span>             <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l01349" name="l01349"></a><span class="lineno"> 1349</span>           })</div>
-<div class="line"><a id="l01350" name="l01350"></a><span class="lineno"> 1350</span>        .has_value();</div>
-<div class="line"><a id="l01351" name="l01351"></a><span class="lineno"> 1351</span>  }</div>
-<div class="line"><a id="l01352" name="l01352"></a><span class="lineno"> 1352</span> </div>
-<div class="line"><a id="l01353" name="l01353"></a><span class="lineno"> 1353</span>  std::vector&lt;T&gt; elementsOf(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Workers &amp;workers)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01354" name="l01354"></a><span class="lineno"> 1354</span>    <span class="keywordflow">if</span> (!hasStage()) {</div>
-<div class="line"><a id="l01355" name="l01355"></a><span class="lineno"> 1355</span>      <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;T, S&gt;) {</div>
-<div class="line"><a id="l01356" name="l01356"></a><span class="lineno"> 1356</span>        <span class="keywordflow">return</span> source.remaining();</div>
-<div class="line"><a id="l01357" name="l01357"></a><span class="lineno"> 1357</span>      }</div>
-<div class="line"><a id="l01358" name="l01358"></a><span class="lineno"> 1358</span>    }</div>
-<div class="line"><a id="l01359" name="l01359"></a><span class="lineno"> 1359</span>    std::vector&lt;T&gt; result;</div>
-<div class="line"><a id="l01360" name="l01360"></a><span class="lineno"> 1360</span>    <span class="keywordflow">if</span> (std::vector&lt;std::vector&lt;T&gt;&gt; partials; gatherSlices(source, workers, partials)) {</div>
-<div class="line"><a id="l01361" name="l01361"></a><span class="lineno"> 1361</span>      <span class="keywordtype">size_t</span> total = 0;</div>
-<div class="line"><a id="l01362" name="l01362"></a><span class="lineno"> 1362</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;partial : partials) {</div>
-<div class="line"><a id="l01363" name="l01363"></a><span class="lineno"> 1363</span>        total += partial.size();</div>
-<div class="line"><a id="l01364" name="l01364"></a><span class="lineno"> 1364</span>      }</div>
-<div class="line"><a id="l01365" name="l01365"></a><span class="lineno"> 1365</span>      result.reserve(total);</div>
-<div class="line"><a id="l01366" name="l01366"></a><span class="lineno"> 1366</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;partial : partials) {</div>
-<div class="line"><a id="l01367" name="l01367"></a><span class="lineno"> 1367</span>        detail::append(result, partial);</div>
-<div class="line"><a id="l01368" name="l01368"></a><span class="lineno"> 1368</span>        partial = std::vector&lt;T&gt;();</div>
-<div class="line"><a id="l01369" name="l01369"></a><span class="lineno"> 1369</span>      }</div>
-<div class="line"><a id="l01370" name="l01370"></a><span class="lineno"> 1370</span>      <span class="keywordflow">return</span> result;</div>
-<div class="line"><a id="l01371" name="l01371"></a><span class="lineno"> 1371</span>    }</div>
-<div class="line"><a id="l01372" name="l01372"></a><span class="lineno"> 1372</span>    run(source, workers, [&amp;](<span class="keyword">auto</span> &amp;chunk) {</div>
-<div class="line"><a id="l01373" name="l01373"></a><span class="lineno"> 1373</span>      detail::append(result, chunk);</div>
-<div class="line"><a id="l01374" name="l01374"></a><span class="lineno"> 1374</span>      <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l01375" name="l01375"></a><span class="lineno"> 1375</span>    });</div>
-<div class="line"><a id="l01376" name="l01376"></a><span class="lineno"> 1376</span>    <span class="keywordflow">return</span> result;</div>
-<div class="line"><a id="l01377" name="l01377"></a><span class="lineno"> 1377</span>  }</div>
-<div class="line"><a id="l01378" name="l01378"></a><span class="lineno"> 1378</span> </div>
-<div class="line"><a id="l01383" name="l01383"></a><span class="lineno"> 1383</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> State, <span class="keyword">typename</span> Supplier, <span class="keyword">typename</span> Accumulator, <span class="keyword">typename</span> Finisher&gt;</div>
-<div class="line"><a id="l01384" name="l01384"></a><span class="lineno"> 1384</span>  std::optional&lt;std::vector&lt;std::optional&lt;State&gt;&gt;&gt; accumulateSlices(<span class="keyword">const</span> Collector&lt;Supplier, Accumulator, Finisher&gt; &amp;collector)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01385" name="l01385"></a><span class="lineno"> 1385</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (detail::MaxCombinedByWorkers&lt;State&gt;::value == 0) {</div>
-<div class="line"><a id="l01386" name="l01386"></a><span class="lineno"> 1386</span>      <span class="keywordflow">return</span> mapSlices&lt;State&gt;([&amp;](iterators::Iterator&lt;S&gt; &amp;slice) { <span class="keywordflow">return</span> accumulateSlice&lt;State&gt;(slice, collector); });</div>
-<div class="line"><a id="l01387" name="l01387"></a><span class="lineno"> 1387</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l01388" name="l01388"></a><span class="lineno"> 1388</span>      std::vector&lt;std::optional&lt;State&gt;&gt; partials;</div>
-<div class="line"><a id="l01389" name="l01389"></a><span class="lineno"> 1389</span>      std::unique_ptr&lt;std::atomic&lt;bool&gt;[]&gt; isNeighbourReady;</div>
-<div class="line"><a id="l01390" name="l01390"></a><span class="lineno"> 1390</span>      <span class="keyword">const</span> <span class="keyword">auto</span> prepare = [&amp;](<span class="keywordtype">size_t</span> slices) {</div>
-<div class="line"><a id="l01391" name="l01391"></a><span class="lineno"> 1391</span>        partials.resize(slices);</div>
-<div class="line"><a id="l01392" name="l01392"></a><span class="lineno"> 1392</span>        isNeighbourReady = std::make_unique&lt;std::atomic&lt;bool&gt;[]&gt;(slices);</div>
-<div class="line"><a id="l01393" name="l01393"></a><span class="lineno"> 1393</span>      };</div>
-<div class="line"><a id="l01394" name="l01394"></a><span class="lineno"> 1394</span>      <span class="keyword">const</span> <span class="keyword">auto</span> accumulator = collector.accumulator();</div>
-<div class="line"><a id="l01395" name="l01395"></a><span class="lineno"> 1395</span>      <span class="keywordflow">if</span> (!runSlices(*dSource_, dWorkers_, prepare, [&amp;](<span class="keywordtype">size_t</span> index, iterators::Iterator&lt;S&gt; &amp;slice, <span class="keyword">const</span> <span class="keyword">auto</span> &amp;) {</div>
-<div class="line"><a id="l01396" name="l01396"></a><span class="lineno"> 1396</span>            partials[index].emplace(std::move(*accumulateSlice&lt;State&gt;(slice, collector)));</div>
-<div class="line"><a id="l01397" name="l01397"></a><span class="lineno"> 1397</span>            <span class="comment">// Combine neighbours, then neighbouring pairs, and so on. Of two neighbours, the one that is ready last continues.</span></div>
-<div class="line"><a id="l01398" name="l01398"></a><span class="lineno"> 1398</span>            <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> distance = 1; distance &lt; partials.size(); distance *= 2) {</div>
-<div class="line"><a id="l01399" name="l01399"></a><span class="lineno"> 1399</span>              <span class="keyword">const</span> <span class="keywordtype">size_t</span> left = index &amp; ~distance;</div>
-<div class="line"><a id="l01400" name="l01400"></a><span class="lineno"> 1400</span>              <span class="keyword">const</span> <span class="keywordtype">size_t</span> right = index | distance;</div>
-<div class="line"><a id="l01401" name="l01401"></a><span class="lineno"> 1401</span>              index = left;</div>
-<div class="line"><a id="l01402" name="l01402"></a><span class="lineno"> 1402</span>              <span class="keywordflow">if</span> (right &gt;= partials.size()) {</div>
-<div class="line"><a id="l01403" name="l01403"></a><span class="lineno"> 1403</span>                <span class="keywordflow">continue</span>;</div>
-<div class="line"><a id="l01404" name="l01404"></a><span class="lineno"> 1404</span>              }</div>
-<div class="line"><a id="l01405" name="l01405"></a><span class="lineno"> 1405</span>              <span class="keywordflow">if</span> (!isNeighbourReady[right].exchange(<span class="keyword">true</span>, std::memory_order_acq_rel) || partials[left]-&gt;size() + partials[right]-&gt;size() &gt; detail::MaxCombinedByWorkers&lt;State&gt;::value) {</div>
-<div class="line"><a id="l01406" name="l01406"></a><span class="lineno"> 1406</span>                <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l01407" name="l01407"></a><span class="lineno"> 1407</span>              }</div>
-<div class="line"><a id="l01408" name="l01408"></a><span class="lineno"> 1408</span>              accumulator.combine(*partials[left], std::move(*partials[right]));</div>
-<div class="line"><a id="l01409" name="l01409"></a><span class="lineno"> 1409</span>              partials[right].reset();</div>
-<div class="line"><a id="l01410" name="l01410"></a><span class="lineno"> 1410</span>            }</div>
-<div class="line"><a id="l01411" name="l01411"></a><span class="lineno"> 1411</span>            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l01412" name="l01412"></a><span class="lineno"> 1412</span>          })) {</div>
-<div class="line"><a id="l01413" name="l01413"></a><span class="lineno"> 1413</span>        <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l01414" name="l01414"></a><span class="lineno"> 1414</span>      }</div>
-<div class="line"><a id="l01415" name="l01415"></a><span class="lineno"> 1415</span>      <span class="keywordflow">return</span> partials;</div>
-<div class="line"><a id="l01416" name="l01416"></a><span class="lineno"> 1416</span>    }</div>
-<div class="line"><a id="l01417" name="l01417"></a><span class="lineno"> 1417</span>  }</div>
-<div class="line"><a id="l01418" name="l01418"></a><span class="lineno"> 1418</span> </div>
-<div class="line"><a id="l01419" name="l01419"></a><span class="lineno"> 1419</span>  <span class="comment">// Reading in place and in chunks are separate functions, and both fill a local container before returning it.</span></div>
-<div class="line"><a id="l01420" name="l01420"></a><span class="lineno"> 1420</span>  <span class="comment">// Otherwise compilers cannot tell who else may access the container, and generate slower code.</span></div>
-<div class="line"><a id="l01421" name="l01421"></a><span class="lineno"> 1421</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> State, <span class="keyword">typename</span> Supplier, <span class="keyword">typename</span> Accumulator, <span class="keyword">typename</span> Finisher&gt;</div>
-<div class="line"><a id="l01422" name="l01422"></a><span class="lineno"> 1422</span>  std::optional&lt;State&gt; accumulateSlice(iterators::Iterator&lt;S&gt; &amp;slice, <span class="keyword">const</span> Collector&lt;Supplier, Accumulator, Finisher&gt; &amp;collector)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01423" name="l01423"></a><span class="lineno"> 1423</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;T, S&gt; &amp;&amp; std::is_invocable_v&lt;const Accumulator &amp;, State &amp;, const T &amp;&gt;) {</div>
-<div class="line"><a id="l01424" name="l01424"></a><span class="lineno"> 1424</span>      <span class="keywordflow">if</span> (!hasStage()) {</div>
-<div class="line"><a id="l01425" name="l01425"></a><span class="lineno"> 1425</span>        <span class="keyword">const</span> std::pair&lt;const T *, size_t&gt; span = slice.remainingSpan();</div>
-<div class="line"><a id="l01426" name="l01426"></a><span class="lineno"> 1426</span>        <span class="keyword">const</span> <span class="keyword">auto</span> accumulate = collector.accumulator();</div>
-<div class="line"><a id="l01427" name="l01427"></a><span class="lineno"> 1427</span>        State container = collector.supplier()();</div>
-<div class="line"><a id="l01428" name="l01428"></a><span class="lineno"> 1428</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> T *element = span.first; element != span.first + span.second; ++element) {</div>
-<div class="line"><a id="l01429" name="l01429"></a><span class="lineno"> 1429</span>          accumulate(container, *element);</div>
-<div class="line"><a id="l01430" name="l01430"></a><span class="lineno"> 1430</span>        }</div>
-<div class="line"><a id="l01431" name="l01431"></a><span class="lineno"> 1431</span>        <span class="keywordflow">return</span> std::optional&lt;State&gt;(std::move(container));</div>
-<div class="line"><a id="l01432" name="l01432"></a><span class="lineno"> 1432</span>      }</div>
-<div class="line"><a id="l01433" name="l01433"></a><span class="lineno"> 1433</span>    }</div>
-<div class="line"><a id="l01434" name="l01434"></a><span class="lineno"> 1434</span>    <span class="keywordflow">return</span> accumulateChunks&lt;State&gt;(slice, collector);</div>
-<div class="line"><a id="l01435" name="l01435"></a><span class="lineno"> 1435</span>  }</div>
-<div class="line"><a id="l01436" name="l01436"></a><span class="lineno"> 1436</span> </div>
-<div class="line"><a id="l01437" name="l01437"></a><span class="lineno"> 1437</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> State, <span class="keyword">typename</span> Supplier, <span class="keyword">typename</span> Accumulator, <span class="keyword">typename</span> Finisher&gt;</div>
-<div class="line"><a id="l01438" name="l01438"></a><span class="lineno"> 1438</span>  std::optional&lt;State&gt; accumulateChunks(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Collector&lt;Supplier, Accumulator, Finisher&gt; &amp;collector)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01439" name="l01439"></a><span class="lineno"> 1439</span>    <span class="keyword">const</span> <span class="keyword">auto</span> accumulate = collector.accumulator();</div>
-<div class="line"><a id="l01440" name="l01440"></a><span class="lineno"> 1440</span>    State container = collector.supplier()();</div>
-<div class="line"><a id="l01441" name="l01441"></a><span class="lineno"> 1441</span>    run(source, [&amp;](<span class="keyword">auto</span> &amp;chunk) {</div>
-<div class="line"><a id="l01442" name="l01442"></a><span class="lineno"> 1442</span>      accumulateAll(accumulate, container, chunk);</div>
-<div class="line"><a id="l01443" name="l01443"></a><span class="lineno"> 1443</span>      <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l01444" name="l01444"></a><span class="lineno"> 1444</span>    });</div>
-<div class="line"><a id="l01445" name="l01445"></a><span class="lineno"> 1445</span>    <span class="keywordflow">return</span> std::optional&lt;State&gt;(std::move(container));</div>
-<div class="line"><a id="l01446" name="l01446"></a><span class="lineno"> 1446</span>  }</div>
-<div class="line"><a id="l01447" name="l01447"></a><span class="lineno"> 1447</span> </div>
-<div class="line"><a id="l01449" name="l01449"></a><span class="lineno"> 1449</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Better&gt;</div>
-<div class="line"><a id="l01450" name="l01450"></a><span class="lineno"> 1450</span>  std::optional&lt;T&gt; best(<span class="keyword">const</span> Better &amp;isBetter) {</div>
-<div class="line"><a id="l01451" name="l01451"></a><span class="lineno"> 1451</span>    dSource_-&gt;reset();</div>
-<div class="line"><a id="l01452" name="l01452"></a><span class="lineno"> 1452</span>    <span class="keyword">const</span> <span class="keyword">auto</span> bestIn = [&amp;](iterators::Iterator&lt;S&gt; &amp;source) { <span class="keywordflow">return</span> bestOf(source, isBetter); };</div>
-<div class="line"><a id="l01453" name="l01453"></a><span class="lineno"> 1453</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> partials = mapSlices&lt;T&gt;(bestIn)) {</div>
-<div class="line"><a id="l01454" name="l01454"></a><span class="lineno"> 1454</span>      std::optional&lt;T&gt; result;</div>
-<div class="line"><a id="l01455" name="l01455"></a><span class="lineno"> 1455</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;partial : *partials) {</div>
-<div class="line"><a id="l01456" name="l01456"></a><span class="lineno"> 1456</span>        <span class="keywordflow">if</span> (partial.has_value() &amp;&amp; (!result.has_value() || isBetter(*partial, *result))) {</div>
-<div class="line"><a id="l01457" name="l01457"></a><span class="lineno"> 1457</span>          result.emplace(std::move(*partial));</div>
-<div class="line"><a id="l01458" name="l01458"></a><span class="lineno"> 1458</span>        }</div>
-<div class="line"><a id="l01459" name="l01459"></a><span class="lineno"> 1459</span>      }</div>
-<div class="line"><a id="l01460" name="l01460"></a><span class="lineno"> 1460</span>      <span class="keywordflow">return</span> result;</div>
-<div class="line"><a id="l01461" name="l01461"></a><span class="lineno"> 1461</span>    }</div>
-<div class="line"><a id="l01462" name="l01462"></a><span class="lineno"> 1462</span>    <span class="keywordflow">return</span> bestIn(*dSource_);</div>
-<div class="line"><a id="l01463" name="l01463"></a><span class="lineno"> 1463</span>  }</div>
-<div class="line"><a id="l01464" name="l01464"></a><span class="lineno"> 1464</span> </div>
-<div class="line"><a id="l01465" name="l01465"></a><span class="lineno"> 1465</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Better&gt;</div>
-<div class="line"><a id="l01466" name="l01466"></a><span class="lineno"> 1466</span>  std::optional&lt;T&gt; bestOf(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Better &amp;isBetter)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l01467" name="l01467"></a><span class="lineno"> 1467</span>    std::optional&lt;T&gt; result;</div>
-<div class="line"><a id="l01468" name="l01468"></a><span class="lineno"> 1468</span>    run(source, [&amp;](<span class="keyword">auto</span> &amp;chunk) {</div>
-<div class="line"><a id="l01469" name="l01469"></a><span class="lineno"> 1469</span>      <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_arithmetic_v&lt;T&gt;) {</div>
-<div class="line"><a id="l01470" name="l01470"></a><span class="lineno"> 1470</span>        <span class="keywordflow">if</span> (!chunk.empty()) {</div>
-<div class="line"><a id="l01471" name="l01471"></a><span class="lineno"> 1471</span>          <span class="comment">// a local value, unlike the optional, lets the compiler vectorize the loop</span></div>
-<div class="line"><a id="l01472" name="l01472"></a><span class="lineno"> 1472</span>          T current = result.has_value() ? *result : T(chunk.front());</div>
-<div class="line"><a id="l01473" name="l01473"></a><span class="lineno"> 1473</span>          <span class="keywordflow">for</span> (<span class="keyword">const</span> T element : chunk) {</div>
-<div class="line"><a id="l01474" name="l01474"></a><span class="lineno"> 1474</span>            current = isBetter(element, current) ? element : current;</div>
-<div class="line"><a id="l01475" name="l01475"></a><span class="lineno"> 1475</span>          }</div>
-<div class="line"><a id="l01476" name="l01476"></a><span class="lineno"> 1476</span>          result = current;</div>
-<div class="line"><a id="l01477" name="l01477"></a><span class="lineno"> 1477</span>        }</div>
-<div class="line"><a id="l01478" name="l01478"></a><span class="lineno"> 1478</span>      } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l01479" name="l01479"></a><span class="lineno"> 1479</span>        <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;element : chunk) {</div>
-<div class="line"><a id="l01480" name="l01480"></a><span class="lineno"> 1480</span>          <span class="keywordflow">if</span> (!result.has_value() || isBetter(element, *result)) {</div>
-<div class="line"><a id="l01481" name="l01481"></a><span class="lineno"> 1481</span>            result.emplace(std::move(element));</div>
-<div class="line"><a id="l01482" name="l01482"></a><span class="lineno"> 1482</span>          }</div>
-<div class="line"><a id="l01483" name="l01483"></a><span class="lineno"> 1483</span>        }</div>
-<div class="line"><a id="l01484" name="l01484"></a><span class="lineno"> 1484</span>      }</div>
-<div class="line"><a id="l01485" name="l01485"></a><span class="lineno"> 1485</span>      <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l01486" name="l01486"></a><span class="lineno"> 1486</span>    });</div>
-<div class="line"><a id="l01487" name="l01487"></a><span class="lineno"> 1487</span>    <span class="keywordflow">return</span> result;</div>
-<div class="line"><a id="l01488" name="l01488"></a><span class="lineno"> 1488</span>  }</div>
-<div class="line"><a id="l01489" name="l01489"></a><span class="lineno"> 1489</span> </div>
-<div class="line"><a id="l01490" name="l01490"></a><span class="lineno"> 1490</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Accumulate, <span class="keyword">typename</span> State, <span class="keyword">typename</span> Elements&gt;</div>
-<div class="line"><a id="l01491" name="l01491"></a><span class="lineno"> 1491</span>  <span class="keyword">static</span> <span class="keywordtype">void</span> accumulateAll(<span class="keyword">const</span> Accumulate &amp;accumulate, State &amp;container, Elements &amp;chunk) {</div>
-<div class="line"><a id="l01492" name="l01492"></a><span class="lineno"> 1492</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;&amp;element : chunk) {</div>
-<div class="line"><a id="l01493" name="l01493"></a><span class="lineno"> 1493</span>      <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;Elements, detail::Chunk&lt;const T&gt;&gt; &amp;&amp; !std::is_invocable_v&lt;const Accumulate &amp;, State &amp;, const T &amp;&gt;) {</div>
-<div class="line"><a id="l01494" name="l01494"></a><span class="lineno"> 1494</span>        T copy(element);</div>
-<div class="line"><a id="l01495" name="l01495"></a><span class="lineno"> 1495</span>        accumulate(container, copy);</div>
-<div class="line"><a id="l01496" name="l01496"></a><span class="lineno"> 1496</span>      } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l01497" name="l01497"></a><span class="lineno"> 1497</span>        accumulate(container, element);</div>
-<div class="line"><a id="l01498" name="l01498"></a><span class="lineno"> 1498</span>      }</div>
-<div class="line"><a id="l01499" name="l01499"></a><span class="lineno"> 1499</span>    }</div>
-<div class="line"><a id="l01500" name="l01500"></a><span class="lineno"> 1500</span>  }</div>
-<div class="line"><a id="l01501" name="l01501"></a><span class="lineno"> 1501</span> </div>
-<div class="line"><a id="l01503" name="l01503"></a><span class="lineno"> 1503</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Elements, <span class="keyword">typename</span> Predicate, <span class="keyword">typename</span> Sink&gt;</div>
-<div class="line"><a id="l01504" name="l01504"></a><span class="lineno"> 1504</span>  <span class="keyword">static</span> <span class="keywordtype">bool</span> passMatching(Elements &amp;chunk, std::vector&lt;T&gt; &amp;buffer, <span class="keyword">const</span> Predicate &amp;predicate, <span class="keyword">const</span> Sink &amp;sink) {</div>
-<div class="line"><a id="l01505" name="l01505"></a><span class="lineno"> 1505</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (detail::ReducesMatches&lt;Sink&gt;::value) {</div>
-<div class="line"><a id="l01506" name="l01506"></a><span class="lineno"> 1506</span>      <span class="keywordflow">return</span> sink.matching(chunk, predicate);</div>
-<div class="line"><a id="l01507" name="l01507"></a><span class="lineno"> 1507</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_trivially_copyable_v&lt;T&gt; &amp;&amp; std::is_copy_assignable_v&lt;T&gt; &amp;&amp; std::is_default_constructible_v&lt;T&gt; &amp;&amp; <span class="keyword">sizeof</span>(T) &lt;= 2 * <span class="keyword">sizeof</span>(<span class="keywordtype">void</span> *)) {</div>
-<div class="line"><a id="l01508" name="l01508"></a><span class="lineno"> 1508</span>      <span class="comment">// always write, but only advance on a match: avoids branches the CPU cannot predict</span></div>
-<div class="line"><a id="l01509" name="l01509"></a><span class="lineno"> 1509</span>      <span class="keyword">const</span> <span class="keywordtype">size_t</span> count = chunk.size();</div>
-<div class="line"><a id="l01510" name="l01510"></a><span class="lineno"> 1510</span>      <span class="keyword">const</span> <span class="keyword">auto</span> keep = [&amp;](<span class="keyword">const</span> <span class="keyword">auto</span> from, <span class="keyword">const</span> <span class="keyword">auto</span> to) {</div>
-<div class="line"><a id="l01511" name="l01511"></a><span class="lineno"> 1511</span>        <span class="keywordtype">size_t</span> kept = 0;</div>
-<div class="line"><a id="l01512" name="l01512"></a><span class="lineno"> 1512</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; count; i++) {</div>
-<div class="line"><a id="l01513" name="l01513"></a><span class="lineno"> 1513</span>          <span class="keyword">const</span> T element = from[i];</div>
-<div class="line"><a id="l01514" name="l01514"></a><span class="lineno"> 1514</span>          to[kept] = element;</div>
-<div class="line"><a id="l01515" name="l01515"></a><span class="lineno"> 1515</span>          kept += predicate(element) ? 1 : 0;</div>
-<div class="line"><a id="l01516" name="l01516"></a><span class="lineno"> 1516</span>        }</div>
-<div class="line"><a id="l01517" name="l01517"></a><span class="lineno"> 1517</span>        <span class="keywordflow">return</span> kept;</div>
-<div class="line"><a id="l01518" name="l01518"></a><span class="lineno"> 1518</span>      };</div>
-<div class="line"><a id="l01519" name="l01519"></a><span class="lineno"> 1519</span>      <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;Elements, detail::Chunk&lt;const T&gt;&gt;) {</div>
-<div class="line"><a id="l01520" name="l01520"></a><span class="lineno"> 1520</span>        <span class="keywordflow">if</span> (buffer.size() &lt; count) {</div>
-<div class="line"><a id="l01521" name="l01521"></a><span class="lineno"> 1521</span>          buffer.resize(count);</div>
-<div class="line"><a id="l01522" name="l01522"></a><span class="lineno"> 1522</span>        }</div>
-<div class="line"><a id="l01523" name="l01523"></a><span class="lineno"> 1523</span>        <span class="keyword">const</span> <span class="keywordtype">size_t</span> kept = keep(chunk.begin(), buffer.begin());</div>
-<div class="line"><a id="l01524" name="l01524"></a><span class="lineno"> 1524</span>        <span class="keywordflow">return</span> kept == 0 || detail::passFirst(buffer, kept, sink);</div>
-<div class="line"><a id="l01525" name="l01525"></a><span class="lineno"> 1525</span>      } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l01526" name="l01526"></a><span class="lineno"> 1526</span>        <span class="keyword">const</span> <span class="keywordtype">size_t</span> kept = keep(chunk.begin(), chunk.begin());</div>
-<div class="line"><a id="l01527" name="l01527"></a><span class="lineno"> 1527</span>        detail::keepFirst(chunk, kept);</div>
-<div class="line"><a id="l01528" name="l01528"></a><span class="lineno"> 1528</span>        <span class="keywordflow">return</span> kept == 0 || sink(chunk);</div>
-<div class="line"><a id="l01529" name="l01529"></a><span class="lineno"> 1529</span>      }</div>
-<div class="line"><a id="l01530" name="l01530"></a><span class="lineno"> 1530</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l01531" name="l01531"></a><span class="lineno"> 1531</span>      buffer.clear();</div>
-<div class="line"><a id="l01532" name="l01532"></a><span class="lineno"> 1532</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;element : chunk) {</div>
-<div class="line"><a id="l01533" name="l01533"></a><span class="lineno"> 1533</span>        <span class="keywordflow">if</span> (predicate(std::as_const(element))) {</div>
-<div class="line"><a id="l01534" name="l01534"></a><span class="lineno"> 1534</span>          buffer.emplace_back(std::move(element));</div>
-<div class="line"><a id="l01535" name="l01535"></a><span class="lineno"> 1535</span>        }</div>
-<div class="line"><a id="l01536" name="l01536"></a><span class="lineno"> 1536</span>      }</div>
-<div class="line"><a id="l01537" name="l01537"></a><span class="lineno"> 1537</span>      <span class="keywordflow">return</span> buffer.empty() || sink(buffer);</div>
-<div class="line"><a id="l01538" name="l01538"></a><span class="lineno"> 1538</span>    }</div>
-<div class="line"><a id="l01539" name="l01539"></a><span class="lineno"> 1539</span>  }</div>
-<div class="line"><a id="l01540" name="l01540"></a><span class="lineno"> 1540</span> </div>
-<div class="line"><a id="l01541" name="l01541"></a><span class="lineno"> 1541</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Container&gt;</div>
-<div class="line"><a id="l01542" name="l01542"></a><span class="lineno"> 1542</span>  <span class="keyword">inline</span> <span class="keyword">auto</span> to() {</div>
-<div class="line"><a id="l01543" name="l01543"></a><span class="lineno"> 1543</span>    dSource_-&gt;reset();</div>
-<div class="line"><a id="l01544" name="l01544"></a><span class="lineno"> 1544</span>    <span class="keyword">auto</span> elements = elementsOf(*dSource_, dWorkers_);</div>
-<div class="line"><a id="l01545" name="l01545"></a><span class="lineno"> 1545</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;Container, std::vector&lt;T&gt;&gt;) {</div>
-<div class="line"><a id="l01546" name="l01546"></a><span class="lineno"> 1546</span>      <span class="keywordflow">return</span> elements;</div>
-<div class="line"><a id="l01547" name="l01547"></a><span class="lineno"> 1547</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l01548" name="l01548"></a><span class="lineno"> 1548</span>      <span class="keywordflow">return</span> Container(std::make_move_iterator(elements.begin()), std::make_move_iterator(elements.end()));</div>
-<div class="line"><a id="l01549" name="l01549"></a><span class="lineno"> 1549</span>    }</div>
-<div class="line"><a id="l01550" name="l01550"></a><span class="lineno"> 1550</span>  }</div>
-<div class="line"><a id="l01551" name="l01551"></a><span class="lineno"> 1551</span> </div>
-<div class="line"><a id="l01552" name="l01552"></a><span class="lineno"> 1552</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Container&gt;</div>
-<div class="line"><a id="l01553" name="l01553"></a><span class="lineno"> 1553</span>  <span class="keyword">inline</span> <span class="keyword">auto</span> toSetImpl() {</div>
-<div class="line"><a id="l01554" name="l01554"></a><span class="lineno"> 1554</span>    dSource_-&gt;reset();</div>
-<div class="line"><a id="l01555" name="l01555"></a><span class="lineno"> 1555</span>    <span class="keyword">auto</span> elements = elementsOf(*dSource_, dWorkers_);</div>
-<div class="line"><a id="l01556" name="l01556"></a><span class="lineno"> 1556</span>    Container result;</div>
-<div class="line"><a id="l01557" name="l01557"></a><span class="lineno"> 1557</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;Container, std::set&lt;T&gt;&gt;) {</div>
-<div class="line"><a id="l01558" name="l01558"></a><span class="lineno"> 1558</span>      insertAll(result, elements);</div>
-<div class="line"><a id="l01559" name="l01559"></a><span class="lineno"> 1559</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l01560" name="l01560"></a><span class="lineno"> 1560</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;&amp;element : elements) {</div>
-<div class="line"><a id="l01561" name="l01561"></a><span class="lineno"> 1561</span>        result.emplace(std::move(element));</div>
-<div class="line"><a id="l01562" name="l01562"></a><span class="lineno"> 1562</span>      }</div>
-<div class="line"><a id="l01563" name="l01563"></a><span class="lineno"> 1563</span>    }</div>
-<div class="line"><a id="l01564" name="l01564"></a><span class="lineno"> 1564</span>    <span class="keywordflow">return</span> result;</div>
-<div class="line"><a id="l01565" name="l01565"></a><span class="lineno"> 1565</span>  }</div>
-<div class="line"><a id="l01566" name="l01566"></a><span class="lineno"> 1566</span>};</div>
-<div class="line"><a id="l01567" name="l01567"></a><span class="lineno"> 1567</span>}<span class="comment">// namespace aalbatross::utils::streams</span></div>
-<div class="line"><a id="l01568" name="l01568"></a><span class="lineno"> 1568</span> </div>
-<div class="line"><a id="l01569" name="l01569"></a><span class="lineno"> 1569</span><span class="preprocessor">#endif</span><span class="comment">// INCLUDED_STREAMS4CPP_STREAM_H_</span></div>
+<div class="line"><a id="l01197" name="l01197"></a><span class="lineno"> 1197</span>    dSource_-&gt;reset();</div>
+<div class="line"><a id="l01198" name="l01198"></a><span class="lineno"> 1198</span>    <span class="keywordflow">return</span> <a class="code hl_struct" href="structaalbatross_1_1utils_1_1streams_1_1_stream_view.html">View</a>(*dSource_);</div>
+<div class="line"><a id="l01199" name="l01199"></a><span class="lineno"> 1199</span>  }</div>
+<div class="line"><a id="l01200" name="l01200"></a><span class="lineno"> 1200</span> </div>
+<div class="line"><a id="l01201" name="l01201"></a><span class="lineno"> 1201</span> <span class="keyword">private</span>:</div>
+<div class="line"><a id="l01202" name="l01202"></a><span class="lineno"> 1202</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span>, <span class="keyword">typename</span>, <span class="keyword">typename</span>&gt;</div>
+<div class="line"><a id="l01203" name="l01203"></a><span class="lineno"><a class="line" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ae69ac62a8d2cff37e0a8e6022d39e849"> 1203</a></span>  <span class="keyword">friend</span> <span class="keyword">struct </span><a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream</a>;</div>
+<div class="line"><a id="l01204" name="l01204"></a><span class="lineno"> 1204</span> </div>
+<div class="line"><a id="l01205" name="l01205"></a><span class="lineno"> 1205</span>  <span class="keyword">using </span>Workers = detail::Workers;</div>
+<div class="line"><a id="l01206" name="l01206"></a><span class="lineno"> 1206</span> </div>
+<div class="line"><a id="l01207" name="l01207"></a><span class="lineno"> 1207</span>  <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream</a>(std::shared_ptr&lt;<a class="code hl_class" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">iterators::Iterator&lt;S&gt;</a>&gt; source, <span class="keyword">const</span> Workers &amp;workers, <span class="keywordtype">bool</span> splittable, Stage stage)</div>
+<div class="line"><a id="l01208" name="l01208"></a><span class="lineno"> 1208</span>      : dStage_(std::move(stage)), dSource_(std::move(source)), dWorkers_(workers), dSplittable_(splittable) {}</div>
+<div class="line"><a id="l01209" name="l01209"></a><span class="lineno"> 1209</span> </div>
+<div class="line"><a id="l01211" name="l01211"></a><span class="lineno"> 1211</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> E, <span class="keyword">typename</span> NextStage&gt;</div>
+<div class="line"><a id="l01212" name="l01212"></a><span class="lineno"> 1212</span>  <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream&lt;E, S, NextStage&gt;</a> with(<span class="keywordtype">bool</span> splittable, NextStage stage)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01213" name="l01213"></a><span class="lineno"> 1213</span>    <span class="keywordflow">return</span> <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream&lt;E, S, NextStage&gt;</a>(dSource_, dWorkers_, splittable, std::move(stage));</div>
+<div class="line"><a id="l01214" name="l01214"></a><span class="lineno"> 1214</span>  }</div>
+<div class="line"><a id="l01215" name="l01215"></a><span class="lineno"> 1215</span> </div>
+<div class="line"><a id="l01217" name="l01217"></a><span class="lineno"> 1217</span>  [[nodiscard]] <span class="keywordtype">bool</span> hasStage()<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01218" name="l01218"></a><span class="lineno"> 1218</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;Stage, detail::AnyChunkStage&lt;T, S&gt;&gt;) {</div>
+<div class="line"><a id="l01219" name="l01219"></a><span class="lineno"> 1219</span>      <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><span class="keywordtype">bool</span><span class="keyword">&gt;</span>(dStage_);</div>
+<div class="line"><a id="l01220" name="l01220"></a><span class="lineno"> 1220</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l01221" name="l01221"></a><span class="lineno"> 1221</span>      <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l01222" name="l01222"></a><span class="lineno"> 1222</span>    }</div>
+<div class="line"><a id="l01223" name="l01223"></a><span class="lineno"> 1223</span>  }</div>
+<div class="line"><a id="l01224" name="l01224"></a><span class="lineno"> 1224</span> </div>
+<div class="line"><a id="l01226" name="l01226"></a><span class="lineno"> 1226</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> SLICES_PER_THREAD = 4;</div>
+<div class="line"><a id="l01227" name="l01227"></a><span class="lineno"> 1227</span> </div>
+<div class="line"><a id="l01228" name="l01228"></a><span class="lineno"> 1228</span>  Stage dStage_;</div>
+<div class="line"><a id="l01229" name="l01229"></a><span class="lineno"> 1229</span>  std::shared_ptr&lt;iterators::Iterator&lt;S&gt;&gt; dSource_;</div>
+<div class="line"><a id="l01230" name="l01230"></a><span class="lineno"> 1230</span>  Workers dWorkers_;</div>
+<div class="line"><a id="l01231" name="l01231"></a><span class="lineno"> 1231</span>  <span class="keywordtype">bool</span> dSplittable_ = <span class="keyword">true</span>;<span class="comment">// whether every operation treats each element independently of the others</span></div>
+<div class="line"><a id="l01232" name="l01232"></a><span class="lineno"> 1232</span> </div>
+<div class="line"><a id="l01235" name="l01235"></a><span class="lineno"> 1235</span>  <span class="keyword">static</span> <span class="keywordtype">void</span> insertAll(std::set&lt;T&gt; &amp;result, std::vector&lt;T&gt; &amp;elements) {</div>
+<div class="line"><a id="l01236" name="l01236"></a><span class="lineno"> 1236</span>    <span class="keyword">constexpr</span> <span class="keywordtype">int</span> MAX_CREDIT = 64;</div>
+<div class="line"><a id="l01237" name="l01237"></a><span class="lineno"> 1237</span>    <span class="keywordtype">int</span> credit = MAX_CREDIT;</div>
+<div class="line"><a id="l01238" name="l01238"></a><span class="lineno"> 1238</span>    <span class="keyword">auto</span> hint = result.end();</div>
+<div class="line"><a id="l01239" name="l01239"></a><span class="lineno"> 1239</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;&amp;element : elements) {</div>
+<div class="line"><a id="l01240" name="l01240"></a><span class="lineno"> 1240</span>      <span class="keywordflow">if</span> (credit == 0) {</div>
+<div class="line"><a id="l01241" name="l01241"></a><span class="lineno"> 1241</span>        result.insert(T(std::move(element)));</div>
+<div class="line"><a id="l01242" name="l01242"></a><span class="lineno"> 1242</span>        <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l01243" name="l01243"></a><span class="lineno"> 1243</span>      }</div>
+<div class="line"><a id="l01244" name="l01244"></a><span class="lineno"> 1244</span>      <span class="keyword">const</span> <span class="keyword">auto</span> position = result.insert(hint, T(std::move(element)));</div>
+<div class="line"><a id="l01245" name="l01245"></a><span class="lineno"> 1245</span>      <span class="keyword">const</span> <span class="keyword">auto</span> next = std::next(position);</div>
+<div class="line"><a id="l01246" name="l01246"></a><span class="lineno"> 1246</span>      <span class="keyword">const</span> <span class="keywordtype">bool</span> guessedRight = position == hint || next == hint;</div>
+<div class="line"><a id="l01247" name="l01247"></a><span class="lineno"> 1247</span>      credit = guessedRight ? std::min(credit + 1, MAX_CREDIT) : credit - 1;</div>
+<div class="line"><a id="l01248" name="l01248"></a><span class="lineno"> 1248</span>      hint = next;</div>
+<div class="line"><a id="l01249" name="l01249"></a><span class="lineno"> 1249</span>    }</div>
+<div class="line"><a id="l01250" name="l01250"></a><span class="lineno"> 1250</span>  }</div>
+<div class="line"><a id="l01251" name="l01251"></a><span class="lineno"> 1251</span> </div>
+<div class="line"><a id="l01253" name="l01253"></a><span class="lineno"> 1253</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Elements, <span class="keyword">typename</span> Predicate&gt;</div>
+<div class="line"><a id="l01254" name="l01254"></a><span class="lineno"> 1254</span>  <span class="keyword">static</span> <span class="keywordtype">size_t</span> countLeading(<span class="keyword">const</span> Elements &amp;chunk, <span class="keyword">const</span> Predicate &amp;predicate) {</div>
+<div class="line"><a id="l01255" name="l01255"></a><span class="lineno"> 1255</span>    <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(std::distance(chunk.begin(), std::find_if_not(chunk.begin(), chunk.end(), [&amp;](<span class="keyword">const</span> T &amp;element) { return static_cast&lt;bool&gt;(predicate(element)); })));</div>
+<div class="line"><a id="l01256" name="l01256"></a><span class="lineno"> 1256</span>  }</div>
+<div class="line"><a id="l01257" name="l01257"></a><span class="lineno"> 1257</span> </div>
+<div class="line"><a id="l01258" name="l01258"></a><span class="lineno"> 1258</span>  <span class="keyword">auto</span> repeated(std::optional&lt;size_t&gt; times)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01259" name="l01259"></a><span class="lineno"> 1259</span>    <span class="keywordflow">return</span> with&lt;T&gt;(<span class="keyword">false</span>, [stage = dStage_, times](iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> <span class="keyword">auto</span> &amp;sink, <span class="keyword">const</span> Workers &amp;workers) {</div>
+<div class="line"><a id="l01260" name="l01260"></a><span class="lineno"> 1260</span>      <span class="keywordtype">bool</span> more = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l01261" name="l01261"></a><span class="lineno"> 1261</span>      <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; more &amp;&amp; (!times.has_value() || i &lt;= *times); i++) {</div>
+<div class="line"><a id="l01262" name="l01262"></a><span class="lineno"> 1262</span>        <span class="keywordflow">if</span> (i &gt; 0) {</div>
+<div class="line"><a id="l01263" name="l01263"></a><span class="lineno"> 1263</span>          source.reset();</div>
+<div class="line"><a id="l01264" name="l01264"></a><span class="lineno"> 1264</span>        }</div>
+<div class="line"><a id="l01265" name="l01265"></a><span class="lineno"> 1265</span>        <span class="keywordtype">bool</span> isEmpty = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l01266" name="l01266"></a><span class="lineno"> 1266</span>        stage(source, [&amp;](<span class="keyword">auto</span> &amp;chunk) {</div>
+<div class="line"><a id="l01267" name="l01267"></a><span class="lineno"> 1267</span>          isEmpty = isEmpty &amp;&amp; chunk.empty();</div>
+<div class="line"><a id="l01268" name="l01268"></a><span class="lineno"> 1268</span>          more = sink(chunk);</div>
+<div class="line"><a id="l01269" name="l01269"></a><span class="lineno"> 1269</span>          <span class="keywordflow">return</span> more; }, workers);</div>
+<div class="line"><a id="l01270" name="l01270"></a><span class="lineno"> 1270</span>        more = more &amp;&amp; !isEmpty;</div>
+<div class="line"><a id="l01271" name="l01271"></a><span class="lineno"> 1271</span>      }</div>
+<div class="line"><a id="l01272" name="l01272"></a><span class="lineno"> 1272</span>    });</div>
+<div class="line"><a id="l01273" name="l01273"></a><span class="lineno"> 1273</span>  }</div>
+<div class="line"><a id="l01274" name="l01274"></a><span class="lineno"> 1274</span> </div>
+<div class="line"><a id="l01276" name="l01276"></a><span class="lineno"> 1276</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Sink&gt;</div>
+<div class="line"><a id="l01277" name="l01277"></a><span class="lineno"> 1277</span>  <span class="keywordtype">void</span> run(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Sink &amp;sink)<span class="keyword"> const </span>{ run(source, dWorkers_, sink); }</div>
+<div class="line"><a id="l01278" name="l01278"></a><span class="lineno"> 1278</span> </div>
+<div class="line"><a id="l01279" name="l01279"></a><span class="lineno"> 1279</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Sink&gt;</div>
+<div class="line"><a id="l01280" name="l01280"></a><span class="lineno"> 1280</span>  <span class="keywordtype">void</span> run(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Workers &amp;workers, <span class="keyword">const</span> Sink &amp;sink)<span class="keyword"> const </span>{ dStage_(source, sink, workers); }</div>
+<div class="line"><a id="l01281" name="l01281"></a><span class="lineno"> 1281</span> </div>
+<div class="line"><a id="l01288" name="l01288"></a><span class="lineno"> 1288</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Prepare, <span class="keyword">typename</span> Process&gt;</div>
+<div class="line"><a id="l01289" name="l01289"></a><span class="lineno"> 1289</span>  std::optional&lt;bool&gt; runSlices(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Workers &amp;workers, <span class="keyword">const</span> Prepare &amp;prepare, <span class="keyword">const</span> Process &amp;process)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01290" name="l01290"></a><span class="lineno"> 1290</span>    <span class="keywordflow">if</span> (workers.threads &lt;= 1 || !dSplittable_) {</div>
+<div class="line"><a id="l01291" name="l01291"></a><span class="lineno"> 1291</span>      <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l01292" name="l01292"></a><span class="lineno"> 1292</span>    }</div>
+<div class="line"><a id="l01293" name="l01293"></a><span class="lineno"> 1293</span>    <span class="keyword">const</span> std::pair&lt;const S *, size_t&gt; span = source.remainingSpan();</div>
+<div class="line"><a id="l01294" name="l01294"></a><span class="lineno"> 1294</span>    <span class="keywordflow">if</span> (span.first == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><a id="l01295" name="l01295"></a><span class="lineno"> 1295</span>      <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l01296" name="l01296"></a><span class="lineno"> 1296</span>    }</div>
+<div class="line"><a id="l01297" name="l01297"></a><span class="lineno"> 1297</span>    <span class="keyword">const</span> <span class="keywordtype">size_t</span> slices = workers.threads &lt; span.second / SLICES_PER_THREAD ? workers.threads * SLICES_PER_THREAD : span.second;</div>
+<div class="line"><a id="l01298" name="l01298"></a><span class="lineno"> 1298</span>    prepare(slices);</div>
+<div class="line"><a id="l01299" name="l01299"></a><span class="lineno"> 1299</span>    <span class="keyword">const</span> <span class="keyword">auto</span> startOf = [&amp;](<span class="keywordtype">size_t</span> index) { <span class="keywordflow">return</span> span.first + (span.second / slices * index + std::min(index, span.second % slices)); };</div>
+<div class="line"><a id="l01300" name="l01300"></a><span class="lineno"> 1300</span>    ThreadPool &amp;pool = workers.pool != <span class="keyword">nullptr</span> ? *workers.pool : <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a8f58eb1f31c1bbd056a97bd42b19ed1e">ThreadPool::shared</a>();</div>
+<div class="line"><a id="l01301" name="l01301"></a><span class="lineno"> 1301</span>    <span class="keywordflow">return</span> pool.run(slices, workers.threads, [&amp;](<span class="keywordtype">size_t</span> index, <span class="keyword">const</span> ThreadPool::Job &amp;job) {</div>
+<div class="line"><a id="l01302" name="l01302"></a><span class="lineno"> 1302</span>      iterators::ListIterator&lt;const S *&gt; slice(startOf(index), startOf(index + 1));</div>
+<div class="line"><a id="l01303" name="l01303"></a><span class="lineno"> 1303</span>      return process(index, slice, [&amp;job, index] { return job.isNeeded(index); });</div>
+<div class="line"><a id="l01304" name="l01304"></a><span class="lineno"> 1304</span>    });</div>
+<div class="line"><a id="l01305" name="l01305"></a><span class="lineno"> 1305</span>  }</div>
+<div class="line"><a id="l01306" name="l01306"></a><span class="lineno"> 1306</span> </div>
+<div class="line"><a id="l01308" name="l01308"></a><span class="lineno"> 1308</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Partial, <span class="keyword">typename</span> Process&gt;</div>
+<div class="line"><a id="l01309" name="l01309"></a><span class="lineno"> 1309</span>  std::optional&lt;std::vector&lt;std::optional&lt;Partial&gt;&gt;&gt; mapSlices(<span class="keyword">const</span> Process &amp;process)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01310" name="l01310"></a><span class="lineno"> 1310</span>    std::vector&lt;std::optional&lt;Partial&gt;&gt; partials;</div>
+<div class="line"><a id="l01311" name="l01311"></a><span class="lineno"> 1311</span>    <span class="keyword">const</span> <span class="keyword">auto</span> prepare = [&amp;](<span class="keywordtype">size_t</span> slices) { partials.resize(slices); };</div>
+<div class="line"><a id="l01312" name="l01312"></a><span class="lineno"> 1312</span>    <span class="keywordflow">if</span> (!runSlices(*dSource_, dWorkers_, prepare, [&amp;](<span class="keywordtype">size_t</span> index, iterators::Iterator&lt;S&gt; &amp;slice, <span class="keyword">const</span> <span class="keyword">auto</span> &amp;) {</div>
+<div class="line"><a id="l01313" name="l01313"></a><span class="lineno"> 1313</span>          <span class="keywordflow">if</span> (std::optional&lt;Partial&gt; partial = process(slice)) {</div>
+<div class="line"><a id="l01314" name="l01314"></a><span class="lineno"> 1314</span>            partials[index].emplace(std::move(*partial));<span class="comment">// unlike an assignment, works for types with const members</span></div>
+<div class="line"><a id="l01315" name="l01315"></a><span class="lineno"> 1315</span>          }</div>
+<div class="line"><a id="l01316" name="l01316"></a><span class="lineno"> 1316</span>          <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l01317" name="l01317"></a><span class="lineno"> 1317</span>        })) {</div>
+<div class="line"><a id="l01318" name="l01318"></a><span class="lineno"> 1318</span>      <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l01319" name="l01319"></a><span class="lineno"> 1319</span>    }</div>
+<div class="line"><a id="l01320" name="l01320"></a><span class="lineno"> 1320</span>    <span class="keywordflow">return</span> partials;</div>
+<div class="line"><a id="l01321" name="l01321"></a><span class="lineno"> 1321</span>  }</div>
+<div class="line"><a id="l01322" name="l01322"></a><span class="lineno"> 1322</span> </div>
+<div class="line"><a id="l01324" name="l01324"></a><span class="lineno"> 1324</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Sink&gt;</div>
+<div class="line"><a id="l01325" name="l01325"></a><span class="lineno"> 1325</span>  <span class="keywordtype">void</span> runInOrder(<span class="keyword">const</span> Sink &amp;sink)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01326" name="l01326"></a><span class="lineno"> 1326</span>    std::vector&lt;std::vector&lt;T&gt;&gt; partials;</div>
+<div class="line"><a id="l01327" name="l01327"></a><span class="lineno"> 1327</span>    <span class="keywordflow">if</span> (hasStage() &amp;&amp; gatherSlices(*dSource_, dWorkers_, partials)) {</div>
+<div class="line"><a id="l01328" name="l01328"></a><span class="lineno"> 1328</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;partial : partials) {</div>
+<div class="line"><a id="l01329" name="l01329"></a><span class="lineno"> 1329</span>        <span class="keywordflow">if</span> (!sink(partial)) {</div>
+<div class="line"><a id="l01330" name="l01330"></a><span class="lineno"> 1330</span>          <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l01331" name="l01331"></a><span class="lineno"> 1331</span>        }</div>
+<div class="line"><a id="l01332" name="l01332"></a><span class="lineno"> 1332</span>        partial = std::vector&lt;T&gt;();</div>
+<div class="line"><a id="l01333" name="l01333"></a><span class="lineno"> 1333</span>      }</div>
+<div class="line"><a id="l01334" name="l01334"></a><span class="lineno"> 1334</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l01335" name="l01335"></a><span class="lineno"> 1335</span>    }</div>
+<div class="line"><a id="l01336" name="l01336"></a><span class="lineno"> 1336</span>    run(*dSource_, sink);</div>
+<div class="line"><a id="l01337" name="l01337"></a><span class="lineno"> 1337</span>  }</div>
+<div class="line"><a id="l01338" name="l01338"></a><span class="lineno"> 1338</span> </div>
+<div class="line"><a id="l01340" name="l01340"></a><span class="lineno"> 1340</span>  <span class="keywordtype">bool</span> gatherSlices(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Workers &amp;workers, std::vector&lt;std::vector&lt;T&gt;&gt; &amp;partials)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01341" name="l01341"></a><span class="lineno"> 1341</span>    <span class="keyword">const</span> <span class="keyword">auto</span> prepare = [&amp;](<span class="keywordtype">size_t</span> slices) { partials.resize(slices); };</div>
+<div class="line"><a id="l01342" name="l01342"></a><span class="lineno"> 1342</span>    <span class="keywordflow">return</span> runSlices(source, workers, prepare, [&amp;](<span class="keywordtype">size_t</span> index, iterators::Iterator&lt;S&gt; &amp;slice, <span class="keyword">const</span> <span class="keyword">auto</span> &amp;isNeeded) {</div>
+<div class="line"><a id="l01343" name="l01343"></a><span class="lineno"> 1343</span>             std::vector&lt;T&gt; elements;</div>
+<div class="line"><a id="l01344" name="l01344"></a><span class="lineno"> 1344</span>             run(slice, [&amp;](<span class="keyword">auto</span> &amp;chunk) {</div>
+<div class="line"><a id="l01345" name="l01345"></a><span class="lineno"> 1345</span>               detail::append(elements, chunk);</div>
+<div class="line"><a id="l01346" name="l01346"></a><span class="lineno"> 1346</span>               <span class="keywordflow">return</span> isNeeded();</div>
+<div class="line"><a id="l01347" name="l01347"></a><span class="lineno"> 1347</span>             });</div>
+<div class="line"><a id="l01348" name="l01348"></a><span class="lineno"> 1348</span>             partials[index] = std::move(elements);</div>
+<div class="line"><a id="l01349" name="l01349"></a><span class="lineno"> 1349</span>             <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l01350" name="l01350"></a><span class="lineno"> 1350</span>           })</div>
+<div class="line"><a id="l01351" name="l01351"></a><span class="lineno"> 1351</span>        .has_value();</div>
+<div class="line"><a id="l01352" name="l01352"></a><span class="lineno"> 1352</span>  }</div>
+<div class="line"><a id="l01353" name="l01353"></a><span class="lineno"> 1353</span> </div>
+<div class="line"><a id="l01354" name="l01354"></a><span class="lineno"> 1354</span>  std::vector&lt;T&gt; elementsOf(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Workers &amp;workers)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01355" name="l01355"></a><span class="lineno"> 1355</span>    <span class="keywordflow">if</span> (!hasStage()) {</div>
+<div class="line"><a id="l01356" name="l01356"></a><span class="lineno"> 1356</span>      <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;T, S&gt;) {</div>
+<div class="line"><a id="l01357" name="l01357"></a><span class="lineno"> 1357</span>        <span class="keywordflow">return</span> source.remaining();</div>
+<div class="line"><a id="l01358" name="l01358"></a><span class="lineno"> 1358</span>      }</div>
+<div class="line"><a id="l01359" name="l01359"></a><span class="lineno"> 1359</span>    }</div>
+<div class="line"><a id="l01360" name="l01360"></a><span class="lineno"> 1360</span>    std::vector&lt;T&gt; result;</div>
+<div class="line"><a id="l01361" name="l01361"></a><span class="lineno"> 1361</span>    <span class="keywordflow">if</span> (std::vector&lt;std::vector&lt;T&gt;&gt; partials; gatherSlices(source, workers, partials)) {</div>
+<div class="line"><a id="l01362" name="l01362"></a><span class="lineno"> 1362</span>      <span class="keywordtype">size_t</span> total = 0;</div>
+<div class="line"><a id="l01363" name="l01363"></a><span class="lineno"> 1363</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;partial : partials) {</div>
+<div class="line"><a id="l01364" name="l01364"></a><span class="lineno"> 1364</span>        total += partial.size();</div>
+<div class="line"><a id="l01365" name="l01365"></a><span class="lineno"> 1365</span>      }</div>
+<div class="line"><a id="l01366" name="l01366"></a><span class="lineno"> 1366</span>      result.reserve(total);</div>
+<div class="line"><a id="l01367" name="l01367"></a><span class="lineno"> 1367</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;partial : partials) {</div>
+<div class="line"><a id="l01368" name="l01368"></a><span class="lineno"> 1368</span>        detail::append(result, partial);</div>
+<div class="line"><a id="l01369" name="l01369"></a><span class="lineno"> 1369</span>        partial = std::vector&lt;T&gt;();</div>
+<div class="line"><a id="l01370" name="l01370"></a><span class="lineno"> 1370</span>      }</div>
+<div class="line"><a id="l01371" name="l01371"></a><span class="lineno"> 1371</span>      <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l01372" name="l01372"></a><span class="lineno"> 1372</span>    }</div>
+<div class="line"><a id="l01373" name="l01373"></a><span class="lineno"> 1373</span>    run(source, workers, [&amp;](<span class="keyword">auto</span> &amp;chunk) {</div>
+<div class="line"><a id="l01374" name="l01374"></a><span class="lineno"> 1374</span>      detail::append(result, chunk);</div>
+<div class="line"><a id="l01375" name="l01375"></a><span class="lineno"> 1375</span>      <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l01376" name="l01376"></a><span class="lineno"> 1376</span>    });</div>
+<div class="line"><a id="l01377" name="l01377"></a><span class="lineno"> 1377</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l01378" name="l01378"></a><span class="lineno"> 1378</span>  }</div>
+<div class="line"><a id="l01379" name="l01379"></a><span class="lineno"> 1379</span> </div>
+<div class="line"><a id="l01384" name="l01384"></a><span class="lineno"> 1384</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> State, <span class="keyword">typename</span> Supplier, <span class="keyword">typename</span> Accumulator, <span class="keyword">typename</span> Finisher&gt;</div>
+<div class="line"><a id="l01385" name="l01385"></a><span class="lineno"> 1385</span>  std::optional&lt;std::vector&lt;std::optional&lt;State&gt;&gt;&gt; accumulateSlices(<span class="keyword">const</span> Collector&lt;Supplier, Accumulator, Finisher&gt; &amp;collector)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01386" name="l01386"></a><span class="lineno"> 1386</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (detail::MaxCombinedByWorkers&lt;State&gt;::value == 0) {</div>
+<div class="line"><a id="l01387" name="l01387"></a><span class="lineno"> 1387</span>      <span class="keywordflow">return</span> mapSlices&lt;State&gt;([&amp;](iterators::Iterator&lt;S&gt; &amp;slice) { <span class="keywordflow">return</span> accumulateSlice&lt;State&gt;(slice, collector); });</div>
+<div class="line"><a id="l01388" name="l01388"></a><span class="lineno"> 1388</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l01389" name="l01389"></a><span class="lineno"> 1389</span>      std::vector&lt;std::optional&lt;State&gt;&gt; partials;</div>
+<div class="line"><a id="l01390" name="l01390"></a><span class="lineno"> 1390</span>      std::unique_ptr&lt;std::atomic&lt;bool&gt;[]&gt; isNeighbourReady;</div>
+<div class="line"><a id="l01391" name="l01391"></a><span class="lineno"> 1391</span>      <span class="keyword">const</span> <span class="keyword">auto</span> prepare = [&amp;](<span class="keywordtype">size_t</span> slices) {</div>
+<div class="line"><a id="l01392" name="l01392"></a><span class="lineno"> 1392</span>        partials.resize(slices);</div>
+<div class="line"><a id="l01393" name="l01393"></a><span class="lineno"> 1393</span>        isNeighbourReady = std::make_unique&lt;std::atomic&lt;bool&gt;[]&gt;(slices);</div>
+<div class="line"><a id="l01394" name="l01394"></a><span class="lineno"> 1394</span>      };</div>
+<div class="line"><a id="l01395" name="l01395"></a><span class="lineno"> 1395</span>      <span class="keyword">const</span> <span class="keyword">auto</span> accumulator = collector.accumulator();</div>
+<div class="line"><a id="l01396" name="l01396"></a><span class="lineno"> 1396</span>      <span class="keywordflow">if</span> (!runSlices(*dSource_, dWorkers_, prepare, [&amp;](<span class="keywordtype">size_t</span> index, iterators::Iterator&lt;S&gt; &amp;slice, <span class="keyword">const</span> <span class="keyword">auto</span> &amp;) {</div>
+<div class="line"><a id="l01397" name="l01397"></a><span class="lineno"> 1397</span>            partials[index].emplace(std::move(*accumulateSlice&lt;State&gt;(slice, collector)));</div>
+<div class="line"><a id="l01398" name="l01398"></a><span class="lineno"> 1398</span>            <span class="comment">// Combine neighbours, then neighbouring pairs, and so on. Of two neighbours, the one that is ready last continues.</span></div>
+<div class="line"><a id="l01399" name="l01399"></a><span class="lineno"> 1399</span>            <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> distance = 1; distance &lt; partials.size(); distance *= 2) {</div>
+<div class="line"><a id="l01400" name="l01400"></a><span class="lineno"> 1400</span>              <span class="keyword">const</span> <span class="keywordtype">size_t</span> left = index &amp; ~distance;</div>
+<div class="line"><a id="l01401" name="l01401"></a><span class="lineno"> 1401</span>              <span class="keyword">const</span> <span class="keywordtype">size_t</span> right = index | distance;</div>
+<div class="line"><a id="l01402" name="l01402"></a><span class="lineno"> 1402</span>              index = left;</div>
+<div class="line"><a id="l01403" name="l01403"></a><span class="lineno"> 1403</span>              <span class="keywordflow">if</span> (right &gt;= partials.size()) {</div>
+<div class="line"><a id="l01404" name="l01404"></a><span class="lineno"> 1404</span>                <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l01405" name="l01405"></a><span class="lineno"> 1405</span>              }</div>
+<div class="line"><a id="l01406" name="l01406"></a><span class="lineno"> 1406</span>              <span class="keywordflow">if</span> (!isNeighbourReady[right].exchange(<span class="keyword">true</span>, std::memory_order_acq_rel) || partials[left]-&gt;size() + partials[right]-&gt;size() &gt; detail::MaxCombinedByWorkers&lt;State&gt;::value) {</div>
+<div class="line"><a id="l01407" name="l01407"></a><span class="lineno"> 1407</span>                <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l01408" name="l01408"></a><span class="lineno"> 1408</span>              }</div>
+<div class="line"><a id="l01409" name="l01409"></a><span class="lineno"> 1409</span>              accumulator.combine(*partials[left], std::move(*partials[right]));</div>
+<div class="line"><a id="l01410" name="l01410"></a><span class="lineno"> 1410</span>              partials[right].reset();</div>
+<div class="line"><a id="l01411" name="l01411"></a><span class="lineno"> 1411</span>            }</div>
+<div class="line"><a id="l01412" name="l01412"></a><span class="lineno"> 1412</span>            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l01413" name="l01413"></a><span class="lineno"> 1413</span>          })) {</div>
+<div class="line"><a id="l01414" name="l01414"></a><span class="lineno"> 1414</span>        <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l01415" name="l01415"></a><span class="lineno"> 1415</span>      }</div>
+<div class="line"><a id="l01416" name="l01416"></a><span class="lineno"> 1416</span>      <span class="keywordflow">return</span> partials;</div>
+<div class="line"><a id="l01417" name="l01417"></a><span class="lineno"> 1417</span>    }</div>
+<div class="line"><a id="l01418" name="l01418"></a><span class="lineno"> 1418</span>  }</div>
+<div class="line"><a id="l01419" name="l01419"></a><span class="lineno"> 1419</span> </div>
+<div class="line"><a id="l01420" name="l01420"></a><span class="lineno"> 1420</span>  <span class="comment">// Reading in place and in chunks are separate functions, and both fill a local container before returning it.</span></div>
+<div class="line"><a id="l01421" name="l01421"></a><span class="lineno"> 1421</span>  <span class="comment">// Otherwise compilers cannot tell who else may access the container, and generate slower code.</span></div>
+<div class="line"><a id="l01422" name="l01422"></a><span class="lineno"> 1422</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> State, <span class="keyword">typename</span> Supplier, <span class="keyword">typename</span> Accumulator, <span class="keyword">typename</span> Finisher&gt;</div>
+<div class="line"><a id="l01423" name="l01423"></a><span class="lineno"> 1423</span>  std::optional&lt;State&gt; accumulateSlice(iterators::Iterator&lt;S&gt; &amp;slice, <span class="keyword">const</span> Collector&lt;Supplier, Accumulator, Finisher&gt; &amp;collector)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01424" name="l01424"></a><span class="lineno"> 1424</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;T, S&gt; &amp;&amp; std::is_invocable_v&lt;const Accumulator &amp;, State &amp;, const T &amp;&gt;) {</div>
+<div class="line"><a id="l01425" name="l01425"></a><span class="lineno"> 1425</span>      <span class="keywordflow">if</span> (!hasStage()) {</div>
+<div class="line"><a id="l01426" name="l01426"></a><span class="lineno"> 1426</span>        <span class="keyword">const</span> std::pair&lt;const T *, size_t&gt; span = slice.remainingSpan();</div>
+<div class="line"><a id="l01427" name="l01427"></a><span class="lineno"> 1427</span>        <span class="keyword">const</span> <span class="keyword">auto</span> accumulate = collector.accumulator();</div>
+<div class="line"><a id="l01428" name="l01428"></a><span class="lineno"> 1428</span>        State container = collector.supplier()();</div>
+<div class="line"><a id="l01429" name="l01429"></a><span class="lineno"> 1429</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> T *element = span.first; element != span.first + span.second; ++element) {</div>
+<div class="line"><a id="l01430" name="l01430"></a><span class="lineno"> 1430</span>          accumulate(container, *element);</div>
+<div class="line"><a id="l01431" name="l01431"></a><span class="lineno"> 1431</span>        }</div>
+<div class="line"><a id="l01432" name="l01432"></a><span class="lineno"> 1432</span>        <span class="keywordflow">return</span> std::optional&lt;State&gt;(std::move(container));</div>
+<div class="line"><a id="l01433" name="l01433"></a><span class="lineno"> 1433</span>      }</div>
+<div class="line"><a id="l01434" name="l01434"></a><span class="lineno"> 1434</span>    }</div>
+<div class="line"><a id="l01435" name="l01435"></a><span class="lineno"> 1435</span>    <span class="keywordflow">return</span> accumulateChunks&lt;State&gt;(slice, collector);</div>
+<div class="line"><a id="l01436" name="l01436"></a><span class="lineno"> 1436</span>  }</div>
+<div class="line"><a id="l01437" name="l01437"></a><span class="lineno"> 1437</span> </div>
+<div class="line"><a id="l01438" name="l01438"></a><span class="lineno"> 1438</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> State, <span class="keyword">typename</span> Supplier, <span class="keyword">typename</span> Accumulator, <span class="keyword">typename</span> Finisher&gt;</div>
+<div class="line"><a id="l01439" name="l01439"></a><span class="lineno"> 1439</span>  std::optional&lt;State&gt; accumulateChunks(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Collector&lt;Supplier, Accumulator, Finisher&gt; &amp;collector)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01440" name="l01440"></a><span class="lineno"> 1440</span>    <span class="keyword">const</span> <span class="keyword">auto</span> accumulate = collector.accumulator();</div>
+<div class="line"><a id="l01441" name="l01441"></a><span class="lineno"> 1441</span>    State container = collector.supplier()();</div>
+<div class="line"><a id="l01442" name="l01442"></a><span class="lineno"> 1442</span>    run(source, [&amp;](<span class="keyword">auto</span> &amp;chunk) {</div>
+<div class="line"><a id="l01443" name="l01443"></a><span class="lineno"> 1443</span>      accumulateAll(accumulate, container, chunk);</div>
+<div class="line"><a id="l01444" name="l01444"></a><span class="lineno"> 1444</span>      <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l01445" name="l01445"></a><span class="lineno"> 1445</span>    });</div>
+<div class="line"><a id="l01446" name="l01446"></a><span class="lineno"> 1446</span>    <span class="keywordflow">return</span> std::optional&lt;State&gt;(std::move(container));</div>
+<div class="line"><a id="l01447" name="l01447"></a><span class="lineno"> 1447</span>  }</div>
+<div class="line"><a id="l01448" name="l01448"></a><span class="lineno"> 1448</span> </div>
+<div class="line"><a id="l01450" name="l01450"></a><span class="lineno"> 1450</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Better&gt;</div>
+<div class="line"><a id="l01451" name="l01451"></a><span class="lineno"> 1451</span>  std::optional&lt;T&gt; best(<span class="keyword">const</span> Better &amp;isBetter) {</div>
+<div class="line"><a id="l01452" name="l01452"></a><span class="lineno"> 1452</span>    dSource_-&gt;reset();</div>
+<div class="line"><a id="l01453" name="l01453"></a><span class="lineno"> 1453</span>    <span class="keyword">const</span> <span class="keyword">auto</span> bestIn = [&amp;](iterators::Iterator&lt;S&gt; &amp;source) { <span class="keywordflow">return</span> bestOf(source, isBetter); };</div>
+<div class="line"><a id="l01454" name="l01454"></a><span class="lineno"> 1454</span>    <span class="keywordflow">if</span> (<span class="keyword">auto</span> partials = mapSlices&lt;T&gt;(bestIn)) {</div>
+<div class="line"><a id="l01455" name="l01455"></a><span class="lineno"> 1455</span>      std::optional&lt;T&gt; result;</div>
+<div class="line"><a id="l01456" name="l01456"></a><span class="lineno"> 1456</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;partial : *partials) {</div>
+<div class="line"><a id="l01457" name="l01457"></a><span class="lineno"> 1457</span>        <span class="keywordflow">if</span> (partial.has_value() &amp;&amp; (!result.has_value() || isBetter(*partial, *result))) {</div>
+<div class="line"><a id="l01458" name="l01458"></a><span class="lineno"> 1458</span>          result.emplace(std::move(*partial));</div>
+<div class="line"><a id="l01459" name="l01459"></a><span class="lineno"> 1459</span>        }</div>
+<div class="line"><a id="l01460" name="l01460"></a><span class="lineno"> 1460</span>      }</div>
+<div class="line"><a id="l01461" name="l01461"></a><span class="lineno"> 1461</span>      <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l01462" name="l01462"></a><span class="lineno"> 1462</span>    }</div>
+<div class="line"><a id="l01463" name="l01463"></a><span class="lineno"> 1463</span>    <span class="keywordflow">return</span> bestIn(*dSource_);</div>
+<div class="line"><a id="l01464" name="l01464"></a><span class="lineno"> 1464</span>  }</div>
+<div class="line"><a id="l01465" name="l01465"></a><span class="lineno"> 1465</span> </div>
+<div class="line"><a id="l01466" name="l01466"></a><span class="lineno"> 1466</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Better&gt;</div>
+<div class="line"><a id="l01467" name="l01467"></a><span class="lineno"> 1467</span>  std::optional&lt;T&gt; bestOf(iterators::Iterator&lt;S&gt; &amp;source, <span class="keyword">const</span> Better &amp;isBetter)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l01468" name="l01468"></a><span class="lineno"> 1468</span>    std::optional&lt;T&gt; result;</div>
+<div class="line"><a id="l01469" name="l01469"></a><span class="lineno"> 1469</span>    run(source, [&amp;](<span class="keyword">auto</span> &amp;chunk) {</div>
+<div class="line"><a id="l01470" name="l01470"></a><span class="lineno"> 1470</span>      <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_arithmetic_v&lt;T&gt;) {</div>
+<div class="line"><a id="l01471" name="l01471"></a><span class="lineno"> 1471</span>        <span class="keywordflow">if</span> (!chunk.empty()) {</div>
+<div class="line"><a id="l01472" name="l01472"></a><span class="lineno"> 1472</span>          <span class="comment">// a local value, unlike the optional, lets the compiler vectorize the loop</span></div>
+<div class="line"><a id="l01473" name="l01473"></a><span class="lineno"> 1473</span>          T current = result.has_value() ? *result : T(chunk.front());</div>
+<div class="line"><a id="l01474" name="l01474"></a><span class="lineno"> 1474</span>          <span class="keywordflow">for</span> (<span class="keyword">const</span> T element : chunk) {</div>
+<div class="line"><a id="l01475" name="l01475"></a><span class="lineno"> 1475</span>            current = isBetter(element, current) ? element : current;</div>
+<div class="line"><a id="l01476" name="l01476"></a><span class="lineno"> 1476</span>          }</div>
+<div class="line"><a id="l01477" name="l01477"></a><span class="lineno"> 1477</span>          result = current;</div>
+<div class="line"><a id="l01478" name="l01478"></a><span class="lineno"> 1478</span>        }</div>
+<div class="line"><a id="l01479" name="l01479"></a><span class="lineno"> 1479</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l01480" name="l01480"></a><span class="lineno"> 1480</span>        <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;element : chunk) {</div>
+<div class="line"><a id="l01481" name="l01481"></a><span class="lineno"> 1481</span>          <span class="keywordflow">if</span> (!result.has_value() || isBetter(element, *result)) {</div>
+<div class="line"><a id="l01482" name="l01482"></a><span class="lineno"> 1482</span>            result.emplace(std::move(element));</div>
+<div class="line"><a id="l01483" name="l01483"></a><span class="lineno"> 1483</span>          }</div>
+<div class="line"><a id="l01484" name="l01484"></a><span class="lineno"> 1484</span>        }</div>
+<div class="line"><a id="l01485" name="l01485"></a><span class="lineno"> 1485</span>      }</div>
+<div class="line"><a id="l01486" name="l01486"></a><span class="lineno"> 1486</span>      <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l01487" name="l01487"></a><span class="lineno"> 1487</span>    });</div>
+<div class="line"><a id="l01488" name="l01488"></a><span class="lineno"> 1488</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l01489" name="l01489"></a><span class="lineno"> 1489</span>  }</div>
+<div class="line"><a id="l01490" name="l01490"></a><span class="lineno"> 1490</span> </div>
+<div class="line"><a id="l01491" name="l01491"></a><span class="lineno"> 1491</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Accumulate, <span class="keyword">typename</span> State, <span class="keyword">typename</span> Elements&gt;</div>
+<div class="line"><a id="l01492" name="l01492"></a><span class="lineno"> 1492</span>  <span class="keyword">static</span> <span class="keywordtype">void</span> accumulateAll(<span class="keyword">const</span> Accumulate &amp;accumulate, State &amp;container, Elements &amp;chunk) {</div>
+<div class="line"><a id="l01493" name="l01493"></a><span class="lineno"> 1493</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;&amp;element : chunk) {</div>
+<div class="line"><a id="l01494" name="l01494"></a><span class="lineno"> 1494</span>      <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;Elements, detail::Chunk&lt;const T&gt;&gt; &amp;&amp; !std::is_invocable_v&lt;const Accumulate &amp;, State &amp;, const T &amp;&gt;) {</div>
+<div class="line"><a id="l01495" name="l01495"></a><span class="lineno"> 1495</span>        T copy(element);</div>
+<div class="line"><a id="l01496" name="l01496"></a><span class="lineno"> 1496</span>        accumulate(container, copy);</div>
+<div class="line"><a id="l01497" name="l01497"></a><span class="lineno"> 1497</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l01498" name="l01498"></a><span class="lineno"> 1498</span>        accumulate(container, element);</div>
+<div class="line"><a id="l01499" name="l01499"></a><span class="lineno"> 1499</span>      }</div>
+<div class="line"><a id="l01500" name="l01500"></a><span class="lineno"> 1500</span>    }</div>
+<div class="line"><a id="l01501" name="l01501"></a><span class="lineno"> 1501</span>  }</div>
+<div class="line"><a id="l01502" name="l01502"></a><span class="lineno"> 1502</span> </div>
+<div class="line"><a id="l01504" name="l01504"></a><span class="lineno"> 1504</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Elements, <span class="keyword">typename</span> Predicate, <span class="keyword">typename</span> Sink&gt;</div>
+<div class="line"><a id="l01505" name="l01505"></a><span class="lineno"> 1505</span>  <span class="keyword">static</span> <span class="keywordtype">bool</span> passMatching(Elements &amp;chunk, std::vector&lt;T&gt; &amp;buffer, <span class="keyword">const</span> Predicate &amp;predicate, <span class="keyword">const</span> Sink &amp;sink) {</div>
+<div class="line"><a id="l01506" name="l01506"></a><span class="lineno"> 1506</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (detail::ReducesMatches&lt;Sink&gt;::value) {</div>
+<div class="line"><a id="l01507" name="l01507"></a><span class="lineno"> 1507</span>      <span class="keywordflow">return</span> sink.matching(chunk, predicate);</div>
+<div class="line"><a id="l01508" name="l01508"></a><span class="lineno"> 1508</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_trivially_copyable_v&lt;T&gt; &amp;&amp; std::is_copy_assignable_v&lt;T&gt; &amp;&amp; std::is_default_constructible_v&lt;T&gt; &amp;&amp; <span class="keyword">sizeof</span>(T) &lt;= 2 * <span class="keyword">sizeof</span>(<span class="keywordtype">void</span> *)) {</div>
+<div class="line"><a id="l01509" name="l01509"></a><span class="lineno"> 1509</span>      <span class="comment">// always write, but only advance on a match: avoids branches the CPU cannot predict</span></div>
+<div class="line"><a id="l01510" name="l01510"></a><span class="lineno"> 1510</span>      <span class="keyword">const</span> <span class="keywordtype">size_t</span> count = chunk.size();</div>
+<div class="line"><a id="l01511" name="l01511"></a><span class="lineno"> 1511</span>      <span class="keyword">const</span> <span class="keyword">auto</span> keep = [&amp;](<span class="keyword">const</span> <span class="keyword">auto</span> from, <span class="keyword">const</span> <span class="keyword">auto</span> to) {</div>
+<div class="line"><a id="l01512" name="l01512"></a><span class="lineno"> 1512</span>        <span class="keywordtype">size_t</span> kept = 0;</div>
+<div class="line"><a id="l01513" name="l01513"></a><span class="lineno"> 1513</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; count; i++) {</div>
+<div class="line"><a id="l01514" name="l01514"></a><span class="lineno"> 1514</span>          <span class="keyword">const</span> T element = from[i];</div>
+<div class="line"><a id="l01515" name="l01515"></a><span class="lineno"> 1515</span>          to[kept] = element;</div>
+<div class="line"><a id="l01516" name="l01516"></a><span class="lineno"> 1516</span>          kept += predicate(element) ? 1 : 0;</div>
+<div class="line"><a id="l01517" name="l01517"></a><span class="lineno"> 1517</span>        }</div>
+<div class="line"><a id="l01518" name="l01518"></a><span class="lineno"> 1518</span>        <span class="keywordflow">return</span> kept;</div>
+<div class="line"><a id="l01519" name="l01519"></a><span class="lineno"> 1519</span>      };</div>
+<div class="line"><a id="l01520" name="l01520"></a><span class="lineno"> 1520</span>      <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;Elements, detail::Chunk&lt;const T&gt;&gt;) {</div>
+<div class="line"><a id="l01521" name="l01521"></a><span class="lineno"> 1521</span>        <span class="keywordflow">if</span> (buffer.size() &lt; count) {</div>
+<div class="line"><a id="l01522" name="l01522"></a><span class="lineno"> 1522</span>          buffer.resize(count);</div>
+<div class="line"><a id="l01523" name="l01523"></a><span class="lineno"> 1523</span>        }</div>
+<div class="line"><a id="l01524" name="l01524"></a><span class="lineno"> 1524</span>        <span class="keyword">const</span> <span class="keywordtype">size_t</span> kept = keep(chunk.begin(), buffer.begin());</div>
+<div class="line"><a id="l01525" name="l01525"></a><span class="lineno"> 1525</span>        <span class="keywordflow">return</span> kept == 0 || detail::passFirst(buffer, kept, sink);</div>
+<div class="line"><a id="l01526" name="l01526"></a><span class="lineno"> 1526</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l01527" name="l01527"></a><span class="lineno"> 1527</span>        <span class="keyword">const</span> <span class="keywordtype">size_t</span> kept = keep(chunk.begin(), chunk.begin());</div>
+<div class="line"><a id="l01528" name="l01528"></a><span class="lineno"> 1528</span>        detail::keepFirst(chunk, kept);</div>
+<div class="line"><a id="l01529" name="l01529"></a><span class="lineno"> 1529</span>        <span class="keywordflow">return</span> kept == 0 || sink(chunk);</div>
+<div class="line"><a id="l01530" name="l01530"></a><span class="lineno"> 1530</span>      }</div>
+<div class="line"><a id="l01531" name="l01531"></a><span class="lineno"> 1531</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l01532" name="l01532"></a><span class="lineno"> 1532</span>      buffer.clear();</div>
+<div class="line"><a id="l01533" name="l01533"></a><span class="lineno"> 1533</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;element : chunk) {</div>
+<div class="line"><a id="l01534" name="l01534"></a><span class="lineno"> 1534</span>        <span class="keywordflow">if</span> (predicate(std::as_const(element))) {</div>
+<div class="line"><a id="l01535" name="l01535"></a><span class="lineno"> 1535</span>          buffer.emplace_back(std::move(element));</div>
+<div class="line"><a id="l01536" name="l01536"></a><span class="lineno"> 1536</span>        }</div>
+<div class="line"><a id="l01537" name="l01537"></a><span class="lineno"> 1537</span>      }</div>
+<div class="line"><a id="l01538" name="l01538"></a><span class="lineno"> 1538</span>      <span class="keywordflow">return</span> buffer.empty() || sink(buffer);</div>
+<div class="line"><a id="l01539" name="l01539"></a><span class="lineno"> 1539</span>    }</div>
+<div class="line"><a id="l01540" name="l01540"></a><span class="lineno"> 1540</span>  }</div>
+<div class="line"><a id="l01541" name="l01541"></a><span class="lineno"> 1541</span> </div>
+<div class="line"><a id="l01542" name="l01542"></a><span class="lineno"> 1542</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Container&gt;</div>
+<div class="line"><a id="l01543" name="l01543"></a><span class="lineno"> 1543</span>  <span class="keyword">inline</span> <span class="keyword">auto</span> to() {</div>
+<div class="line"><a id="l01544" name="l01544"></a><span class="lineno"> 1544</span>    dSource_-&gt;reset();</div>
+<div class="line"><a id="l01545" name="l01545"></a><span class="lineno"> 1545</span>    <span class="keyword">auto</span> elements = elementsOf(*dSource_, dWorkers_);</div>
+<div class="line"><a id="l01546" name="l01546"></a><span class="lineno"> 1546</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;Container, std::vector&lt;T&gt;&gt;) {</div>
+<div class="line"><a id="l01547" name="l01547"></a><span class="lineno"> 1547</span>      <span class="keywordflow">return</span> elements;</div>
+<div class="line"><a id="l01548" name="l01548"></a><span class="lineno"> 1548</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l01549" name="l01549"></a><span class="lineno"> 1549</span>      <span class="keywordflow">return</span> Container(std::make_move_iterator(elements.begin()), std::make_move_iterator(elements.end()));</div>
+<div class="line"><a id="l01550" name="l01550"></a><span class="lineno"> 1550</span>    }</div>
+<div class="line"><a id="l01551" name="l01551"></a><span class="lineno"> 1551</span>  }</div>
+<div class="line"><a id="l01552" name="l01552"></a><span class="lineno"> 1552</span> </div>
+<div class="line"><a id="l01553" name="l01553"></a><span class="lineno"> 1553</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Container&gt;</div>
+<div class="line"><a id="l01554" name="l01554"></a><span class="lineno"> 1554</span>  <span class="keyword">inline</span> <span class="keyword">auto</span> toSetImpl() {</div>
+<div class="line"><a id="l01555" name="l01555"></a><span class="lineno"> 1555</span>    dSource_-&gt;reset();</div>
+<div class="line"><a id="l01556" name="l01556"></a><span class="lineno"> 1556</span>    <span class="keyword">auto</span> elements = elementsOf(*dSource_, dWorkers_);</div>
+<div class="line"><a id="l01557" name="l01557"></a><span class="lineno"> 1557</span>    Container result;</div>
+<div class="line"><a id="l01558" name="l01558"></a><span class="lineno"> 1558</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::is_same_v&lt;Container, std::set&lt;T&gt;&gt;) {</div>
+<div class="line"><a id="l01559" name="l01559"></a><span class="lineno"> 1559</span>      insertAll(result, elements);</div>
+<div class="line"><a id="l01560" name="l01560"></a><span class="lineno"> 1560</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l01561" name="l01561"></a><span class="lineno"> 1561</span>      <span class="keywordflow">for</span> (<span class="keyword">auto</span> &amp;&amp;element : elements) {</div>
+<div class="line"><a id="l01562" name="l01562"></a><span class="lineno"> 1562</span>        result.emplace(std::move(element));</div>
+<div class="line"><a id="l01563" name="l01563"></a><span class="lineno"> 1563</span>      }</div>
+<div class="line"><a id="l01564" name="l01564"></a><span class="lineno"> 1564</span>    }</div>
+<div class="line"><a id="l01565" name="l01565"></a><span class="lineno"> 1565</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l01566" name="l01566"></a><span class="lineno"> 1566</span>  }</div>
+<div class="line"><a id="l01567" name="l01567"></a><span class="lineno"> 1567</span>};</div>
+<div class="line"><a id="l01568" name="l01568"></a><span class="lineno"> 1568</span>}<span class="comment">// namespace aalbatross::utils::streams</span></div>
+<div class="line"><a id="l01569" name="l01569"></a><span class="lineno"> 1569</span> </div>
+<div class="line"><a id="l01570" name="l01570"></a><span class="lineno"> 1570</span><span class="preprocessor">#endif</span><span class="comment">// INCLUDED_STREAMS4CPP_STREAM_H_</span></div>
 <div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_collector_html"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">aalbatross::utils::streams::Collector</a></div><div class="ttdoc">A mutable reduction operation that accumulates input elements into a mutable result container,...</div><div class="ttdef"><b>Definition</b> collector.h:106</div></div>
 <div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_thread_pool_html"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">aalbatross::utils::streams::ThreadPool</a></div><div class="ttdoc">Threads for parallel streams. They are started when first needed, reused afterwards,...</div><div class="ttdef"><b>Definition</b> threadpool.h:28</div></div>
 <div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_thread_pool_html_a2b178c99c328ec90b2f8c97409c01d23"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html#a2b178c99c328ec90b2f8c97409c01d23">aalbatross::utils::streams::ThreadPool::maxThreads</a></div><div class="ttdeci">std::size_t maxThreads() const</div><div class="ttdoc">Number of threads a stream using this pool may run on, including the calling one. Without a limit,...</div><div class="ttdef"><b>Definition</b> threadpool.h:137</div></div>
@@ -1378,10 +1379,10 @@ $(document).ready(function(){initNavTree('stream_8h_source.html',''); initResiza
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a67ecc8beb2cc252075c4964d474d932c"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a67ecc8beb2cc252075c4964d474d932c">aalbatross::utils::streams::Stream::generate</a></div><div class="ttdeci">static Stream&lt; T &gt; generate(Function function)</div><div class="ttdoc">Creates a stream of the results of calling a function again and again. The function returns either a ...</div><div class="ttdef"><b>Definition</b> stream.h:328</div></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a6c5c21e41894a4b4043496004725a30a"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a6c5c21e41894a4b4043496004725a30a">aalbatross::utils::streams::Stream::peek</a></div><div class="ttdeci">auto peek(Consumer &amp;&amp;consumer)</div><div class="ttdoc">Calls a function with every element that passes this point, for example to log it,...</div><div class="ttdef"><b>Definition</b> stream.h:734</div></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a723c3abc65b11cf0769d9e026aa56b1f"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a723c3abc65b11cf0769d9e026aa56b1f">aalbatross::utils::streams::Stream::filter</a></div><div class="ttdeci">auto filter(Predicate &amp;&amp;predicate)</div><div class="ttdoc">Selects all elements of this stream which satisfy a predicate.</div><div class="ttdef"><b>Definition</b> stream.h:571</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a7304fdd6ab40d0cf12377706d93aa460"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7304fdd6ab40d0cf12377706d93aa460">aalbatross::utils::streams::Stream::Stream</a></div><div class="ttdeci">Stream(Iter begin, Iter end)</div><div class="ttdef"><b>Definition</b> stream.h:310</div></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a76d38621982327f84b4d82b2e1380c0a"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a76d38621982327f84b4d82b2e1380c0a">aalbatross::utils::streams::Stream::forEach</a></div><div class="ttdeci">void forEach(Consumer &amp;&amp;consumer)</div><div class="ttdef"><b>Definition</b> stream.h:1146</div></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a7de4f24ead21c90a6b7a03384fa6ba70"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7de4f24ead21c90a6b7a03384fa6ba70">aalbatross::utils::streams::Stream::Stream</a></div><div class="ttdeci">Stream(Iter &amp;&amp;begin, Iter &amp;&amp;end)</div><div class="ttdef"><b>Definition</b> stream.h:310</div></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a7dea02bdd3fbabe52f5eee8e0eab3c46"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7dea02bdd3fbabe52f5eee8e0eab3c46">aalbatross::utils::streams::Stream::toList</a></div><div class="ttdeci">auto toList()</div><div class="ttdoc">Returns list of input elements.</div><div class="ttdef"><b>Definition</b> stream.h:1182</div></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a815bfa6371e2c7bedec1a9ad9a7f5ff2"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2">aalbatross::utils::streams::Stream::view</a></div><div class="ttdeci">View view()</div><div class="ttdoc">Creates Stream View which copies internal iterator.</div><div class="ttdef"><b>Definition</b> stream.h:1196</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a815bfa6371e2c7bedec1a9ad9a7f5ff2"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2">aalbatross::utils::streams::Stream::view</a></div><div class="ttdeci">View view()</div><div class="ttdoc">Creates Stream View which copies all elements of the source, even if this stream has been used before...</div><div class="ttdef"><b>Definition</b> stream.h:1196</div></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a8a25c1686272811012e232032f3c28fd"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a8a25c1686272811012e232032f3c28fd">aalbatross::utils::streams::Stream::toSet</a></div><div class="ttdeci">auto toSet()</div><div class="ttdoc">Returns set of input elements.</div><div class="ttdef"><b>Definition</b> stream.h:1161</div></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a8f31a0b0add15c983c70097f10fe5f48"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a8f31a0b0add15c983c70097f10fe5f48">aalbatross::utils::streams::Stream::takeWhile</a></div><div class="ttdeci">auto takeWhile(Predicate &amp;&amp;predicate)</div><div class="ttdoc">Returns the elements before the first one that does not satisfy the predicate, and stops reading ther...</div><div class="ttdef"><b>Definition</b> stream.h:623</div></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_aa051c6d53b1e0acc6845f45fbf1c6c3b"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#aa051c6d53b1e0acc6845f45fbf1c6c3b">aalbatross::utils::streams::Stream::head</a></div><div class="ttdeci">std::optional&lt; T &gt; head()</div><div class="ttdoc">Returns an Optional describing the first element of this stream, or an empty Optional if the stream i...</div><div class="ttdef"><b>Definition</b> stream.h:435</div></div>

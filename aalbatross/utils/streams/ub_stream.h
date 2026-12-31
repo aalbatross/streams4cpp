@@ -534,7 +534,7 @@ struct UsedSource {
 template<typename T, typename S = T, typename BASE = T, typename Stage = detail::AnyStage<T, BASE>>
 struct UBStream {
   template<typename Iter>
-  explicit UBStream(Iter &&begin, Iter &&end) : dSourceData_(std::make_shared<iterators::ListIterator<Iter>>(std::forward<Iter>(begin), std::forward<Iter>(end))) {
+  explicit UBStream(Iter begin, Iter end) : dSourceData_(std::make_shared<iterators::ListIterator<Iter>>(std::move(begin), std::move(end))) {
     static_assert(std::is_same_v<T, BASE>, "a stream without operations yields the elements of its source");
   }
 
@@ -582,7 +582,7 @@ struct UBStream {
    * @param mapper is mapping function an object of Fun to transform element of stream from one type to other
    * @return Stream object with composed mapper function.
    */
-  template<typename Mapper, typename E = typename std::invoke_result<Mapper, T>::type>
+  template<typename Mapper, typename E = std::decay_t<std::invoke_result_t<Mapper, T>>>
   auto map(Mapper &&mapper) {
     auto function = detail::hold<const T &>(std::forward<Mapper>(mapper));
     return then<E>([function] {
@@ -601,7 +601,7 @@ struct UBStream {
    */
   template<typename Mapper>
   auto flatten(Mapper &&mapper) {
-    using E = typename std::invoke_result<Mapper, typename T::value_type>::type;
+    using E = std::decay_t<std::invoke_result_t<Mapper, typename T::value_type>>;
     auto function = detail::hold<const typename T::value_type &>(std::forward<Mapper>(mapper));
     return then<E>([function] {
       return [&mapper = *function](auto &next, auto &&elements) {

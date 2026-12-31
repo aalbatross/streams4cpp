@@ -3,7 +3,7 @@ var structaalbatross_1_1utils_1_1streams_1_1_stream =
     [ "View", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad4dbc337aef7f3b1c3df626a1fab94ac", null ],
     [ "Stream", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#a1a5848033b8f22f512acf437a5215c29", null ],
     [ "Stream", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#af42320b2193e7322df2c94562b444adc", null ],
-    [ "Stream", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7de4f24ead21c90a6b7a03384fa6ba70", null ],
+    [ "Stream", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7304fdd6ab40d0cf12377706d93aa460", null ],
     [ "Stream", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#a297d37bb16c1778663176f10073a9cbe", null ],
     [ "allMatch", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#af46cf81c22c9ad107a586fb504806432", null ],
     [ "anyMatch", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#ab7c50438e77c54a604022b8af92ca9db", null ],

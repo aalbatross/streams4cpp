@@ -496,6 +496,9 @@ auto nothing = data.stream().filter([](int element) { return element > 100; }).m
 // nothing: empty
 ```
 
+Leave out floating point values that are not a number first, for example with `filter`. No value is smaller or larger than those, so
+the result depends on their position, and can be another one with `parallel()`.
+
 ### Match
 Checks whether all, any or none of the elements fulfil a condition. This stops as soon as the result is known.
 
@@ -952,7 +955,7 @@ auto extended = data.stream().collect(Collectors::toContainer(std::deque<int>{0,
 
 #### Collect as map
 The parameters are functions returning the key and the value. If a key occurs several times, the last value is used, unless
-a third function combines them. It starts with a default value, such as 0:
+a third function combines them. It gets the value so far and the next one:
 
 ```c++
 auto lastTitle = posts.stream().collect(Collectors::toMap<BlogPost>([](const BlogPost &post) { return post.author; },

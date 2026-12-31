@@ -307,7 +307,7 @@ struct Stream {
   }
 
   template<typename Iter>
-  explicit Stream(Iter &&begin, Iter &&end) : dSource_(std::make_shared<iterators::ListIterator<Iter>>(std::forward<Iter>(begin), std::forward<Iter>(end))) {
+  explicit Stream(Iter begin, Iter end) : dSource_(std::make_shared<iterators::ListIterator<Iter>>(std::move(begin), std::move(end))) {
     static_assert(std::is_same_v<T, S>, "a stream without a mapper yields the elements of its source");
   }
 
@@ -504,7 +504,7 @@ struct Stream {
   template<typename Discriminator>
   auto groupedBy(Discriminator &&discriminator) {
     auto vec = toVector();
-    using K = typename std::invoke_result<Discriminator, T>::type;
+    using K = std::decay_t<std::invoke_result_t<Discriminator, T>>;
     std::unordered_map<K, std::vector<T>> output;
     for (auto element : vec) {
       K key = discriminator(element);
@@ -1190,10 +1190,11 @@ struct Stream {
 
   /**
    * \fn StreamView<T, S> view()
-   * \brief Creates Stream View which copies internal iterator
+   * \brief Creates Stream View which copies all elements of the source, even if this stream has been used before
    * @return Stream<S>::View of the Stream
    */
   View view() {
+    dSource_->reset();
     return View(*dSource_);
   }
 

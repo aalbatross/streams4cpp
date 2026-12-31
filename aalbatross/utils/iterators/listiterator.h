@@ -23,7 +23,7 @@ namespace aalbatross::utils::iterators {
 template<typename Iter,
          typename T = typename std::iterator_traits<Iter>::value_type>
 struct ListIterator : public Iterator<T> {
-  ListIterator(Iter &&begin, Iter &&end)
+  ListIterator(Iter begin, Iter end)
       : dBegin_(begin), dEnd_(end), dCurrent_(begin), dLast_(dBegin_ != dEnd_ ? std::optional<T>{*dBegin_} : std::optional<T>{}) {
   }
 
@@ -148,7 +148,7 @@ struct ListIterator : public Iterator<T> {
 
 template<typename Iter,
          typename T = typename std::iterator_traits<Iter>::value_type>
-ListIterator(Iter &&, Iter &&) -> ListIterator<Iter, T>;
+ListIterator(Iter, Iter) -> ListIterator<Iter, T>;
 
 }// namespace aalbatross::utils::iterators
 

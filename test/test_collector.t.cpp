@@ -196,9 +196,9 @@ TEST(CollectorFixtureTest, CollectToMapTest2) {
 
   auto collector2 = streams::Collectors::toMap<AType>([](auto pod) { return pod.b; }, [](auto pod) { return pod.c; }, [](auto a_1, auto a_2) { return a_1 + ", " + a_2; });
   auto result2 = collector2.apply(pods);
-  EXPECT_STREQ(result2['a'].c_str(), ", xyz, byz");
-  EXPECT_STREQ(result2['b'].c_str(), ", ayz");
-  EXPECT_STREQ(result2['c'].c_str(), ", uyz");
+  EXPECT_STREQ(result2['a'].c_str(), "xyz, byz");
+  EXPECT_STREQ(result2['b'].c_str(), "ayz");
+  EXPECT_STREQ(result2['c'].c_str(), "uyz");
   EXPECT_EQ(3, result2.size());
 }
 
