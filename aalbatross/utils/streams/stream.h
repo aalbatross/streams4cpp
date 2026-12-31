@@ -524,11 +524,12 @@ struct Stream {
   template<typename Fun>
   auto map(Fun &&mapper) {
     using E = std::decay_t<std::invoke_result_t<Fun, T>>;
-    return with<E>(dSplittable_, [stage = dStage_, mapper](iterators::Iterator<S> &source, const auto &sink, const Workers &workers) {
+    // mapper = mapper stores a pointer to a function. Clang 19 rejects the type of a function here.
+    return with<E>(dSplittable_, [stage = dStage_, mapper = mapper](iterators::Iterator<S> &source, const auto &sink, const Workers &workers) {
       std::vector<E> result;
       stage(source, [&](auto &chunk) {
         if constexpr (std::is_arithmetic_v<E> && detail::IsReductionSink<std::decay_t<decltype(sink)>>::value) {
-          detail::MappedChunk<E, T, std::remove_reference_t<decltype(chunk)>, std::remove_reference_t<Fun>> results(chunk, mapper);
+          detail::MappedChunk<E, T, std::remove_reference_t<decltype(chunk)>, std::decay_t<Fun>> results(chunk, mapper);
           return sink(results);
         } else if constexpr (std::is_arithmetic_v<E> && std::is_same_v<std::decay_t<decltype(chunk)>, detail::Chunk<E>>) {
           // the elements are not needed any more, so their memory can be used again
