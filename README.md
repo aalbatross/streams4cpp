@@ -31,7 +31,7 @@ Streams differ from collections in several ways:
 Add this to your `CMakeLists.txt`. 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(streams4cpp GIT_REPOSITORY https://github.com/aalbatross/streams4cpp.git GIT_TAG v0.2.3)
+FetchContent_Declare(streams4cpp GIT_REPOSITORY https://github.com/aalbatross/streams4cpp.git GIT_TAG v0.2.4)
 FetchContent_MakeAvailable(streams4cpp)
 
 target_link_libraries(your_target PRIVATE streams4cpp::streams4cpp)
@@ -42,7 +42,7 @@ Or with [CPM.cmake](https://github.com/cpm-cmake/CPM.cmake):
 ```cmake
 file(DOWNLOAD https://github.com/cpm-cmake/CPM.cmake/releases/download/v0.43.2/CPM.cmake ${CMAKE_BINARY_DIR}/CPM.cmake)
 include(${CMAKE_BINARY_DIR}/CPM.cmake)
-CPMAddPackage("gh:aalbatross/streams4cpp@0.2.3")
+CPMAddPackage("gh:aalbatross/streams4cpp@0.2.4")
 
 target_link_libraries(your_target PRIVATE streams4cpp::streams4cpp)
 ```
