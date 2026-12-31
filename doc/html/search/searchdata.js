@@ -8,7 +8,7 @@ var indexSectionsWithContent =
   5: "d",
   6: "etv",
   7: "stu",
-  8: "bciu"
+  8: "bcsu"
 };
 
 var indexSectionNames =
