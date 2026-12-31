@@ -275,9 +275,9 @@ Install It</h3>
 </div><!-- fragment --><p>Without CMake, copy the folder <code>aalbatross</code> into your include path. On Linux, parallel streams may need <code>-pthread</code>.</p>
 <h3><a class="anchor" id="autotoc_md107"></a>
 Build the Tests and Benchmarks</h3>
-<p>This also needs conan 2. doxygen 1.9.6, clang-format and clang-tidy are optional. If you have not used conan before, create its default profile once:</p>
+<p>This also needs conan 2 and <a href="https://ninja-build.org">ninja</a>. Without ninja, leave out <code>-G Ninja</code>. doxygen 1.9.6, clang-format and clang-tidy are optional. If you have not used conan before, create its default profile once:</p>
 <div class="fragment"><div class="line">% conan profile detect</div>
-</div><!-- fragment --><div class="fragment"><div class="line">% cmake -S. -Brelease -DCMAKE_BUILD_TYPE=Release</div>
+</div><!-- fragment --><div class="fragment"><div class="line">% cmake -S. -Brelease -G Ninja -DCMAKE_BUILD_TYPE=Release</div>
 <div class="line">% cmake --build release/.</div>
 <div class="line">% ctest --test-dir release/.</div>
 </div><!-- fragment --> </div></div><!-- PageDoc -->
