@@ -621,7 +621,7 @@ auto sum = copy.stream().parallel().map([](int element) { return element * eleme
 
 Grouping gains the most when there are few groups. With about as many groups as elements, combining them takes as long as
 grouping on one thread. The same goes for `toSet`: it gains with many duplicates, but with 100,000 distinct values among a
-million elements it was up to 2.3 times slower than without `parallel()`.
+million elements it was up to 3.4 times slower than without `parallel()`.
 
 ### Writing safe functions
 Functions passed to `map`, `filter`, `peek`, `reduce`, `find`, the matches and `Collectors` run on several threads at the same time.

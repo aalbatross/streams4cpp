@@ -87,15 +87,15 @@ The numbers are in random order, see [below](#data-in-order-and-shuffled) for th
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **0.21** | 2.47 | 0.43 |
-| `map`, `filter`, collect into a vector | 2.72 | 2.56 | **0.50** |
+| `map`, `filter`, `map`, sum | **0.22** | 2.48 | 0.46 |
+| `map`, `filter`, collect into a vector | 2.70 | 2.62 | **0.54** |
 | `filter`, count | 0.09 | 0.09 | **0.07** |
-| `filter`, sum | **0.09** | 2.46 | **0.09** |
-| Largest element | **0.11** | **0.11** | **0.12** |
-| Convert to string, `filter`, join | **7.87** | 12.48 | 10.42 |
-| Average per key, 10 keys | 1.95 | n/a | **1.51** |
-| Average per key, 1M unique keys | 138.43 | n/a | **26.60** |
-| Sum of every 10 neighbours (`UBStream`) | **1.99** | n/a | 4.93 |
+| `filter`, sum | **0.09** | 2.45 | **0.09** |
+| Largest element | **0.12** | **0.12** | **0.12** |
+| Convert to string, `filter`, join | **8.30** | 13.14 | 10.89 |
+| Average per key, 10 keys | 2.23 | n/a | **1.54** |
+| Average per key, 1M unique keys | 143.25 | n/a | **28.32** |
+| Sum of every 10 neighbours (`UBStream`) | **2.07** | n/a | 5.27 |
 
 C++20 ranges have no counterpart for grouping and sliding windows, so those have no result.
 
@@ -121,18 +121,18 @@ The same tasks with numbers in order instead of shuffled, measured in a separate
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **0.21** | 0.27 | 0.43 |
-| `map`, `filter`, collect into a vector | 0.67 | **0.47** | **0.48** |
+| `map`, `filter`, `map`, sum | **0.22** | 0.28 | 0.46 |
+| `map`, `filter`, collect into a vector | 0.69 | **0.47** | 0.51 |
 | `filter`, count | 0.09 | 0.09 | **0.07** |
-| `filter`, sum | **0.09** | 0.36 | **0.09** |
-| Largest element | **0.12** | **0.11** | **0.12** |
-| Convert to string, `filter`, join | **7.49** | 11.91 | 9.59 |
-| Average per key, 10 keys | 1.79 | n/a | **1.43** |
-| Average per key, 1M unique keys | 33.44 | n/a | **19.49** |
-| Sum of every 10 neighbours (`UBStream`) | **1.95** | n/a | 5.01 |
+| `filter`, sum | **0.09** | 0.37 | **0.09** |
+| Largest element | **0.12** | **0.12** | **0.12** |
+| Convert to string, `filter`, join | **7.86** | 12.72 | 10.19 |
+| Average per key, 10 keys | 2.21 | n/a | **1.44** |
+| Average per key, 1M unique keys | 34.88 | n/a | **20.42** |
+| Sum of every 10 neighbours (`UBStream`) | **2.07** | n/a | 5.20 |
 
-- **Ranges are 3 to 9 times faster in the first two tasks and the filtered sum than with shuffled data.** They then beat streams4cpp
-  in the first one, and are about as fast in the second. They branch for every element, and the CPU can only predict the branch if
+- **Ranges are 3 to 9 times faster in the first two tasks and the filtered sum than with shuffled data.** On the Mac, they then beat
+  streams4cpp in the first one, and slightly in the second. They branch for every element, and the CPU can only predict the branch if
   the matches follow a pattern.
 - **streams4cpp takes almost the same time for both in these tasks.** Its filter for numbers writes every element and only moves
   on after a match, so there is no branch to predict.
@@ -144,17 +144,17 @@ The same tasks with numbers in order instead of shuffled, measured in a separate
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `takeWhile`, sum | 0.45 | 0.24 | **0.18** |
+| `takeWhile`, sum | 0.26 | 0.25 | **0.18** |
 | `skipWhile`, sum | **0.07** | **0.07** | **0.07** |
-| `scan`: running totals into a vector | 1.73 | n/a | **0.40** |
-| `distinctUntilChanged` into a vector | **2.64** | **2.59** | 3.23 |
-| `concatWith`, `map`, sum | **0.17** | 0.48 | **0.16** |
-| `zipWith`: multiply two sequences, sum | **0.09** | n/a | 0.22 |
-| `index`: multiply by the position, sum | **0.18** | n/a | 0.72 |
-| `range`, `map`, `filter`, sum | **0.11** | 0.61 | 0.45 |
-| `generate` pseudo random numbers, sum | **0.91** | n/a | 1.02 |
-| `buffer`: sum of every 10 elements (`UBStream`) | **0.23** | n/a | 1.69 |
-| `bufferUntil`: sum of groups of varying size (`UBStream`) | **0.82** | n/a | 2.60 |
+| `scan`: running totals into a vector | 1.73 | n/a | **0.42** |
+| `distinctUntilChanged` into a vector | **2.63** | **2.57** | 3.00 |
+| `concatWith`, `map`, sum | **0.17** | 0.48 | **0.17** |
+| `zipWith`: multiply two sequences, sum | **0.10** | n/a | 0.23 |
+| `index`: multiply by the position, sum | **0.19** | n/a | 0.76 |
+| `range`, `map`, `filter`, sum | **0.11** | 0.60 | 0.31 |
+| `generate` pseudo random numbers, sum | **0.91** | n/a | 1.08 |
+| `buffer`: sum of every 10 elements (`UBStream`) | **0.24** | n/a | 1.64 |
+| `bufferUntil`: sum of groups of varying size (`UBStream`) | **0.85** | n/a | 2.69 |
 
 C++20 has no view for the tasks without a result, see [below](#what-ranges-offer) for later standards. Repeated neighbours
 were left out with the algorithm `std::ranges::unique_copy`, and the two sequences joined as an array of two `std::span`s.
@@ -163,8 +163,8 @@ were left out with the algorithm `std::ranges::unique_copy`, and the two sequenc
   indexes, flags and special cases for the last group.
 - **`index` and the buffers cost the most** compared with a loop. `index` creates a pair for every element, and `buffer` and
   `bufferUntil` collect the elements of every group, while the loop only keeps a sum.
-- **`skipWhile` and `concatWith` are as fast as a loop** on both machines. `takeWhile` and `generate` come close on the Mac, and
-  `scan` is faster there. On the Xeon, `scan` and `generate` take two to three times as long as a loop.
+- **`skipWhile` and `concatWith` are as fast as a loop** on both machines. `generate` comes close on the Mac, and
+  `takeWhile` and `scan` are faster there. On the Xeon, `scan` and `generate` take two to three times as long as a loop.
 - `range` is faster than `std::views::iota` on the Mac, and slower on the Xeon.
 - The loop for `takeWhile` varies between 0.25 and 0.45 ms, depending on what else is in the same program. Do not read
   too much into small differences.
@@ -173,72 +173,72 @@ were left out with the algorithm `std::ranges::unique_copy`, and the two sequenc
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **3** | 4 | 51 |
-| `map`, `filter`, collect into a vector | **46** | 53 | 57 |
+| `map`, `filter`, `map`, sum | **3** | 4 | 49 |
+| `map`, `filter`, collect into a vector | **51** | 56 | 60 |
 
 Building a stream allocates memory, which costs more than processing a few elements. Avoid creating streams for
 tiny inputs in hot code.
 
 ### On Linux With GCC
-An Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 3 runs. Most conclusions are the same.
+An Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 5 runs. Most conclusions are the same.
 The exceptions are joining strings, where streams4cpp is slower than the ranges instead of faster, and `scan`.
 
 1 million elements in random order, in milliseconds:
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **1.22** | 5.00 | **1.26** |
-| `map`, `filter`, collect into a vector | 4.72 | 6.05 | **1.64** |
-| `filter`, count | **0.52** | **0.50** | 0.66 |
-| `filter`, sum | **0.64** | 4.23 | **0.64** |
-| Largest element | **0.62** | **0.62** | **0.62** |
-| Convert to string, `filter`, join | **14.44** | 21.81 | 25.18 |
-| Average per key, 10 keys | 9.22 | n/a | **4.57** |
-| Average per key, 1M unique keys | 429.85 | n/a | **127.96** |
-| Sum of every 10 neighbours (`UBStream`) | **3.12** | n/a | 10.71 |
+| `map`, `filter`, `map`, sum | **1.23** | 4.74 | **1.25** |
+| `map`, `filter`, collect into a vector | 4.79 | 5.86 | **1.63** |
+| `filter`, count | **0.50** | **0.52** | 0.66 |
+| `filter`, sum | **0.64** | 4.17 | **0.65** |
+| Largest element | **0.61** | **0.62** | **0.63** |
+| Convert to string, `filter`, join | **15.96** | 23.16 | 24.45 |
+| Average per key, 10 keys | 8.83 | n/a | **4.30** |
+| Average per key, 1M unique keys | 459.80 | n/a | **129.96** |
+| Sum of every 10 neighbours (`UBStream`) | **3.15** | n/a | 10.91 |
 
 1 million elements in order, in milliseconds:
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | 1.24 | **0.92** | 1.28 |
-| `map`, `filter`, collect into a vector | **1.17** | 1.76 | 1.62 |
-| `filter`, count | **0.53** | **0.51** | 0.64 |
-| `filter`, sum | 0.66 | **0.57** | 0.64 |
-| Largest element | **0.63** | **0.63** | **0.64** |
-| Convert to string, `filter`, join | **13.87** | 21.92 | 24.68 |
-| Average per key, 10 keys | 9.10 | n/a | **4.32** |
-| Average per key, 1M unique keys | 151.19 | n/a | **107.85** |
-| Sum of every 10 neighbours (`UBStream`) | **3.14** | n/a | 10.90 |
+| `map`, `filter`, `map`, sum | 1.22 | **0.92** | 1.21 |
+| `map`, `filter`, collect into a vector | **1.29** | 1.80 | 1.60 |
+| `filter`, count | **0.51** | **0.52** | 0.65 |
+| `filter`, sum | 0.65 | **0.58** | 0.64 |
+| Largest element | **0.62** | **0.63** | **0.63** |
+| Convert to string, `filter`, join | **15.80** | 21.66 | 24.17 |
+| Average per key, 10 keys | 8.90 | n/a | **4.23** |
+| Average per key, 1M unique keys | 165.12 | n/a | **110.72** |
+| Sum of every 10 neighbours (`UBStream`) | **3.16** | n/a | 10.65 |
 
 Limiting, combining and grouping 1 million elements, in milliseconds:
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
 | `takeWhile`, sum | **0.52** | 0.62 | 0.70 |
-| `skipWhile`, sum | **0.37** | **0.37** | **0.37** |
-| `scan`: running totals into a vector | **1.08** | n/a | 2.95 |
-| `distinctUntilChanged` into a vector | **4.75** | **4.59** | 5.92 |
-| `concatWith`, `map`, sum | **0.56** | 0.91 | **0.56** |
-| `zipWith`: multiply two sequences, sum | **0.40** | n/a | 0.89 |
-| `index`: multiply by the position, sum | **0.55** | n/a | 2.68 |
-| `range`, `map`, `filter`, sum | **1.26** | **1.25** | 1.80 |
-| `generate` pseudo random numbers, sum | **1.22** | n/a | 2.43 |
-| `buffer`: sum of every 10 elements (`UBStream`) | **0.61** | n/a | 5.32 |
-| `bufferUntil`: sum of groups of varying size (`UBStream`) | **2.20** | n/a | 5.81 |
+| `skipWhile`, sum | **0.35** | **0.35** | **0.35** |
+| `scan`: running totals into a vector | **1.04** | n/a | 2.86 |
+| `distinctUntilChanged` into a vector | **4.78** | 5.37 | 5.97 |
+| `concatWith`, `map`, sum | **0.55** | 0.93 | **0.55** |
+| `zipWith`: multiply two sequences, sum | **0.38** | n/a | 0.88 |
+| `index`: multiply by the position, sum | **0.53** | n/a | 2.69 |
+| `range`, `map`, `filter`, sum | **1.22** | **1.22** | 1.79 |
+| `generate` pseudo random numbers, sum | **1.23** | n/a | 2.41 |
+| `buffer`: sum of every 10 elements (`UBStream`) | **0.61** | n/a | 5.10 |
+| `bufferUntil`: sum of groups of varying size (`UBStream`) | **2.25** | n/a | 5.40 |
 
 10 elements, in nanoseconds:
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **8** | 12 | 87 |
-| `map`, `filter`, collect into a vector | **69** | 77 | 87 |
+| `map`, `filter`, `map`, sum | **8** | 12 | 91 |
+| `map`, `filter`, collect into a vector | **76** | **79** | 96 |
 
 <a name="sequential-and-parallel"></a>
 
 ### Sequential and Parallel
 Elapsed time instead of CPU time, on the same machines. Loops and ranges use the function `onThreads` from above. For 1 million
-elements, the slow function takes 5 to 13 milliseconds on the Mac and 70 on the Xeon. The fastest sequential and the fastest parallel versions are in
+elements, the slow function takes 5 to 12 milliseconds on the Mac and 70 on the Xeon. The fastest sequential and the fastest parallel versions are in
 bold. The source is
 [benchmark_comparison_parallel.b.cpp](https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_comparison_parallel.b.cpp).
 
@@ -246,41 +246,41 @@ bold. The source is
 
 | Task | `for` loop | C++20 ranges | streams4cpp | `for` loop, 8 threads | C++20 ranges, 8 threads | streams4cpp, `parallel(8)` |
 |---|---:|---:|---:|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **0.20** | 0.29 | 0.38 | **0.09** | 0.10 | 0.09 |
-| Slow `map`, sum | **4.91** | **4.89** | 13.42 | **0.78** | **0.78** | 1.88 |
-| Slow `map` as a lambda, sum | n/a | n/a | **4.92** | n/a | n/a | **0.74** |
-| Slow `map`, `filter`, collect into a vector in order | **11.55** | 18.21 | **11.72** | **1.84** | 2.82 | **1.80** |
-| Average per key, 10 keys | 2.14 | n/a | **1.98** | 0.42 | n/a | **0.28** |
+| `map`, `filter`, `map`, sum | **0.26** | 0.30 | 0.41 | **0.09** | 0.10 | **0.09** |
+| Slow `map`, sum | **4.87** | **4.96** | 11.32 | **0.77** | **0.77** | 1.66 |
+| Slow `map` as a lambda, sum | n/a | n/a | **4.91** | n/a | n/a | **0.74** |
+| Slow `map`, `filter`, collect into a vector in order | **11.56** | 18.33 | **11.76** | **1.83** | 2.81 | **1.80** |
+| Average per key, 10 keys | 2.23 | n/a | **1.83** | 0.52 | n/a | **0.28** |
 
 1 million elements on the Xeon with GCC, in milliseconds:
 
 | Task | `for` loop | C++20 ranges | streams4cpp | `for` loop, 8 threads | C++20 ranges, 8 threads | streams4cpp, `parallel(8)` |
 |---|---:|---:|---:|---:|---:|---:|
-| `map`, `filter`, `map`, sum | 1.24 | **0.54** | 1.26 | 1.15 | 0.54 | **0.21** |
-| Slow `map`, sum | **72.46** | **72.43** | **73.98** | 24.33 | 24.19 | **23.03** |
-| Slow `map` as a lambda, sum | n/a | n/a | 72.77 | n/a | n/a | 20.38 |
-| Slow `map`, `filter`, collect into a vector in order | **76.60** | 109.76 | **73.65** | 26.93 | 32.31 | **22.99** |
-| Average per key, 10 keys | 10.08 | n/a | **5.55** | 4.90 | n/a | **2.04** |
+| `map`, `filter`, `map`, sum | 1.22 | **0.55** | 1.19 | 1.09 | 0.57 | **0.21** |
+| Slow `map`, sum | **70.35** | **71.38** | **72.11** | 24.37 | 24.13 | **20.31** |
+| Slow `map` as a lambda, sum | n/a | n/a | **70.18** | n/a | n/a | **21.01** |
+| Slow `map`, `filter`, collect into a vector in order | **74.85** | 118.85 | **75.09** | 27.42 | 32.45 | **23.66** |
+| Average per key, 10 keys | 10.09 | n/a | **5.54** | 4.84 | n/a | **2.10** |
 
 1 million elements with all 112 threads of the Xeon, in milliseconds:
 
 | Task | `for` loop, 112 threads | C++20 ranges, 112 threads | streams4cpp, `parallel(112)` |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | 5.71 | 4.70 | **0.41** |
-| Slow `map`, sum | 7.61 | 8.66 | **1.45** |
-| Slow `map` as a lambda, sum | n/a | n/a | 1.39 |
-| Slow `map`, `filter`, collect into a vector in order | 12.41 | 16.05 | **3.57** |
-| Average per key, 10 keys | 5.05 | n/a | **0.44** |
+| `map`, `filter`, `map`, sum | 5.32 | 4.67 | **0.38** |
+| Slow `map`, sum | 7.47 | 8.79 | **1.51** |
+| Slow `map` as a lambda, sum | n/a | n/a | **1.47** |
+| Slow `map`, `filter`, collect into a vector in order | 9.44 | 15.83 | **3.47** |
+| Average per key, 10 keys | 5.20 | n/a | **0.46** |
 
 10,000 elements on the Mac, in microseconds:
 
 | Task | `for` loop | C++20 ranges | streams4cpp | `for` loop, 8 threads | C++20 ranges, 8 threads | streams4cpp, `parallel(8)` |
 |---|---:|---:|---:|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **2.0** | 2.8 | 4.0 | 46 | 55 | **41** |
-| Slow `map`, sum | **49** | **49** | 124 | 66 | 65 | **49** |
-| Slow `map` as a lambda, sum | n/a | n/a | **49** | n/a | n/a | **35** |
-| Slow `map`, `filter`, collect into a vector in order | **118** | 184 | **117** | 91 | 97 | **54** |
-| Average per key, 10 keys | 22 | n/a | **20** | 63 | n/a | **46** |
+| `map`, `filter`, `map`, sum | **2.1** | 3.0 | 4.3 | 51 | 52 | **40** |
+| Slow `map`, sum | **49** | **49** | 114 | 61 | 61 | **46** |
+| Slow `map` as a lambda, sum | n/a | n/a | **49** | n/a | n/a | **44** |
+| Slow `map`, `filter`, collect into a vector in order | **116** | 185 | **116** | 86 | 94 | **54** |
+| Average per key, 10 keys | 23 | n/a | **18** | 60 | n/a | **46** |
 
 Lines of code of each function in the source:
 
