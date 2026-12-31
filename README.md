@@ -210,7 +210,8 @@ target_link_libraries(your_target PRIVATE streams4cpp::streams4cpp)
 Without CMake, copy the folder `aalbatross` into your include path. On Linux, parallel streams may need `-pthread`.
 
 ### Build the Tests and Benchmarks
-This also needs conan 2. doxygen 1.9.6, clang-format and clang-tidy are optional. If you have not used conan before, create
+This also needs conan 2 and [ninja](https://ninja-build.org). Without ninja, leave out `-G Ninja`. doxygen 1.9.6, clang-format and
+clang-tidy are optional. If you have not used conan before, create
 its default profile once:
 
 ```commandline
@@ -218,7 +219,7 @@ its default profile once:
 ```
 
 ```commandline
-% cmake -S. -Brelease -DCMAKE_BUILD_TYPE=Release
+% cmake -S. -Brelease -G Ninja -DCMAKE_BUILD_TYPE=Release
 % cmake --build release/.
 % ctest --test-dir release/.
 ```

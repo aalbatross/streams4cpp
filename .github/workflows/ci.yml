@@ -12,6 +12,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CMAKE_GENERATOR: Ninja
+
 jobs:
   test:
     name: ${{ matrix.name }}
@@ -35,9 +38,10 @@ jobs:
       CXX: ${{ matrix.cxx }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install conan
+      - name: Install conan and ninja
         run: |
           pipx install conan
+          pipx install ninja
           conan profile detect
       - name: Configure
         run: >
@@ -72,10 +76,11 @@ jobs:
       CXX: clang++-21
     steps:
       - uses: actions/checkout@v4
-      - name: Install conan and clang-tidy
+      - name: Install conan, ninja and clang-tidy
         run: |
           sudo apt-get update && sudo apt-get install -y clang-21 clang-tidy-21
           pipx install conan
+          pipx install ninja
           conan profile detect
       - name: Configure
         run: >
@@ -103,6 +108,8 @@ jobs:
           - {name: another project on macOS, os: macos-15}
     steps:
       - uses: actions/checkout@v4
+      - name: Install ninja
+        run: pipx install ninja
       - name: Install the library without conan
         run: |
           cmake -S . -B build -DSTREAMS4CPP_BUILD_TESTS=OFF -DSTREAMS4CPP_BUILD_BENCHMARKS=OFF -DBUILD_DOC=OFF
