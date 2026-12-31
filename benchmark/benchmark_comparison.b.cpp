@@ -362,19 +362,24 @@ size_t rangesConcat(const Data &data) {
 size_t rangesNumbers(const Data &data) { return sumOfRange(std::views::iota(size_t{0}, data.size()) | std::views::transform(triple) | std::views::filter(isEven)); }
 #endif
 
-// elements with the given number of distinct values, in the same random order on every run
-Data shuffled(size_t size, size_t distinct) {
+enum class Order { SHUFFLED,
+                   IN_ORDER };
+
+// elements with the given number of distinct values: 0, 1, 2 and so on, or in the same random order on every run
+Data numbers(size_t size, size_t distinct, Order order) {
   Data data;
   for (size_t i = 0; i < size; i++) {
     data.emplace_back(i % distinct);
   }
-  std::shuffle(data.begin(), data.end(), std::mt19937_64(42));
+  if (order == Order::SHUFFLED) {
+    std::shuffle(data.begin(), data.end(), std::mt19937_64(42));
+  }
   return data;
 }
 
 template<typename Task>
-void run(benchmark::State &state, Task task, size_t size, size_t distinct) {
-  auto data = shuffled(size, distinct);
+void run(benchmark::State &state, Task task, size_t size, size_t distinct, Order order = Order::SHUFFLED) {
+  auto data = numbers(size, distinct, order);
   for (auto _ : state) {
     // the compiler must assume that data changed, so it cannot reuse the previous result
     benchmark::DoNotOptimize(data.data());
@@ -430,3 +435,23 @@ COMPARE(loop, GroupsUntil, buffer_until, LARGE, 1000);
 COMPARE(stream, GroupsUntil, buffer_until, LARGE, 1000);
 COMPARE_ALL(ChainSum, chain_sum_small, SMALL, 1000);
 COMPARE_ALL(ChainVector, chain_vector_small, SMALL, 1000);
+
+// The CPU can predict which elements a filter keeps if the data is in order, but not if it is shuffled. This matters to code
+// that branches for every element.
+// clang-format off
+#define COMPARE_IN_ORDER(style, task, name) BENCHMARK_CAPTURE(run, name/style, style##task, LARGE, 1000, Order::IN_ORDER)->Unit(benchmark::kMillisecond)
+// clang-format on
+#ifdef HAS_RANGES
+#define COMPARE_RANGES_IN_ORDER(task, name) COMPARE_IN_ORDER(ranges, task, name);
+#else
+#define COMPARE_RANGES_IN_ORDER(task, name)
+#endif
+#define COMPARE_ALL_IN_ORDER(task, name) \
+  COMPARE_IN_ORDER(loop, task, name);    \
+  COMPARE_RANGES_IN_ORDER(task, name)    \
+  COMPARE_IN_ORDER(stream, task, name)
+
+COMPARE_ALL_IN_ORDER(ChainSum, chain_sum_in_order);
+COMPARE_ALL_IN_ORDER(ChainVector, chain_vector_in_order);
+COMPARE_ALL_IN_ORDER(FilterCount, filter_count_in_order);
+COMPARE_ALL_IN_ORDER(Join, join_in_order);

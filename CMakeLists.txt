@@ -141,5 +141,7 @@ if (STREAMS4CPP_BUILD_TESTS)
     add_subdirectory(test)
 endif ()
 if (STREAMS4CPP_BUILD_BENCHMARKS)
+    # Configure with -DCMAKE_BUILD_TYPE=Release, which optimizes with -O3 for GCC and Clang. All published results were measured
+    # that way. Without a build type the compiler does not optimize at all, and the results say nothing about real programs.
     add_subdirectory(benchmark)
 endif ()

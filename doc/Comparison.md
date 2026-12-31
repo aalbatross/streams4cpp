@@ -78,11 +78,12 @@ size_t sum = Stream<size_t>(data.begin(), data.end()).parallel(8).map(triple).fi
 | streams4cpp | You need several threads without writing them yourself, grouping, partitioning, joining, windows or running results, are limited to C++17, or want pipelines with a simple type |
 
 ## Benchmarks
-CPU time, as the median of 5 runs, on an Apple M4 Pro with Apple clang 21 and a Release build. The fastest versions
+CPU time, as the median of 5 runs, on an Apple M4 Pro with Apple clang 21 and a Release build (`-O3`). The fastest versions
 (within 5%) are in bold. The source is [benchmark_comparison.b.cpp](https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_comparison.b.cpp). Other
 compilers and standard libraries can rank these differently.
 
 ### 1 Million Elements, in Milliseconds
+The numbers are in random order, see [below](#data-in-order-and-shuffled) for data in order.
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
@@ -107,6 +108,26 @@ C++20 ranges have no counterpart for grouping and sliding windows, so those have
   speed it up.
 - **`UBStream` handles one element at a time**, as it is meant for sources without an end. For data in memory, a loop
   is faster.
+
+<a name="data-in-order-and-shuffled"></a>
+
+### Data in Order and Shuffled
+The vectors in the other tables are shuffled, except for the comparison of [sequential and parallel](#sequential-and-parallel)
+versions, which uses numbers in order. That matters when a chain filters numbers. 1 million elements, in milliseconds, measured
+in a separate run:
+
+| Task | Data | `for` loop, Mac | C++20 ranges, Mac | streams4cpp, Mac | `for` loop, Xeon | C++20 ranges, Xeon | streams4cpp, Xeon |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `map`, `filter`, `map`, sum | in order | **0.20** | 0.27 | 0.43 | 1.26 | **0.94** | 1.34 |
+| `map`, `filter`, `map`, sum | shuffled | **0.20** | 2.46 | 0.43 | **1.22** | 4.72 | 1.30 |
+| `map`, `filter`, collect into a vector | in order | 0.67 | **0.44** | 0.47 | **1.18** | 1.76 | 1.65 |
+| `map`, `filter`, collect into a vector | shuffled | 2.73 | 2.60 | **0.50** | 4.53 | 5.81 | **1.59** |
+
+- **Ranges are 3 to 9 times faster with data in order**, and then beat streams4cpp in the first task. They branch for every
+  element, and the CPU can only predict the branch if the matches follow a pattern.
+- **streams4cpp takes almost the same time for both.** Its filter for numbers writes every element and only moves on after a match, so
+  there is no branch to predict.
+- Counting matches and joining strings depend much less on the order, with differences below 20% in all three versions.
 
 ### Limiting, Combining and Grouping 1 Million Elements, in Milliseconds
 
