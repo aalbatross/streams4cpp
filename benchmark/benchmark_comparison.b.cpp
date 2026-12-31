@@ -436,22 +436,29 @@ COMPARE(stream, GroupsUntil, buffer_until, LARGE, 1000);
 COMPARE_ALL(ChainSum, chain_sum_small, SMALL, 1000);
 COMPARE_ALL(ChainVector, chain_vector_small, SMALL, 1000);
 
-// The CPU can predict which elements a filter keeps if the data is in order, but not if it is shuffled. This matters to code
-// that branches for every element.
+// The same tasks with data in order. The CPU can then predict which elements a filter keeps, and equal or neighbouring keys are
+// close to each other in memory.
 // clang-format off
-#define COMPARE_IN_ORDER(style, task, name) BENCHMARK_CAPTURE(run, name/style, style##task, LARGE, 1000, Order::IN_ORDER)->Unit(benchmark::kMillisecond)
+#define COMPARE_IN_ORDER(style, task, name, distinct) BENCHMARK_CAPTURE(run, name/style, style##task, LARGE, distinct, Order::IN_ORDER)->Unit(benchmark::kMillisecond)
 // clang-format on
 #ifdef HAS_RANGES
-#define COMPARE_RANGES_IN_ORDER(task, name) COMPARE_IN_ORDER(ranges, task, name);
+#define COMPARE_RANGES_IN_ORDER(task, name, distinct) COMPARE_IN_ORDER(ranges, task, name, distinct);
 #else
-#define COMPARE_RANGES_IN_ORDER(task, name)
+#define COMPARE_RANGES_IN_ORDER(task, name, distinct)
 #endif
-#define COMPARE_ALL_IN_ORDER(task, name) \
-  COMPARE_IN_ORDER(loop, task, name);    \
-  COMPARE_RANGES_IN_ORDER(task, name)    \
-  COMPARE_IN_ORDER(stream, task, name)
+#define COMPARE_ALL_IN_ORDER(task, name, distinct) \
+  COMPARE_IN_ORDER(loop, task, name, distinct);    \
+  COMPARE_RANGES_IN_ORDER(task, name, distinct)    \
+  COMPARE_IN_ORDER(stream, task, name, distinct)
 
-COMPARE_ALL_IN_ORDER(ChainSum, chain_sum_in_order);
-COMPARE_ALL_IN_ORDER(ChainVector, chain_vector_in_order);
-COMPARE_ALL_IN_ORDER(FilterCount, filter_count_in_order);
-COMPARE_ALL_IN_ORDER(Join, join_in_order);
+COMPARE_ALL_IN_ORDER(ChainSum, chain_sum_in_order, 1000);
+COMPARE_ALL_IN_ORDER(ChainVector, chain_vector_in_order, 1000);
+COMPARE_ALL_IN_ORDER(FilterCount, filter_count_in_order, 1000);
+COMPARE_ALL_IN_ORDER(Max, max_in_order, LARGE);
+COMPARE_ALL_IN_ORDER(Join, join_in_order, 1000);
+COMPARE_IN_ORDER(loop, GroupAverage, group_10_keys_in_order, 10);
+COMPARE_IN_ORDER(stream, GroupAverage, group_10_keys_in_order, 10);
+COMPARE_IN_ORDER(loop, GroupAverage, group_1M_keys_in_order, LARGE);
+COMPARE_IN_ORDER(stream, GroupAverage, group_1M_keys_in_order, LARGE);
+COMPARE_IN_ORDER(loop, SlidingSum, sliding_in_order, 1000);
+COMPARE_IN_ORDER(stream, SlidingSum, sliding_in_order, 1000);

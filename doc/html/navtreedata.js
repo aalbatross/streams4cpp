@@ -40,7 +40,7 @@ var NAVTREE =
         [ "Sequential", "md_doc_2_comparison.html#autotoc_md8", null ],
         [ "Parallel", "md_doc_2_comparison.html#autotoc_md9", null ],
         [ "1 Million Elements, in Milliseconds", "md_doc_2_comparison.html#autotoc_md12", null ],
-        [ "Data in Order and Shuffled", "md_doc_2_comparison.html#autotoc_md13", null ],
+        [ "1 Million Elements in Order, in Milliseconds", "md_doc_2_comparison.html#autotoc_md13", null ],
         [ "Limiting, Combining and Grouping 1 Million Elements, in Milliseconds", "md_doc_2_comparison.html#autotoc_md14", null ],
         [ "10 Elements, in Nanoseconds", "md_doc_2_comparison.html#autotoc_md15", null ],
         [ "On Linux With GCC", "md_doc_2_comparison.html#autotoc_md16", null ],
