@@ -89,7 +89,8 @@ The numbers are in random order, see [below](#data-in-order-and-shuffled) for th
 |---|---:|---:|---:|
 | `map`, `filter`, `map`, sum | **0.21** | 2.47 | 0.45 |
 | `map`, `filter`, collect into a vector | 2.72 | 2.56 | **0.50** |
-| `filter`, count | **0.09** | **0.09** | 0.24 |
+| `filter`, count | 0.09 | 0.09 | **0.07** |
+| `filter`, sum | **0.09** | 2.46 | **0.09** |
 | Largest element | **0.11** | **0.11** | **0.12** |
 | Convert to string, `filter`, join | **7.87** | 12.48 | 10.42 |
 | Average per key, 10 keys | 1.95 | n/a | **1.51** |
@@ -100,6 +101,8 @@ C++20 ranges have no counterpart for grouping and sliding windows, so those have
 
 - **Loops win simple arithmetic.** The compiler turns the whole loop into a few vector instructions. It sees all operations of a
   stream as well, but `map` and `filter` write their results to a small buffer for the next operation.
+- **`count` and `sum` right after a `filter` are about as fast as a loop**, as they do not need that buffer. On the Xeon, `count` is
+  slower than a loop. Ranges branch for every element of the sum.
 - **streams4cpp wins when filtering unpredictable data into a vector.** It filters numbers without branches, while the
   loop and the ranges depend on the CPU guessing which elements match. A loop written the same way would be as fast
   or faster.
@@ -119,16 +122,17 @@ The same tasks with numbers in order instead of shuffled, measured in a separate
 |---|---:|---:|---:|
 | `map`, `filter`, `map`, sum | **0.21** | 0.27 | 0.45 |
 | `map`, `filter`, collect into a vector | 0.67 | **0.47** | **0.48** |
-| `filter`, count | **0.09** | **0.09** | 0.24 |
+| `filter`, count | 0.09 | 0.09 | **0.07** |
+| `filter`, sum | **0.09** | 0.36 | **0.09** |
 | Largest element | **0.12** | **0.11** | **0.12** |
 | Convert to string, `filter`, join | **7.49** | 11.91 | 9.59 |
 | Average per key, 10 keys | 1.79 | n/a | **1.43** |
 | Average per key, 1M unique keys | 33.44 | n/a | **19.49** |
 | Sum of every 10 neighbours (`UBStream`) | **1.95** | n/a | 5.01 |
 
-- **Ranges are 3 to 9 times faster in the first two tasks than with shuffled data.** They then beat streams4cpp in the first one,
-  and are about as fast in the second. They branch for every element, and the CPU can only predict the branch if the matches follow
-  a pattern.
+- **Ranges are 3 to 9 times faster in the first two tasks and the filtered sum than with shuffled data.** They then beat streams4cpp
+  in the first one, and are about as fast in the second. They branch for every element, and the CPU can only predict the branch if
+  the matches follow a pattern.
 - **streams4cpp takes almost the same time for both in these tasks.** Its filter for numbers writes every element and only moves
   on after a match, so there is no branch to predict.
 - **Grouping by many keys is faster for keys in order**, as neighbouring keys are close to each other in memory. The loop gains
@@ -184,7 +188,8 @@ The exceptions are joining strings, where streams4cpp is slower than the ranges 
 |---|---:|---:|---:|
 | `map`, `filter`, `map`, sum | **1.22** | 5.00 | 1.34 |
 | `map`, `filter`, collect into a vector | 4.72 | 6.05 | **1.64** |
-| `filter`, count | **0.52** | **0.50** | 0.93 |
+| `filter`, count | **0.52** | **0.50** | 0.66 |
+| `filter`, sum | **0.64** | 4.23 | **0.64** |
 | Largest element | **0.62** | **0.62** | **0.62** |
 | Convert to string, `filter`, join | **14.44** | 21.81 | 25.18 |
 | Average per key, 10 keys | 9.22 | n/a | **4.57** |
@@ -197,7 +202,8 @@ The exceptions are joining strings, where streams4cpp is slower than the ranges 
 |---|---:|---:|---:|
 | `map`, `filter`, `map`, sum | 1.24 | **0.92** | 1.34 |
 | `map`, `filter`, collect into a vector | **1.17** | 1.76 | 1.62 |
-| `filter`, count | **0.53** | **0.51** | 0.94 |
+| `filter`, count | **0.53** | **0.51** | 0.64 |
+| `filter`, sum | 0.66 | **0.57** | 0.64 |
 | Largest element | **0.63** | **0.63** | **0.64** |
 | Convert to string, `filter`, join | **13.87** | 21.92 | 24.68 |
 | Average per key, 10 keys | 9.10 | n/a | **4.32** |
@@ -241,6 +247,7 @@ bold. The source is
 |---|---:|---:|---:|---:|---:|---:|
 | `map`, `filter`, `map`, sum | **0.20** | 0.29 | 0.38 | **0.09** | 0.10 | 0.09 |
 | Slow `map`, sum | **4.91** | **4.89** | 13.42 | **0.78** | **0.78** | 1.88 |
+| Slow `map` as a lambda, sum | n/a | n/a | 6.74 | n/a | n/a | 1.00 |
 | Slow `map`, `filter`, collect into a vector in order | **11.55** | 18.21 | **11.72** | **1.84** | 2.82 | **1.80** |
 | Average per key, 10 keys | 2.14 | n/a | **1.98** | 0.42 | n/a | **0.28** |
 
@@ -250,6 +257,7 @@ bold. The source is
 |---|---:|---:|---:|---:|---:|---:|
 | `map`, `filter`, `map`, sum | 1.24 | **0.54** | 1.26 | 1.15 | 0.54 | **0.21** |
 | Slow `map`, sum | **72.46** | **72.43** | **73.98** | 24.33 | 24.19 | **23.03** |
+| Slow `map` as a lambda, sum | n/a | n/a | 72.57 | n/a | n/a | 21.26 |
 | Slow `map`, `filter`, collect into a vector in order | **76.60** | 109.76 | **73.65** | 26.93 | 32.31 | **22.99** |
 | Average per key, 10 keys | 10.08 | n/a | **5.55** | 4.90 | n/a | **2.04** |
 
@@ -259,6 +267,7 @@ bold. The source is
 |---|---:|---:|---:|
 | `map`, `filter`, `map`, sum | 5.71 | 4.70 | **0.41** |
 | Slow `map`, sum | 7.61 | 8.66 | **1.45** |
+| Slow `map` as a lambda, sum | n/a | n/a | 1.39 |
 | Slow `map`, `filter`, collect into a vector in order | 12.41 | 16.05 | **3.57** |
 | Average per key, 10 keys | 5.05 | n/a | **0.44** |
 
@@ -268,6 +277,7 @@ bold. The source is
 |---|---:|---:|---:|---:|---:|---:|
 | `map`, `filter`, `map`, sum | **2.0** | 2.8 | 4.0 | 46 | 55 | **41** |
 | Slow `map`, sum | **49** | **49** | 124 | 66 | 65 | **49** |
+| Slow `map` as a lambda, sum | n/a | n/a | 67 | n/a | n/a | 35 |
 | Slow `map`, `filter`, collect into a vector in order | **118** | 184 | **117** | 91 | 97 | **54** |
 | Average per key, 10 keys | 22 | n/a | **20** | 63 | n/a | **46** |
 
@@ -284,7 +294,8 @@ The parallel loops and ranges also need the 9 lines of `onThreads`, and grouping
 handle exceptions, which `parallel()` does.
 
 - **Parallel streams are the fastest or close to it, except for the slow sum on the Mac.** There, loops and ranges take less than half the
-  time, with one thread and with several: the compiler vectorizes the slow function for them, but not in a stream.
+  time, with one thread and with several: the compiler vectorizes the slow function for them, but `map(slow)` only passes a pointer
+  to it. Passing a lambda that calls it closes most of the gap, see "Slow `map` as a lambda" in the tables.
 - **`parallel()` gains most with many threads.** It keeps its threads for the next stream instead of starting new ones, and hands out the
   work in small parts, so a slow thread holds up less. Starting 112 threads takes longer than the cheap sum itself.
 - **Ranges are the slowest when a slow `map` is followed by a `filter`**, as they call the slow function again for every element that passes.

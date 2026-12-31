@@ -83,6 +83,18 @@ size_t loopFilterCount(const Data &data) {
 }
 size_t streamFilterCount(const Data &data) { return streamOf(data).filter(isSmall).count(); }
 
+// sum of the elements matching a predicate at random
+size_t loopFilterSum(const Data &data) {
+  size_t sum = 0;
+  for (size_t element : data) {
+    if (isSmall(element)) {
+      sum += element;
+    }
+  }
+  return sum;
+}
+size_t streamFilterSum(const Data &data) { return streamOf(data).filter(isSmall).sum(); }
+
 // largest element
 size_t loopMax(const Data &data) {
   size_t result = data.front();
@@ -325,6 +337,13 @@ Data rangesChainVector(const Data &data) {
   std::ranges::copy(data | std::views::transform(triple) | std::views::filter(isEven), std::back_inserter(result));
   return result;
 }
+size_t rangesFilterSum(const Data &data) {
+  size_t sum = 0;
+  for (size_t element : data | std::views::filter(isSmall)) {
+    sum += element;
+  }
+  return sum;
+}
 size_t rangesFilterCount(const Data &data) { return static_cast<size_t>(std::ranges::count_if(data, isSmall)); }
 size_t rangesMax(const Data &data) { return std::ranges::max(data); }
 std::string rangesJoin(const Data &data) {
@@ -408,6 +427,7 @@ constexpr size_t SMALL = 10;
 COMPARE_ALL(ChainSum, chain_sum, LARGE, 1000);
 COMPARE_ALL(ChainVector, chain_vector, LARGE, 1000);
 COMPARE_ALL(FilterCount, filter_count, LARGE, 1000);
+COMPARE_ALL(FilterSum, filter_sum, LARGE, 1000);
 COMPARE_ALL(Max, max, LARGE, LARGE);
 COMPARE_ALL(Join, join, LARGE, 1000);
 COMPARE(loop, GroupAverage, group_10_keys, LARGE, 10);
@@ -454,6 +474,7 @@ COMPARE_ALL(ChainVector, chain_vector_small, SMALL, 1000);
 COMPARE_ALL_IN_ORDER(ChainSum, chain_sum_in_order, 1000);
 COMPARE_ALL_IN_ORDER(ChainVector, chain_vector_in_order, 1000);
 COMPARE_ALL_IN_ORDER(FilterCount, filter_count_in_order, 1000);
+COMPARE_ALL_IN_ORDER(FilterSum, filter_sum_in_order, 1000);
 COMPARE_ALL_IN_ORDER(Max, max_in_order, LARGE);
 COMPARE_ALL_IN_ORDER(Join, join_in_order, 1000);
 COMPARE_IN_ORDER(loop, GroupAverage, group_10_keys_in_order, 10);

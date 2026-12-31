@@ -102,7 +102,7 @@ $(document).ready(function(){initNavTree('index.html',''); initResizable(); });
 <li><b>Possibly unbounded</b>: While collections have a finite size, streams need not. Short-circuiting operations such as limit(n) or findFirst() can allow computations on infinite streams to complete in finite time.</li>
 <li><b>Consumable</b>: The elements of a stream are consumable w.r.t to operations defined in the pipeline.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md96"></a>
+<h1><a class="anchor" id="autotoc_md97"></a>
 Features</h1>
 <ul>
 <li><b>Stream</b>: Perform map/reduce operation on the bounded/ unbounded data containers or Iterators.</li>
@@ -111,7 +111,7 @@ Features</h1>
 <li><b>Collectors</b>: Implementations of Collector that implement various useful common reduction operations.</li>
 </ul>
 <p><a class="anchor" id="quick-start"></a></p>
-<h1><a class="anchor" id="autotoc_md97"></a>
+<h1><a class="anchor" id="autotoc_md98"></a>
 Quick Start</h1>
 <p>Add this to your <code>CMakeLists.txt</code>. </p><div class="fragment"><div class="line">include(FetchContent)</div>
 <div class="line">FetchContent_Declare(streams4cpp GIT_REPOSITORY https://github.com/aalbatross/streams4cpp.git GIT_TAG v0.2.3)</div>
@@ -139,16 +139,16 @@ Quick Start</h1>
 <div class="line">  std::cout &lt;&lt; sum &lt;&lt; <span class="stringliteral">&quot;\n&quot;</span>;<span class="comment">// 35</span></div>
 <div class="line">}</div>
 <div class="ttc" id="astream_8h_html"><div class="ttname"><a href="stream_8h.html">stream.h</a></div></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream</a></div><div class="ttdoc">A sequence of elements supporting sequential and parallel aggregate operations on bound container.</div><div class="ttdef"><b>Definition</b> stream.h:228</div></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a723c3abc65b11cf0769d9e026aa56b1f"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a723c3abc65b11cf0769d9e026aa56b1f">aalbatross::utils::streams::Stream::filter</a></div><div class="ttdeci">auto filter(Predicate &amp;&amp;predicate)</div><div class="ttdoc">Selects all elements of this stream which satisfy a predicate.</div><div class="ttdef"><b>Definition</b> stream.h:504</div></div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md98"></a>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream</a></div><div class="ttdoc">A sequence of elements supporting sequential and parallel aggregate operations on bound container.</div><div class="ttdef"><b>Definition</b> stream.h:255</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a723c3abc65b11cf0769d9e026aa56b1f"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a723c3abc65b11cf0769d9e026aa56b1f">aalbatross::utils::streams::Stream::filter</a></div><div class="ttdeci">auto filter(Predicate &amp;&amp;predicate)</div><div class="ttdoc">Selects all elements of this stream which satisfy a predicate.</div><div class="ttdef"><b>Definition</b> stream.h:531</div></div>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md99"></a>
 Documentation</h1>
 <p>See <a class="el" href="md_doc_2_user_guide.html">the user guide</a> for all operations with examples.</p>
 <p>Refer <a href="https://aalbatross.github.io/streams4cpp/doc/html/index.html">documentation</a> for detailed API review.</p>
 <p>See <a class="el" href="md_doc_2_comparison.html">the comparison with loops and C++ ranges</a> for when to use streams4cpp, and <a class="el" href="md_doc_2_benchmark.html">the benchmarks</a> for its performance.</p>
-<h1><a class="anchor" id="autotoc_md99"></a>
+<h1><a class="anchor" id="autotoc_md100"></a>
 Illustrative Examples</h1>
-<h2><a class="anchor" id="autotoc_md100"></a>
+<h2><a class="anchor" id="autotoc_md101"></a>
 Word Count in a File</h2>
 <p>Counting frequency of each word in the file. </p><div class="fragment"><div class="line"> ++</div>
 <div class="line">std::ifstream file(<span class="stringliteral">&quot;story.txt&quot;</span>);</div>
@@ -165,7 +165,7 @@ Word Count in a File</h2>
 <div class="line">  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; word: wordCount) {</div>
 <div class="line">    std::cout &lt;&lt; word.first &lt;&lt; <span class="stringliteral">&quot; -&gt; &quot;</span> &lt;&lt; word.second &lt;&lt; std::endl;</div>
 <div class="line">  }</div>
-</div><!-- fragment --> <h2><a class="anchor" id="autotoc_md101"></a>
+</div><!-- fragment --> <h2><a class="anchor" id="autotoc_md102"></a>
 Moving average on stream</h2>
 <p>Calculating moving average from prices in sliding window of 2. </p><div class="fragment"><div class="line"> ++</div>
 <div class="line">std::vector&lt;double&gt; prices{110.0, 213.90, 311.69, 412.23, 512.1, 610.03, 1000.0, 2102.12};</div>
@@ -174,7 +174,7 @@ Moving average on stream</h2>
 <div class="line">                              .sliding(2)</div>
 <div class="line">                              .map([](<span class="keyword">auto</span> window) { <span class="keywordflow">return</span> window.stream().collect(Collectors::averaging()); });</div>
 <div class="line"><span class="keyword">auto</span> movingAverage = movingAverageStream.toVector();</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md102"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md103"></a>
 Using several threads</h2>
 <p>Counting the prime numbers up to 1 million. <code>parallel()</code> is all it takes to use every core. </p><div class="fragment"><div class="line"> ++</div>
 <div class="line">std::vector&lt;int&gt; candidates(1000000);</div>
@@ -189,7 +189,7 @@ Using several threads</h2>
 <div class="line">};</div>
 <div class="line"><span class="keywordtype">size_t</span> primes = streams::Stream&lt;int&gt;(candidates.begin(), candidates.end()).parallel().filter(isPrime).count();</div>
 <div class="line"><span class="comment">// 78498</span></div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md103"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md104"></a>
 Reading CSV file line by line to POD(Plain Old data)</h2>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">struct </span>Employee {</div>
@@ -256,10 +256,10 @@ Reading CSV file line by line to POD(Plain Old data)</h2>
 <div class="line"><span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;employee : employees) {</div>
 <div class="line">  std::cout &lt;&lt; employee &lt;&lt; std::endl;</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1><a class="anchor" id="autotoc_md104"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md105"></a>
 Installation Guide</h1>
 <p>The library is header only. It needs CMake 3.25 and a compiler with C++17, such as GCC 12 or Apple Clang 14.</p>
-<h2><a class="anchor" id="autotoc_md105"></a>
+<h2><a class="anchor" id="autotoc_md106"></a>
 Install It</h2>
 <p>See <a class="el" href="index.html#quick-start">Quick Start</a> for using the library without installing it. To install it instead:</p>
 <div class="fragment"><div class="line">% git clone https://github.com/aalbatross/streams4cpp.git</div>
@@ -270,7 +270,7 @@ Install It</h2>
 <div class="fragment"><div class="line">find_package(streams4cpp 0.2 REQUIRED)</div>
 <div class="line">target_link_libraries(your_target PRIVATE streams4cpp::streams4cpp)</div>
 </div><!-- fragment --><p>Without CMake, copy the folder <code>aalbatross</code> into your include path. On Linux, parallel streams may need <code>-pthread</code>.</p>
-<h2><a class="anchor" id="autotoc_md106"></a>
+<h2><a class="anchor" id="autotoc_md107"></a>
 Build the Tests and Benchmarks</h2>
 <p>This also needs conan 2. doxygen 1.9.6, clang-format and clang-tidy are optional. If you have not used conan before, create its default profile once:</p>
 <div class="fragment"><div class="line">% conan profile detect</div>

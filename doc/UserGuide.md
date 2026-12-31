@@ -716,6 +716,29 @@ its own stream: a stream and its copies share their position in the source.
 Programs using streams may have to be linked with the thread library, for example with `-pthread`. The CMake target
 `streams4cpp` does this.
 
+## Tips for Speed
+- **Build with optimization**, such as `-DCMAKE_BUILD_TYPE=Release`. Without it, streams are many times slower.
+- **Pass lambdas instead of the names of functions.** Compilers often cannot look into a function that is passed by its name,
+  because the stream only gets a pointer to it. With a lambda they can, and may process several elements at once:
+
+```c++
+struct Shapes {
+  static double area(double radius) { return radius * radius * 3; }
+};
+collection::SVector radii{1.0, 2.0, 3.0};
+auto slower = radii.stream().map(Shapes::area).sum();
+auto faster = radii.stream().map([](double radius) { return Shapes::area(radius); }).sum();
+// slower: 42
+// faster: 42
+```
+
+- **End with `count` or `sum` right after a `filter`** if that is all you need. `Stream` then does not store the matches. This
+  is up to 3 times faster for counting, and for sums of integers.
+- **Compile for your own CPU** with `-march=native` if the program only runs on that kind of machine. The compiler can then use its
+  newest vector instructions.
+- **Avoid streams for a few elements in hot code**, as creating a stream allocates memory.
+- See [Parallel Streams](#parallel-streams) for using several threads.
+
 ## Collectors
 Collectors are reductions for common tasks. They can be combined with each other, and work with `Stream` and `UBStream`.
 Some of the examples use these blog posts:
