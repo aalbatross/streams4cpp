@@ -224,9 +224,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a265cbd2ac16a194482ee6ce158e965f1"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a265cbd2ac16a194482ee6ce158e965f1">repeat</a> (size_t times)</td></tr>
 <tr class="memdesc:a265cbd2ac16a194482ee6ce158e965f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the elements of this stream, and then repeats them the given number of times, which requires a source that can be read more than once.  <br /></td></tr>
 <tr class="separator:a265cbd2ac16a194482ee6ce158e965f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a253d63de3df73d1f17e9a9f56b221372"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a253d63de3df73d1f17e9a9f56b221372">sorted</a> (std::function&lt; int(T, T)&gt; comparator)</td></tr>
-<tr class="memdesc:a253d63de3df73d1f17e9a9f56b221372"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a stream consisting of the elements of this stream, sorted according to comparator.  <br /></td></tr>
-<tr class="separator:a253d63de3df73d1f17e9a9f56b221372"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa69bb68ff57f8cd4c999e53cce2324fb"><td class="memTemplParams" colspan="2">template&lt;typename Comparator  = std::less&lt;&gt;&gt; </td></tr>
+<tr class="memitem:aa69bb68ff57f8cd4c999e53cce2324fb"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#aa69bb68ff57f8cd4c999e53cce2324fb">sorted</a> (Comparator comparator=Comparator())</td></tr>
+<tr class="memdesc:aa69bb68ff57f8cd4c999e53cce2324fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a stream consisting of the elements of this stream, sorted according to comparator.  <br /></td></tr>
+<tr class="separator:aa69bb68ff57f8cd4c999e53cce2324fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae2c388e63c8e59b4b11e3529664dde7a"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ae2c388e63c8e59b4b11e3529664dde7a">distinct</a> ()</td></tr>
 <tr class="memdesc:ae2c388e63c8e59b4b11e3529664dde7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a stream consisting of the distinct elements of this stream in ascending order, not in the order of the source. Elements are compared with operator&lt;.  <br /></td></tr>
 <tr class="separator:ae2c388e63c8e59b4b11e3529664dde7a"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1626,13 +1627,15 @@ template&lt;typename Predicate &gt; </div>
 
 </div>
 </div>
-<a id="a253d63de3df73d1f17e9a9f56b221372" name="a253d63de3df73d1f17e9a9f56b221372"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a253d63de3df73d1f17e9a9f56b221372">&#9670;&#160;</a></span>sorted()</h2>
+<a id="aa69bb68ff57f8cd4c999e53cce2324fb" name="aa69bb68ff57f8cd4c999e53cce2324fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa69bb68ff57f8cd4c999e53cce2324fb">&#9670;&#160;</a></span>sorted()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;typename T , typename S , typename Stage &gt; </div>
+<div class="memtemplate">
+template&lt;typename Comparator  = std::less&lt;&gt;&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -1640,8 +1643,8 @@ template&lt;typename T , typename S , typename Stage &gt; </div>
         <tr>
           <td class="memname"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream</a>&lt; T, S &gt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream</a>&lt; T, S, Stage &gt;::sorted </td>
           <td>(</td>
-          <td class="paramtype">std::function&lt; int(T, T)&gt;&#160;</td>
-          <td class="paramname"><em>comparator</em></td><td>)</td>
+          <td class="paramtype">Comparator&#160;</td>
+          <td class="paramname"><em>comparator</em> = <code>Comparator()</code></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1655,7 +1658,7 @@ template&lt;typename T , typename S , typename Stage &gt; </div>
 <p>Returns a stream consisting of the elements of this stream, sorted according to comparator. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">comparator</td><td>stateless Comparator to be used to compare stream elements </td></tr>
+    <tr><td class="paramname">comparator</td><td>stateless function telling whether the first of two elements comes first. Without it, elements are sorted in ascending order with operator&lt;. </td></tr>
   </table>
   </dd>
 </dl>

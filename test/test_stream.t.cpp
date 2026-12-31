@@ -47,6 +47,9 @@ TEST(StreamTestFixture, ReturnSortedStream) {
   Stream<int> stream(data.begin(), data.end());
   EXPECT_THAT(stream.sorted(std::greater<>()).toVector(), ::testing::ElementsAre(123, 121, 59, 41, 12));
   EXPECT_THAT(stream.sorted(std::less<>()).toVector(), ::testing::ElementsAre(12, 41, 59, 121, 123));
+  EXPECT_THAT(stream.sorted().toVector(), ::testing::ElementsAre(12, 41, 59, 121, 123));
+  const std::function<int(int, int)> byLastDigit = [](int left, int right) { return left % 10 < right % 10 ? 1 : 0; };
+  EXPECT_THAT(stream.filter([](int x) { return x != 41; }).sorted(byLastDigit).toVector(), ::testing::ElementsAre(121, 12, 123, 59));
 }
 
 TEST(StreamTestFixture, ReturnDistinctStream) {

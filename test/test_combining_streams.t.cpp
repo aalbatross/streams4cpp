@@ -1,4 +1,5 @@
 #include <aalbatross/utils/streams/collectors.h>
+#include <aalbatross/utils/streams/processor.h>
 #include <aalbatross/utils/streams/stream.h>
 #include <aalbatross/utils/streams/ub_stream.h>
 
@@ -289,6 +290,10 @@ TEST(CombiningStreams, Buffer) {
   expectTwice(stream.limit(0).buffer(2), IsEmpty());
   EXPECT_THROW(stream.buffer(0), std::invalid_argument);
   EXPECT_THROW(stream.buffer(2, 0), std::invalid_argument);
+  EXPECT_THROW(stream.sliding(0), std::invalid_argument);
+  EXPECT_THROW(stream.fixed(0), std::invalid_argument);
+  EXPECT_THROW(streams::SlidingWindowProcessor<int>(0), std::invalid_argument);
+  EXPECT_THROW(streams::FixedWindowProcessor<int>(0), std::invalid_argument);
 
   auto source = std::make_shared<CountingSource>();
   auto endless = UBStream<int>{std::shared_ptr<iterators::Iterator<int>>(source)};

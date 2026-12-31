@@ -361,15 +361,16 @@ auto output = data.stream().distinct().toVector();
 ```
 
 ### Sorted
-Sorts the elements with a function telling whether the first of two elements comes first. Only for `Stream`.
+Sorts the elements in ascending order, which requires `operator<`, or with a function telling whether the first of two
+elements comes first. Only for `Stream`.
 
 ```c++
 collection::SVector data{121, 12, 123, 41, 59};
+auto ascending = data.stream().sorted().toVector();
 auto descending = data.stream().sorted(std::greater<>()).toVector();
-auto ascending = data.stream().sorted(std::less<>()).toVector();
 auto byLastDigit = data.stream().sorted([](int a, int b) { return a % 10 < b % 10; }).toVector();
-// descending: {123, 121, 59, 41, 12}
 // ascending: {12, 41, 59, 121, 123}
+// descending: {123, 121, 59, 41, 12}
 ```
 Elements that compare as equal, such as 121 and 41 by their last digit, may end up in any order.
 

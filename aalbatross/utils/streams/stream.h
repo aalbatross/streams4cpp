@@ -908,12 +908,13 @@ struct Stream {
   auto repeat(size_t times) { return repeated(times); }
 
   /**
-   * \fn Stream<T, S> sorted(std::function<int(T, T)> comparator)
+   * \fn Stream<T, S> sorted(Comparator comparator)
    * \brief Returns a stream consisting of the elements of this stream, sorted according to comparator.
-   * @param comparator  stateless Comparator to be used to compare stream elements
+   * @param comparator stateless function telling whether the first of two elements comes first. Without it, elements are sorted in ascending order with operator<.
    * @return new stream
    */
-  auto sorted(std::function<int(T, T)> comparator) {
+  template<typename Comparator = std::less<>>
+  auto sorted(Comparator comparator = Comparator()) {
     return with<T>(false, [*this, comparator = std::move(comparator)](iterators::Iterator<S> &source, const auto &sink, const Workers &workers) {
       auto elements = elementsOf(source, workers);
       std::sort(elements.begin(), elements.end(), comparator);
