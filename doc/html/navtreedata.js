@@ -161,7 +161,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"md_doc_2_user_guide.html#autotoc_md86",
+"md_doc_2_user_guide.html#autotoc_md85",
 "structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a4bc160a011c0cf0b868527e16b647535",
 "structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad5ba8e38d7e64ada1ed999447cc5887f"
 ];

@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: GCC 13, os: ubuntu-26.04, cc: gcc-13, cxx: g++-13, type: Release, benchmarks: 'ON'}
+          - {name: GCC 14, os: ubuntu-26.04, cc: gcc-14, cxx: g++-14, type: Release, benchmarks: 'ON'}
+          - {name: Clang 21, os: ubuntu-26.04, cc: clang-21, cxx: clang++-21, type: Release, benchmarks: 'ON'}
+          - {name: Apple Clang, os: macos-15, cc: clang, cxx: clang++, type: Release, benchmarks: 'ON'}
+          # GCC needs minutes and may crash on the longest chains with debug information and this sanitizer
+          - {name: Address and undefined behavior sanitizer, os: ubuntu-26.04, cc: clang-21, cxx: clang++-21, type: Debug, benchmarks: 'OFF',
+             flags: '-O1 -fsanitize=address,undefined -fno-sanitize-recover=all'}
+          - {name: Thread sanitizer, os: ubuntu-26.04, cc: clang-21, cxx: clang++-21, type: Debug, benchmarks: 'OFF',
+             flags: '-O1 -fsanitize=thread'}
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install conan
+        run: |
+          pipx install conan
+          conan profile detect
+      - name: Configure
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.type }} -DCMAKE_CXX_FLAGS="${{ matrix.flags }}"
+          -DSTREAMS4CPP_BUILD_BENCHMARKS=${{ matrix.benchmarks }} -DBUILD_DOC=OFF
+          -DCLANG_FORMAT_EXE=OFF -DCLANG_TIDY_EXE=OFF
+      - name: Build
+        run: cmake --build build -j 4
+      - name: Allow the thread sanitizer to map its memory
+        if: runner.os == 'Linux'
+        run: sudo sysctl vm.mmap_rnd_bits=28
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+
+  package:
+    name: Use the library in ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: another project on Linux, os: ubuntu-26.04}
+          - {name: another project on macOS, os: macos-15}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the library without conan
+        run: |
+          cmake -S . -B build -DSTREAMS4CPP_BUILD_TESTS=OFF -DSTREAMS4CPP_BUILD_BENCHMARKS=OFF -DBUILD_DOC=OFF
+          cmake --install build --prefix "$PWD/installed"
+      - name: Use the installed library
+        run: |
+          cmake -S test/package -B build-installed -DCMAKE_PREFIX_PATH="$PWD/installed"
+          cmake --build build-installed -j 4
+          ctest --test-dir build-installed --output-on-failure --no-tests=error
+      - name: Use the sources
+        run: |
+          cmake -S test/package -B build-sources -DSTREAMS4CPP_SOURCE_DIR="$PWD"
+          cmake --build build-sources -j 4
+          ctest --test-dir build-sources --output-on-failure --no-tests=error

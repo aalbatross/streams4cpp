@@ -18,9 +18,6 @@ namespace utils {
  * \ingroup aalbatross::utils::iterators
  */
 namespace iterators {
-struct Iterator;
-struct ListIterator;
-struct ListIteratorView;
 }// namespace iterators
 
 /**
@@ -40,10 +37,6 @@ struct ListIteratorView;
  * \ingroup aalbatross::utils::streams
  */
 namespace streams {
-struct UBStream;
-struct Stream;
-struct Collectors;
-class Collector;
 }// namespace streams
 
 /**
@@ -51,14 +44,6 @@ class Collector;
  * \ingroup aalbatross::utils::collection
  */
 namespace collection {
-struct SCollection;
-struct SDeque;
-struct SList;
-struct SVector;
-struct SMap;
-struct SSet;
-struct SUSet;
-struct SUMap;
 }// namespace collection
 
 }// namespace utils

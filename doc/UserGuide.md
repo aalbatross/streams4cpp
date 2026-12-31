@@ -59,6 +59,8 @@ auto total = streams::Stream<int>(std::begin(array), std::end(array)).sum();
 ```
 A stream refers to its source and does not copy it. The container must exist as long as the stream is used.
 
+The elements of a source have to be copyable, so a container of `std::unique_ptr` cannot be a source.
+
 ### From streamable collections
 `SVector`, `SList`, `SDeque`, `SSet`, `SUSet`, `SMap` and `SUMap` in the namespace `collection` are the standard
 containers with an additional function `stream()`:
@@ -119,6 +121,10 @@ If the operations change the type of the elements, name both types: `Stream<std:
 a source of integers. For `UBStream`, these are the type of the elements, the type before the last operation and the type of the
 source, such as `UBStream<std::string, int, int>`. The simple type costs a few function calls per chunk of a `Stream`, and one or
 two per element of a `UBStream`.
+
+GCC needs much longer for long chains in debug builds (`-g`): about 4 seconds for 8 operations of a `Stream`, but 44 seconds for
+12. Storing the first half with a named type, such as `Stream<int>`, brings that down to about 2 seconds. Clang and builds without
+debug information are not affected.
 
 ### Keeping a copy with view
 A view has its own copy of the source, so it can be used after the source has changed or is gone:
@@ -466,6 +472,14 @@ auto sum = data.stream().sum();
 auto count = data.stream().filter([](int element) { return element > 4; }).count();
 // sum: 36
 // count: 3
+```
+The sum has the type of the elements, so a sum of many or large `int` values can overflow. Use `Collectors::summingLong`
+for those:
+
+```c++
+collection::SVector large{2000000000, 2000000000, 2000000000};
+auto total = large.stream().collect(Collectors::summingLong([](int element) { return element; }));
+// total: 6000000000
 ```
 
 ### Min and Max

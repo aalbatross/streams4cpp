@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.2.2</span>
+   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.2.3</span>
    </div>
    <div id="projectbrief">Functional streaming in C++.</div>
   </td>
@@ -100,40 +100,17 @@ $(document).ready(function(){initNavTree('utils_8h_source.html',''); initResizab
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span>utils {</div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">namespace </span>iterators {</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">struct </span>Iterator;</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">struct </span><a class="code hl_function" href="namespaceaalbatross_1_1utils_1_1iterators.html#abfa9319d1c3e792371d9444758ba38a1">ListIterator</a>;</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="keyword">struct </span><a class="code hl_function" href="namespaceaalbatross_1_1utils_1_1iterators.html#a73bec1bdacaf6324d8a52a3c09c8e86c">ListIteratorView</a>;</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>}<span class="comment">// namespace iterators</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="keyword">namespace </span>streams {</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="keyword">struct </span>UBStream;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="keyword">struct </span>Stream;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="keyword">struct </span>Collectors;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="keyword">class </span><a class="code hl_function" href="namespaceaalbatross_1_1utils_1_1streams.html#a40b0fd2643891936669db455b5752033">Collector</a>;</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>}<span class="comment">// namespace streams</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>}<span class="comment">// namespace iterators</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="keyword">namespace </span>streams {</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>}<span class="comment">// namespace streams</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="keyword">namespace </span>collection {</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>}<span class="comment">// namespace collection</span></div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="keyword">namespace </span>collection {</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="keyword">struct </span>SCollection;</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="keyword">struct </span><a class="code hl_function" href="namespaceaalbatross_1_1utils_1_1collection.html#aa71afecffe5e799efb33a6e60e3aa536">SDeque</a>;</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="keyword">struct </span><a class="code hl_function" href="namespaceaalbatross_1_1utils_1_1collection.html#a09654720532cc0253827bbb6efe605c5">SList</a>;</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="keyword">struct </span><a class="code hl_function" href="namespaceaalbatross_1_1utils_1_1collection.html#a435566f45e8579f01e381576a5452be7">SVector</a>;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="keyword">struct </span><a class="code hl_function" href="namespaceaalbatross_1_1utils_1_1collection.html#a92b669f317702e1e804b3ffce37a77f5">SMap</a>;</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="keyword">struct </span>SSet;</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="keyword">struct </span>SUSet;</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="keyword">struct </span><a class="code hl_function" href="namespaceaalbatross_1_1utils_1_1collection.html#a51e5b80402b3fdd90e5fbe2a322d2696">SUMap</a>;</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>}<span class="comment">// namespace collection</span></div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>}<span class="comment">// namespace utils</span></div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>}<span class="comment">// namespace aalbatross</span></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="preprocessor">#endif</span><span class="comment">//INCLUDED_STREAMS4CPP_UTILS_H_</span></div>
-<div class="ttc" id="anamespaceaalbatross_1_1utils_1_1collection_html_a09654720532cc0253827bbb6efe605c5"><div class="ttname"><a href="namespaceaalbatross_1_1utils_1_1collection.html#a09654720532cc0253827bbb6efe605c5">aalbatross::utils::collection::SList</a></div><div class="ttdeci">SList(std::initializer_list&lt; S &gt; init, const Allocator &amp;alloc=Allocator()) -&gt; SList&lt; S, Allocator &gt;</div></div>
-<div class="ttc" id="anamespaceaalbatross_1_1utils_1_1collection_html_a435566f45e8579f01e381576a5452be7"><div class="ttname"><a href="namespaceaalbatross_1_1utils_1_1collection.html#a435566f45e8579f01e381576a5452be7">aalbatross::utils::collection::SVector</a></div><div class="ttdeci">SVector(std::initializer_list&lt; S &gt; init, const Allocator &amp;alloc=Allocator()) -&gt; SVector&lt; S, Allocator &gt;</div></div>
-<div class="ttc" id="anamespaceaalbatross_1_1utils_1_1collection_html_a51e5b80402b3fdd90e5fbe2a322d2696"><div class="ttname"><a href="namespaceaalbatross_1_1utils_1_1collection.html#a51e5b80402b3fdd90e5fbe2a322d2696">aalbatross::utils::collection::SUMap</a></div><div class="ttdeci">SUMap(std::initializer_list&lt; std::pair&lt; Key, T &gt; &gt;, size_t bucket_count, const Hash &amp;hash, const KeyEqual &amp;equal, const Allocator &amp;alloc) -&gt; SUMap&lt; Key, T, Hash, KeyEqual, Allocator &gt;</div></div>
-<div class="ttc" id="anamespaceaalbatross_1_1utils_1_1collection_html_a92b669f317702e1e804b3ffce37a77f5"><div class="ttname"><a href="namespaceaalbatross_1_1utils_1_1collection.html#a92b669f317702e1e804b3ffce37a77f5">aalbatross::utils::collection::SMap</a></div><div class="ttdeci">SMap(std::initializer_list&lt; std::pair&lt; Key, T &gt; &gt;, const Compare &amp;comp, const Allocator &amp;alloc) -&gt; SMap&lt; Key, T, Compare, Allocator &gt;</div></div>
-<div class="ttc" id="anamespaceaalbatross_1_1utils_1_1collection_html_aa71afecffe5e799efb33a6e60e3aa536"><div class="ttname"><a href="namespaceaalbatross_1_1utils_1_1collection.html#aa71afecffe5e799efb33a6e60e3aa536">aalbatross::utils::collection::SDeque</a></div><div class="ttdeci">SDeque(std::initializer_list&lt; S &gt; init, const Allocator &amp;alloc=Allocator()) -&gt; SDeque&lt; S, Allocator &gt;</div></div>
-<div class="ttc" id="anamespaceaalbatross_1_1utils_1_1iterators_html_a73bec1bdacaf6324d8a52a3c09c8e86c"><div class="ttname"><a href="namespaceaalbatross_1_1utils_1_1iterators.html#a73bec1bdacaf6324d8a52a3c09c8e86c">aalbatross::utils::iterators::ListIteratorView</a></div><div class="ttdeci">ListIteratorView(Container &amp;) -&gt; ListIteratorView&lt; Container, T &gt;</div></div>
-<div class="ttc" id="anamespaceaalbatross_1_1utils_1_1iterators_html_abfa9319d1c3e792371d9444758ba38a1"><div class="ttname"><a href="namespaceaalbatross_1_1utils_1_1iterators.html#abfa9319d1c3e792371d9444758ba38a1">aalbatross::utils::iterators::ListIterator</a></div><div class="ttdeci">ListIterator(Iter &amp;&amp;, Iter &amp;&amp;) -&gt; ListIterator&lt; Iter, T &gt;</div></div>
-<div class="ttc" id="anamespaceaalbatross_1_1utils_1_1streams_html_a40b0fd2643891936669db455b5752033"><div class="ttname"><a href="namespaceaalbatross_1_1utils_1_1streams.html#a40b0fd2643891936669db455b5752033">aalbatross::utils::streams::Collector</a></div><div class="ttdeci">Collector(Supplier, Accumulator, Finisher, Combiner) -&gt; Collector&lt; Supplier, CombiningAccumulator&lt; Accumulator, Combiner &gt;, Finisher &gt;</div></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>}<span class="comment">// namespace utils</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>}<span class="comment">// namespace aalbatross</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="preprocessor">#endif</span><span class="comment">//INCLUDED_STREAMS4CPP_UTILS_H_</span></div>
 <div class="ttc" id="anamespaceaalbatross_html"><div class="ttname"><a href="namespaceaalbatross.html">aalbatross</a></div><div class="ttdef"><b>Definition</b> streamablecollection.h:7</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

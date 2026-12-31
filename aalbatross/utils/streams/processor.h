@@ -1,7 +1,7 @@
 #ifndef INCLUDED_STREAMS4CPP_PROCESSOR_H_
 #define INCLUDED_STREAMS4CPP_PROCESSOR_H_
 
-#include "collection/streamabledeque.h"
+#include "aalbatross/utils/collection/streamabledeque.h"
 
 #include <any>
 #include <iostream>

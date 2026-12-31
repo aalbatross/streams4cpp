@@ -1131,7 +1131,8 @@ struct UBStream {
 
   /**
    * \fn T sum()
-   * \brief Sum of all the elements in this stream. This only returns if the stream ends.
+   * \brief Sum of all the elements in this stream. This only returns if the stream ends. The sum has the type of the
+   * elements, so a sum of many or large integers can overflow. Collectors::summingLong adds them up as a wider type.
    * @return sum, or T{} if the stream is empty
    */
   T sum() {
