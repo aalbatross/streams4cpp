@@ -166,9 +166,10 @@ In Short</h1>
 </table>
 <h1><a class="anchor" id="autotoc_md11"></a>
 Benchmarks</h1>
-<p>CPU time, as the median of 5 runs, on an Apple M4 Pro with Apple clang 21 and a Release build. The fastest versions (within 5%) are in bold. The source is <a href="https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_comparison.b.cpp">benchmark_comparison.b.cpp</a>. Other compilers and standard libraries can rank these differently.</p>
+<p>CPU time, as the median of 5 runs, on an Apple M4 Pro with Apple clang 21 and a Release build (<code>-O3</code>). The fastest versions (within 5%) are in bold. The source is <a href="https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_comparison.b.cpp">benchmark_comparison.b.cpp</a>. Other compilers and standard libraries can rank these differently.</p>
 <h2><a class="anchor" id="autotoc_md12"></a>
 1 Million Elements, in Milliseconds</h2>
+<p>The numbers are in random order, see <a class="el" href="md_doc_2_comparison.html#data-in-order-and-shuffled">below</a> for the same with numbers in order.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop   </th><th class="markdownTableHeadRight">C++20 ranges   </th><th class="markdownTableHeadRight">streams4cpp    </th></tr>
@@ -196,7 +197,37 @@ Benchmarks</h1>
 <li><b>streams4cpp wins grouping by many keys</b> because it accumulates in a more compact hash table than <code>std::unordered_map</code>. The loop is the straightforward version, and reserving space or using another hash table would speed it up.</li>
 <li>**<code>UBStream</code> handles one element at a time**, as it is meant for sources without an end. For data in memory, a loop is faster.</li>
 </ul>
+<p><a class="anchor" id="data-in-order-and-shuffled"></a></p>
 <h2><a class="anchor" id="autotoc_md13"></a>
+1 Million Elements in Order, in Milliseconds</h2>
+<p>The same tasks with numbers in order instead of shuffled, measured in a separate run. The comparison of <a class="el" href="md_doc_2_comparison.html#sequential-and-parallel">sequential and parallel</a> versions uses numbers in order too, all other vectors are shuffled.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop   </th><th class="markdownTableHeadRight">C++20 ranges   </th><th class="markdownTableHeadRight">streams4cpp    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>0.21</b>   </td><td class="markdownTableBodyRight">0.27   </td><td class="markdownTableBodyRight">0.45    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight">0.67   </td><td class="markdownTableBodyRight"><b>0.47</b>   </td><td class="markdownTableBodyRight"><b>0.48</b>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>filter</code>, count   </td><td class="markdownTableBodyRight"><b>0.09</b>   </td><td class="markdownTableBodyRight"><b>0.09</b>   </td><td class="markdownTableBodyRight">0.24    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Largest element   </td><td class="markdownTableBodyRight"><b>0.12</b>   </td><td class="markdownTableBodyRight"><b>0.11</b>   </td><td class="markdownTableBodyRight"><b>0.12</b>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Convert to string, <code>filter</code>, join   </td><td class="markdownTableBodyRight"><b>7.49</b>   </td><td class="markdownTableBodyRight">11.91   </td><td class="markdownTableBodyRight">9.59    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Average per key, 10 keys   </td><td class="markdownTableBodyRight">1.79   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>1.43</b>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Average per key, 1M unique keys   </td><td class="markdownTableBodyRight">33.44   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>19.49</b>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Sum of every 10 neighbours (<code>UBStream</code>)   </td><td class="markdownTableBodyRight"><b>1.95</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">5.01   </td></tr>
+</table>
+<ul>
+<li><b>Ranges are 3 to 9 times faster in the first two tasks than with shuffled data.</b> They then beat streams4cpp in the first one, and are about as fast in the second. They branch for every element, and the CPU can only predict the branch if the matches follow a pattern.</li>
+<li><b>streams4cpp takes almost the same time for both in these tasks.</b> Its filter for numbers writes every element and only moves on after a match, so there is no branch to predict.</li>
+<li><b>Grouping by many keys is faster for keys in order</b>, as neighbouring keys are close to each other in memory. The loop gains most, but streams4cpp stays ahead.</li>
+<li>The other tasks hardly depend on the order.</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md14"></a>
 Limiting, Combining and Grouping 1 Million Elements, in Milliseconds</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -232,7 +263,7 @@ Limiting, Combining and Grouping 1 Million Elements, in Milliseconds</h2>
 <li><code>range</code> is faster than <code>std::views::iota</code> on the Mac, and slower on the Xeon.</li>
 <li>The loop for <code>takeWhile</code> varies between 0.25 and 0.45 ms, depending on what else is in the same program. Do not read too much into small differences.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md14"></a>
+<h2><a class="anchor" id="autotoc_md15"></a>
 10 Elements, in Nanoseconds</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -243,10 +274,10 @@ Limiting, Combining and Grouping 1 Million Elements, in Milliseconds</h2>
 <td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight"><b>46</b>   </td><td class="markdownTableBodyRight">53   </td><td class="markdownTableBodyRight">57   </td></tr>
 </table>
 <p>Building a stream allocates memory, which costs more than processing a few elements. Avoid creating streams for tiny inputs in hot code.</p>
-<h2><a class="anchor" id="autotoc_md15"></a>
+<h2><a class="anchor" id="autotoc_md16"></a>
 On Linux With GCC</h2>
 <p>An Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 3 runs. Most conclusions are the same. The exceptions are joining strings, where streams4cpp is slower than the ranges instead of faster, and <code>scan</code>.</p>
-<p>1 million elements, in milliseconds:</p>
+<p>1 million elements in random order, in milliseconds:</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop   </th><th class="markdownTableHeadRight">C++20 ranges   </th><th class="markdownTableHeadRight">streams4cpp    </th></tr>
@@ -266,6 +297,27 @@ On Linux With GCC</h2>
 <td class="markdownTableBodyNone">Average per key, 1M unique keys   </td><td class="markdownTableBodyRight">429.85   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>127.96</b>    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Sum of every 10 neighbours (<code>UBStream</code>)   </td><td class="markdownTableBodyRight"><b>3.12</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">10.71   </td></tr>
+</table>
+<p>1 million elements in order, in milliseconds:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop   </th><th class="markdownTableHeadRight">C++20 ranges   </th><th class="markdownTableHeadRight">streams4cpp    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight">1.24   </td><td class="markdownTableBodyRight"><b>0.92</b>   </td><td class="markdownTableBodyRight">1.34    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight"><b>1.17</b>   </td><td class="markdownTableBodyRight">1.76   </td><td class="markdownTableBodyRight">1.62    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>filter</code>, count   </td><td class="markdownTableBodyRight"><b>0.53</b>   </td><td class="markdownTableBodyRight"><b>0.51</b>   </td><td class="markdownTableBodyRight">0.94    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Largest element   </td><td class="markdownTableBodyRight"><b>0.63</b>   </td><td class="markdownTableBodyRight"><b>0.63</b>   </td><td class="markdownTableBodyRight"><b>0.64</b>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Convert to string, <code>filter</code>, join   </td><td class="markdownTableBodyRight"><b>13.87</b>   </td><td class="markdownTableBodyRight">21.92   </td><td class="markdownTableBodyRight">24.68    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Average per key, 10 keys   </td><td class="markdownTableBodyRight">9.10   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>4.32</b>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Average per key, 1M unique keys   </td><td class="markdownTableBodyRight">151.19   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>107.85</b>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Sum of every 10 neighbours (<code>UBStream</code>)   </td><td class="markdownTableBodyRight"><b>3.14</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">10.90   </td></tr>
 </table>
 <p>Limiting, combining and grouping 1 million elements, in milliseconds:</p>
 <table class="markdownTable">
@@ -304,7 +356,7 @@ On Linux With GCC</h2>
 <td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight"><b>69</b>   </td><td class="markdownTableBodyRight">77   </td><td class="markdownTableBodyRight">87   </td></tr>
 </table>
 <p><a class="anchor" id="sequential-and-parallel"></a></p>
-<h2><a class="anchor" id="autotoc_md16"></a>
+<h2><a class="anchor" id="autotoc_md17"></a>
 Sequential and Parallel</h2>
 <p>Elapsed time instead of CPU time, on the same machines. Loops and ranges use the function <code>onThreads</code> from above. For 1 million elements, the slow function takes 5 to 13 milliseconds on the Mac and 70 on the Xeon. The fastest sequential and the fastest parallel versions are in bold. The source is <a href="https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_comparison_parallel.b.cpp">benchmark_comparison_parallel.b.cpp</a>.</p>
 <p>1 million elements on the Mac, in milliseconds:</p>
@@ -381,7 +433,7 @@ Sequential and Parallel</h2>
 <li>The Xeon is shared with others. Its times with 8 threads can differ by a factor of two between runs.</li>
 </ul>
 <p><a class="anchor" id="what-ranges-offer"></a></p>
-<h1><a class="anchor" id="autotoc_md17"></a>
+<h1><a class="anchor" id="autotoc_md18"></a>
 What Ranges Offer</h1>
 <p>Which standard has a view for the operations of streams4cpp:</p>
 <table class="markdownTable">
@@ -417,9 +469,9 @@ What Ranges Offer</h1>
 <td class="markdownTableBodyNone"><code>groupingBy</code>, <code>partitioningBy</code>   </td><td class="markdownTableBodyNone">None   </td><td class="markdownTableBodyNone">n/a   </td><td class="markdownTableBodyNone">n/a   </td></tr>
 </table>
 <p>streams4cpp has all of them with C++17.</p>
-<h1><a class="anchor" id="autotoc_md18"></a>
+<h1><a class="anchor" id="autotoc_md19"></a>
 Correctness</h1>
-<h2><a class="anchor" id="autotoc_md19"></a>
+<h2><a class="anchor" id="autotoc_md20"></a>
 Pitfalls of Each Style</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -450,7 +502,7 @@ Pitfalls of Each Style</h2>
 <div class="line">  std::vector&lt;int&gt; data{1, 2, 3};</div>
 <div class="line">  <span class="keywordflow">return</span> Stream&lt;int&gt;(data.begin(), data.end()).map(triple);<span class="comment">// refers to data, which is destroyed here</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md20"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md21"></a>
 Several Threads</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -465,7 +517,7 @@ Several Threads</h2>
 <td class="markdownTableBodyNone">Your functions   </td><td class="markdownTableBodyNone">Must not modify shared data without synchronization   </td><td class="markdownTableBodyNone">The same   </td><td class="markdownTableBodyNone">The same, except for <code>forEach</code>, which runs on the calling thread   </td></tr>
 </table>
 <p>See <a class="el" href="md_doc_2_comparison.html#sequential-and-parallel">Sequential and Parallel</a> for timings, and <a class="el" href="md_doc_2_benchmark.html">the benchmarks</a> for the speedup of more operations.</p>
-<h1><a class="anchor" id="autotoc_md21"></a>
+<h1><a class="anchor" id="autotoc_md22"></a>
 Pros and Cons</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -477,7 +529,7 @@ Pros and Cons</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">streams4cpp   </td><td class="markdownTableBodyNone">Works with C++17, collectors for grouping, partitioning and joining, windows, combining streams, several threads with <code>parallel()</code>, a stream can be run repeatedly, every chain converts to a simple type to return or store   </td><td class="markdownTableBodyNone">Extra dependency, setup cost per stream, every chain has its own type unless you name a simple one, operations of <code>Stream</code> write to a buffer in between, <code>Stream</code> is not suited to interactive sources, holds iterators to the source   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md22"></a>
+<h1><a class="anchor" id="autotoc_md23"></a>
 Running the Comparison</h1>
 <div class="fragment"><div class="line">% cmake --build release/. --target streams4cpp.compare.b</div>
 <div class="line">% ./release/benchmark/streams4cpp.compare.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true</div>

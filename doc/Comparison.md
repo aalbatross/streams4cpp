@@ -78,11 +78,12 @@ size_t sum = Stream<size_t>(data.begin(), data.end()).parallel(8).map(triple).fi
 | streams4cpp | You need several threads without writing them yourself, grouping, partitioning, joining, windows or running results, are limited to C++17, or want pipelines with a simple type |
 
 ## Benchmarks
-CPU time, as the median of 5 runs, on an Apple M4 Pro with Apple clang 21 and a Release build. The fastest versions
+CPU time, as the median of 5 runs, on an Apple M4 Pro with Apple clang 21 and a Release build (`-O3`). The fastest versions
 (within 5%) are in bold. The source is [benchmark_comparison.b.cpp](https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_comparison.b.cpp). Other
 compilers and standard libraries can rank these differently.
 
 ### 1 Million Elements, in Milliseconds
+The numbers are in random order, see [below](#data-in-order-and-shuffled) for the same with numbers in order.
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
@@ -107,6 +108,32 @@ C++20 ranges have no counterpart for grouping and sliding windows, so those have
   speed it up.
 - **`UBStream` handles one element at a time**, as it is meant for sources without an end. For data in memory, a loop
   is faster.
+
+<a name="data-in-order-and-shuffled"></a>
+
+### 1 Million Elements in Order, in Milliseconds
+The same tasks with numbers in order instead of shuffled, measured in a separate run. The comparison of
+[sequential and parallel](#sequential-and-parallel) versions uses numbers in order too, all other vectors are shuffled.
+
+| Task | `for` loop | C++20 ranges | streams4cpp |
+|---|---:|---:|---:|
+| `map`, `filter`, `map`, sum | **0.21** | 0.27 | 0.45 |
+| `map`, `filter`, collect into a vector | 0.67 | **0.47** | **0.48** |
+| `filter`, count | **0.09** | **0.09** | 0.24 |
+| Largest element | **0.12** | **0.11** | **0.12** |
+| Convert to string, `filter`, join | **7.49** | 11.91 | 9.59 |
+| Average per key, 10 keys | 1.79 | n/a | **1.43** |
+| Average per key, 1M unique keys | 33.44 | n/a | **19.49** |
+| Sum of every 10 neighbours (`UBStream`) | **1.95** | n/a | 5.01 |
+
+- **Ranges are 3 to 9 times faster in the first two tasks than with shuffled data.** They then beat streams4cpp in the first one,
+  and are about as fast in the second. They branch for every element, and the CPU can only predict the branch if the matches follow
+  a pattern.
+- **streams4cpp takes almost the same time for both in these tasks.** Its filter for numbers writes every element and only moves
+  on after a match, so there is no branch to predict.
+- **Grouping by many keys is faster for keys in order**, as neighbouring keys are close to each other in memory. The loop gains
+  most, but streams4cpp stays ahead.
+- The other tasks hardly depend on the order.
 
 ### Limiting, Combining and Grouping 1 Million Elements, in Milliseconds
 
@@ -151,7 +178,7 @@ tiny inputs in hot code.
 An Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 3 runs. Most conclusions are the same.
 The exceptions are joining strings, where streams4cpp is slower than the ranges instead of faster, and `scan`.
 
-1 million elements, in milliseconds:
+1 million elements in random order, in milliseconds:
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
@@ -163,6 +190,19 @@ The exceptions are joining strings, where streams4cpp is slower than the ranges 
 | Average per key, 10 keys | 9.22 | n/a | **4.57** |
 | Average per key, 1M unique keys | 429.85 | n/a | **127.96** |
 | Sum of every 10 neighbours (`UBStream`) | **3.12** | n/a | 10.71 |
+
+1 million elements in order, in milliseconds:
+
+| Task | `for` loop | C++20 ranges | streams4cpp |
+|---|---:|---:|---:|
+| `map`, `filter`, `map`, sum | 1.24 | **0.92** | 1.34 |
+| `map`, `filter`, collect into a vector | **1.17** | 1.76 | 1.62 |
+| `filter`, count | **0.53** | **0.51** | 0.94 |
+| Largest element | **0.63** | **0.63** | **0.64** |
+| Convert to string, `filter`, join | **13.87** | 21.92 | 24.68 |
+| Average per key, 10 keys | 9.10 | n/a | **4.32** |
+| Average per key, 1M unique keys | 151.19 | n/a | **107.85** |
+| Sum of every 10 neighbours (`UBStream`) | **3.14** | n/a | 10.90 |
 
 Limiting, combining and grouping 1 million elements, in milliseconds:
 
