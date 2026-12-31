@@ -145,9 +145,9 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a308b9498e0d06d2a8f0ecbf9306361b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae7d4c06a517525d031efe1f4614a364e"><td class="memItemLeft" align="right" valign="top">virtual std::unique_ptr&lt; <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">Iterator</a>&lt; T &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#ae7d4c06a517525d031efe1f4614a364e">restarted</a> () const</td></tr>
 <tr class="separator:ae7d4c06a517525d031efe1f4614a364e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aeb2502856689e439595b564f1d4f5e75"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#aeb2502856689e439595b564f1d4f5e75">forEachRemaining</a> (std::function&lt; void(T)&gt; consumer)</td></tr>
-<tr class="memdesc:aeb2502856689e439595b564f1d4f5e75"><td class="mdescLeft">&#160;</td><td class="mdescRight">iterate over each remaining element and apply consumer on them.  <br /></td></tr>
-<tr class="separator:aeb2502856689e439595b564f1d4f5e75"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a237cec8f6a4012cbad1f235bb71e233f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a237cec8f6a4012cbad1f235bb71e233f">forEachRemaining</a> (const std::function&lt; void(T)&gt; &amp;consumer)</td></tr>
+<tr class="memdesc:a237cec8f6a4012cbad1f235bb71e233f"><td class="mdescLeft">&#160;</td><td class="mdescRight">iterate over each remaining element and apply consumer on them.  <br /></td></tr>
+<tr class="separator:a237cec8f6a4012cbad1f235bb71e233f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T&gt;<br />
@@ -187,8 +187,8 @@ template&lt;typename T &gt; </div>
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
-<a id="aeb2502856689e439595b564f1d4f5e75" name="aeb2502856689e439595b564f1d4f5e75"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeb2502856689e439595b564f1d4f5e75">&#9670;&#160;</a></span>forEachRemaining()</h2>
+<a id="a237cec8f6a4012cbad1f235bb71e233f" name="a237cec8f6a4012cbad1f235bb71e233f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a237cec8f6a4012cbad1f235bb71e233f">&#9670;&#160;</a></span>forEachRemaining()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -201,7 +201,7 @@ template&lt;typename T &gt; </div>
         <tr>
           <td class="memname">void <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">aalbatross::utils::iterators::Iterator</a>&lt; T &gt;::forEachRemaining </td>
           <td>(</td>
-          <td class="paramtype">std::function&lt; void(T)&gt;&#160;</td>
+          <td class="paramtype">const std::function&lt; void(T)&gt; &amp;&#160;</td>
           <td class="paramname"><em>consumer</em></td><td>)</td>
           <td></td>
         </tr>

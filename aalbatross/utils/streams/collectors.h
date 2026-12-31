@@ -90,7 +90,7 @@ struct Collectors final {
   /// Lets lambdas that are only used with combining accumulators compile with the others.
   template<typename Accumulator, typename State>
   static void combineWith(const Accumulator &accumulate, State &state, State &&later) {
-    accumulate.combine(state, std::move(later));
+    accumulate.combine(state, std::move(later));// NOLINT(bugprone-move-forwarding-reference): state makes this an rvalue reference
   }
 
   /// The element that is better than all before it.
@@ -545,7 +545,7 @@ struct Collectors final {
    */
   template<typename Mapper, typename Supplier, typename Accumulator, typename Finisher>
   static auto mapping(Mapper &&mapper, Collector<Supplier, Accumulator, Finisher> &&downstream) {
-    return nesting<Accumulator>(downstream.supplier(), [mapper, accumulate = downstream.accumulator()](StateOf<Supplier> &intermediate, const auto &element) { accumulate(intermediate, mapper(element)); }, downstream.finisher(), [accumulate = downstream.accumulator()](StateOf<Supplier> &intermediate, auto &&later) { combineWith(accumulate, intermediate, std::move(later)); });
+    return nesting<Accumulator>(downstream.supplier(), [mapper, accumulate = downstream.accumulator()](StateOf<Supplier> &intermediate, const auto &element) { accumulate(intermediate, mapper(element)); }, downstream.finisher(), [accumulate = downstream.accumulator()](StateOf<Supplier> &intermediate, StateOf<Supplier> &&later) { combineWith(accumulate, intermediate, std::move(later)); });
   }
 
   /**

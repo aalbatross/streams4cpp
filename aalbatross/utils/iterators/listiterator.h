@@ -24,7 +24,7 @@ template<typename Iter,
          typename T = typename std::iterator_traits<Iter>::value_type>
 struct ListIterator : public Iterator<T> {
   ListIterator(Iter begin, Iter end)
-      : dBegin_(begin), dEnd_(end), dCurrent_(begin), dLast_(dBegin_ != dEnd_ ? std::optional<T>{*dBegin_} : std::optional<T>{}) {
+      : dBegin_(begin), dEnd_(std::move(end)), dCurrent_(std::move(begin)), dLast_(dBegin_ != dEnd_ ? std::optional<T>{*dBegin_} : std::optional<T>{}) {
   }
 
   ListIterator(ListIterator &) = default;

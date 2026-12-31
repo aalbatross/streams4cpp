@@ -123,7 +123,7 @@ struct Iterator {
    * \brief iterate over each remaining element and apply consumer on them.
    * @param consumer consumer function on every element of container until element exists.
    */
-  inline void forEachRemaining(std::function<void(T)> consumer) {
+  inline void forEachRemaining(const std::function<void(T)> &consumer) {
     while (hasNext()) {
       consumer(next().value());
     }

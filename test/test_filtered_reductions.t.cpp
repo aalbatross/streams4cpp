@@ -133,7 +133,7 @@ TYPED_TEST(FilteredReduction, collectsTheSameCount) {
 }
 
 TYPED_TEST(FilteredReduction, addsUpResultsOfMapLikeALoop) {
-  const auto change = [](int element) { return static_cast<TypeParam>(element / 3); };
+  const auto change = [](int element) { return static_cast<TypeParam>(element % 100); };
   for (const size_t size : {0, 1, 2, 2047, 2048, 2049, 20000}) {
     const auto data = randomNumbers<int>(size);
     TypeParam sum{};

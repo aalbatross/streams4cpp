@@ -28,7 +28,7 @@ class CombiningAccumulator {
   /// Add the content of later, which may be moved from, to state. Its elements come after those in state.
   template<typename State>
   void combine(State &state, State &&later) const {
-    dCombiner_(state, std::move(later));
+    dCombiner_(state, std::move(later));// NOLINT(bugprone-move-forwarding-reference): state makes this an rvalue reference
   }
 
  private:

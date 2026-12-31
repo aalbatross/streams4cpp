@@ -506,7 +506,7 @@ struct Stream {
     auto vec = toVector();
     using K = std::decay_t<std::invoke_result_t<Discriminator, T>>;
     std::unordered_map<K, std::vector<T>> output;
-    for (auto element : vec) {
+    for (const auto &element : vec) {
       K key = discriminator(element);
       output.try_emplace(key, std::vector<T>());
       output[key].emplace_back(element);
@@ -973,8 +973,8 @@ struct Stream {
    * @return sum
    */
   T sum() {
-    auto sumAccumulator = [](auto x_1, auto y_1) { return x_1 + y_1; };
     if constexpr (std::is_arithmetic_v<T>) {
+      const auto sumAccumulator = [](auto x_1, auto y_1) { return x_1 + y_1; };
       dSource_->reset();
       const auto sumIn = [&](iterators::Iterator<S> &source) {
         T result{};
@@ -1007,7 +1007,7 @@ struct Stream {
       }
       return *sumIn(*dSource_);
     } else {
-      return reduce(T{}, sumAccumulator);
+      return reduce(T{}, [](const auto &x_1, const auto &y_1) { return x_1 + y_1; });
     }
   }
 
@@ -1115,7 +1115,7 @@ struct Stream {
         if constexpr (!detail::IsMappedChunk<std::decay_t<decltype(chunk)>>::value) {
           result += chunk.size();
         } else {
-          for (const T element : chunk) {// calls the function of a map
+          for (const auto &element : chunk) {// calls the function of a map
             static_cast<void>(element);
             ++result;
           }

@@ -20,7 +20,7 @@ struct Processor {
 
   template<typename T>
   void process(T input) {
-    processImpl(std::move(std::any(input)));
+    processImpl(std::any(std::move(input)));
   }
 
   virtual void reset() = 0;

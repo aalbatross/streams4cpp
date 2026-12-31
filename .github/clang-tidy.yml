@@ -1,0 +1,23 @@
+# Checks that have to pass in CI. They look for bugs and slow code, .clang-tidy in the main folder also has suggestions on style.
+# Left out are checks that mostly report code that is meant to be like this:
+Checks: >
+  -*,
+  clang-analyzer-*,
+  -clang-analyzer-cplusplus.NewDeleteLeaks,
+  -clang-analyzer-deadcode.DeadStores,
+  bugprone-*,
+  -bugprone-branch-clone,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-empty-catch,
+  -bugprone-inc-dec-in-conditions,
+  -bugprone-macro-parentheses,
+  -bugprone-narrowing-conversions,
+  -bugprone-unchecked-optional-access,
+  performance-*,
+  -performance-enum-size,
+  -performance-inefficient-vector-operation,
+  -performance-unnecessary-value-param
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'aalbatross/utils/.*'
+# explore less per function, or the longest chains in the tests take many minutes
+ExtraArgs: ['-Xclang', '-analyzer-config', '-Xclang', 'max-nodes=20000']
