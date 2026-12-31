@@ -66,7 +66,8 @@ int main() {
 ```
 
 ## Documentation
-See [the user guide](doc/UserGuide.md) for all operations with examples.
+See [the user guide](doc/UserGuide.md) for all operations with examples, and [the changelog](CHANGELOG.md) for what changed
+in each version.
 
 Refer [documentation](https://aalbatross.github.io/streams4cpp/doc/html/index.html) for detailed API review.
 

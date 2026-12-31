@@ -6,6 +6,7 @@
 #include <any>
 #include <iostream>
 #include <memory>
+#include <stdexcept>
 namespace aalbatross::utils::streams {
 /**
  * \class Processor
@@ -229,7 +230,12 @@ struct SkipProcessor : public Processor {
  */
 template<typename IN>
 struct SlidingWindowProcessor : public Processor {
-  SlidingWindowProcessor(size_t windowSize) : dWindowSize_(windowSize) {}
+  /// Throws std::invalid_argument if windowSize is 0.
+  SlidingWindowProcessor(size_t windowSize) : dWindowSize_(windowSize) {
+    if (windowSize == 0) {
+      throw std::invalid_argument("the size of a sliding window must not be 0");
+    }
+  }
 
   ~SlidingWindowProcessor() override = default;
 
@@ -265,7 +271,12 @@ struct SlidingWindowProcessor : public Processor {
  */
 template<typename IN>
 struct FixedWindowProcessor : public Processor {
-  FixedWindowProcessor(size_t windowSize) : dWindowSize_(windowSize) {}
+  /// Throws std::invalid_argument if windowSize is 0.
+  FixedWindowProcessor(size_t windowSize) : dWindowSize_(windowSize) {
+    if (windowSize == 0) {
+      throw std::invalid_argument("the size of a fixed window must not be 0");
+    }
+  }
 
   ~FixedWindowProcessor() override = default;
 

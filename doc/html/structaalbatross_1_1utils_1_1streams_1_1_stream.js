@@ -34,7 +34,7 @@ var structaalbatross_1_1utils_1_1streams_1_1_stream =
     [ "scan", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#aba7e33adfde15e001d900d6226d98c7f", null ],
     [ "skip", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#ab9bdfd7f98dd66d0e9f468049f89d579", null ],
     [ "skipWhile", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#aff67a6ed7919ecd05d51ed833474f58c", null ],
-    [ "sorted", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#a253d63de3df73d1f17e9a9f56b221372", null ],
+    [ "sorted", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#aa69bb68ff57f8cd4c999e53cce2324fb", null ],
     [ "startWith", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#ae85dedd279b64026909139e1c8b87e03", null ],
     [ "startWith", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#a06cc6d2b1b8122dde60b75768258491b", null ],
     [ "sum", "structaalbatross_1_1utils_1_1streams_1_1_stream.html#abea0b1d5b6256e70b89dcc7264e9e5be", null ],

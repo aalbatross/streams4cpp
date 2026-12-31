@@ -815,10 +815,14 @@ struct UBStream {
   /**
    * \fn UBStream<std::deque<T>, T, BASE> sliding(size_t windowSize)
    * \brief Groups elements in fixed size blocks by passing a "sliding window" over them (as opposed to partitioning them, as is done in grouped.) The "sliding window" step is set to one.
-   * @param windowSize
+   * @param windowSize number of elements per window, at least 1
    * @return a new stream of containers
+   * @throws std::invalid_argument if windowSize is 0
    */
   auto sliding(size_t windowSize) {
+    if (windowSize == 0) {
+      throw std::invalid_argument("the size of a sliding window must not be 0");
+    }
     return then<collection::SDeque<T>>([windowSize] {
       return [windowSize, window = collection::SDeque<T>()](auto &next, auto &&element) mutable {
         window.emplace_back(std::forward<decltype(element)>(element));
@@ -836,10 +840,14 @@ struct UBStream {
   /**
    * \fn UBStream<std::deque<T>, T, BASE> fixed(size_t windowSize)
    * \brief Groups elements in fixed size blocks by passing a "tumbling window" over them (as opposed to partitioning them, as is done in grouped.) The "tumbling window" step is set to one.
-   * @param windowSize
+   * @param windowSize number of elements per window, at least 1
    * @return a new stream of containers
+   * @throws std::invalid_argument if windowSize is 0
    */
   auto fixed(size_t windowSize) {
+    if (windowSize == 0) {
+      throw std::invalid_argument("the size of a fixed window must not be 0");
+    }
     return then<collection::SDeque<T>>([windowSize] {
       return [windowSize, window = collection::SDeque<T>()](auto &next, auto &&element) mutable {
         window.emplace_back(std::forward<decltype(element)>(element));

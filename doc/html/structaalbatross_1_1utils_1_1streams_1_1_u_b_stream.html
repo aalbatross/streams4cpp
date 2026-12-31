@@ -992,11 +992,17 @@ template&lt;typename T , typename S  = T, typename BASE  = T, typename Stage  = 
 <p>Groups elements in fixed size blocks by passing a "tumbling window" over them (as opposed to partitioning them, as is done in grouped.) The "tumbling window" step is set to one. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">windowSize</td><td></td></tr>
+    <tr><td class="paramname">windowSize</td><td>number of elements per window, at least 1 </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>a new stream of containers </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if windowSize is 0 </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -1752,11 +1758,17 @@ template&lt;typename T , typename S  = T, typename BASE  = T, typename Stage  = 
 <p>Groups elements in fixed size blocks by passing a "sliding window" over them (as opposed to partitioning them, as is done in grouped.) The "sliding window" step is set to one. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">windowSize</td><td></td></tr>
+    <tr><td class="paramname">windowSize</td><td>number of elements per window, at least 1 </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>a new stream of containers </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if windowSize is 0 </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
