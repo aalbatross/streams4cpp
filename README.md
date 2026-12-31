@@ -18,6 +18,46 @@ Streams differ from collections in several ways:
 - **Streamable Collection**: Streamable STL containers supporting functional style transforms.
 - **Collectors**: Implementations of Collector that implement various useful common reduction operations.
 
+<a name="quick-start"></a>
+
+## Quick Start
+Add this to your `CMakeLists.txt`. 
+```cmake
+include(FetchContent)
+FetchContent_Declare(streams4cpp GIT_REPOSITORY https://github.com/aalbatross/streams4cpp.git GIT_TAG v0.2.3)
+FetchContent_MakeAvailable(streams4cpp)
+
+target_link_libraries(your_target PRIVATE streams4cpp::streams4cpp)
+```
+
+Or with [CPM.cmake](https://github.com/cpm-cmake/CPM.cmake):
+
+```cmake
+file(DOWNLOAD https://github.com/cpm-cmake/CPM.cmake/releases/download/v0.43.2/CPM.cmake ${CMAKE_BINARY_DIR}/CPM.cmake)
+include(${CMAKE_BINARY_DIR}/CPM.cmake)
+CPMAddPackage("gh:aalbatross/streams4cpp@0.2.3")
+
+target_link_libraries(your_target PRIVATE streams4cpp::streams4cpp)
+```
+
+Then use it:
+
+```cpp
+#include "aalbatross/utils/streams/stream.h"
+
+#include <iostream>
+#include <vector>
+
+int main() {
+  std::vector<int> data{1, 2, 3, 4, 5};
+  auto sum = aalbatross::utils::streams::Stream<int>(data.begin(), data.end())
+                 .filter([](int x) { return x % 2 == 1; })
+                 .map([](int x) { return x * x; })
+                 .sum();
+  std::cout << sum << "\n";// 35
+}
+```
+
 ## Documentation
 See [the user guide](doc/UserGuide.md) for all operations with examples.
 
@@ -141,29 +181,37 @@ for (const auto &employee : employees) {
 ```
 
 ## Installation Guide
-### Pre-requisites
-- doxygen -1.9.6
-- clang-format
-- clang-tidy
-- conan2
-- cmake 3.25
-- GCC/ any c++ compiler (latest version C++17 supported) like GCC-12.0, Apple-CLang 14.0 etc
-- git
+The library is header only. It needs CMake 3.25 and a compiler with C++17, such as GCC 12 or Apple Clang 14.
 
-### Installation Steps
-If you have not used conan before, create its default profile once:
+### Install It
+See [Quick Start](#quick-start) for using the library without installing it. To install it instead:
+
+```commandline
+% git clone https://github.com/aalbatross/streams4cpp.git
+% cd streams4cpp
+% cmake -S. -Brelease -DSTREAMS4CPP_BUILD_TESTS=OFF -DSTREAMS4CPP_BUILD_BENCHMARKS=OFF -DBUILD_DOC=OFF
+% cmake --install release/. --prefix <folder>
+```
+
+Then find it with `CMAKE_PREFIX_PATH` set to that folder:
+
+```cmake
+find_package(streams4cpp 0.2 REQUIRED)
+target_link_libraries(your_target PRIVATE streams4cpp::streams4cpp)
+```
+
+Without CMake, copy the folder `aalbatross` into your include path. On Linux, parallel streams may need `-pthread`.
+
+### Build the Tests and Benchmarks
+This also needs conan 2. doxygen 1.9.6, clang-format and clang-tidy are optional. If you have not used conan before, create
+its default profile once:
+
 ```commandline
 % conan profile detect
 ```
-Run the following command to get the library installed:
+
 ```commandline
-% git clone https://github.com/aalbatross/streams4cpp.git
 % cmake -S. -Brelease -DCMAKE_BUILD_TYPE=Release
 % cmake --build release/.
-% ./release/test/streams4cpp.t 
-%  cmake --install release/.
+% ctest --test-dir release/.
 ```
-
-
-
-

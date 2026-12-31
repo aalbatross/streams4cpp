@@ -854,7 +854,8 @@ struct Stream {
   }
   /**
    * \fn Stream<T, S> distinct()
-   * \brief Returns a stream consisting of the distinct elements (according to element1 == element2) of this stream.
+   * \brief Returns a stream consisting of the distinct elements of this stream in ascending order, not in the order of the source.
+   * Elements are compared with operator<.
    * @return new stream with unique elements.
    */
   auto distinct() {
@@ -899,7 +900,8 @@ struct Stream {
 
   /**
    * \fn T sum()
-   * \brief Sum of all the elements in this stream.
+   * \brief Sum of all the elements in this stream. The sum has the type of the elements, so a sum of many or large
+   * integers can overflow. Collectors::summingLong adds them up as a wider type.
    * @return sum
    */
   T sum() {

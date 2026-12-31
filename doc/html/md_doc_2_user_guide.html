@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.2.2</span>
+   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.2.3</span>
    </div>
    <div id="projectbrief">Functional streaming in C++.</div>
   </td>
@@ -157,8 +157,9 @@ From iterators</h2>
 <div class="line"><span class="keyword">auto</span> total = <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">streams::Stream&lt;int&gt;</a>(std::begin(array), std::end(array)).<a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#abea0b1d5b6256e70b89dcc7264e9e5be">sum</a>();</div>
 <div class="line"><span class="comment">// total: 6</span></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream</a></div><div class="ttdoc">A sequence of elements supporting sequential and parallel aggregate operations on bound container.</div><div class="ttdef"><b>Definition</b> stream.h:228</div></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_abea0b1d5b6256e70b89dcc7264e9e5be"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#abea0b1d5b6256e70b89dcc7264e9e5be">aalbatross::utils::streams::Stream::sum</a></div><div class="ttdeci">T sum()</div><div class="ttdoc">Sum of all the elements in this stream.</div><div class="ttdef"><b>Definition</b> stream.h:905</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_abea0b1d5b6256e70b89dcc7264e9e5be"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#abea0b1d5b6256e70b89dcc7264e9e5be">aalbatross::utils::streams::Stream::sum</a></div><div class="ttdeci">T sum()</div><div class="ttdoc">Sum of all the elements in this stream. The sum has the type of the elements, so a sum of many or lar...</div><div class="ttdef"><b>Definition</b> stream.h:907</div></div>
 </div><!-- fragment --><p> A stream refers to its source and does not copy it. The container must exist as long as the stream is used.</p>
+<p>The elements of a source have to be copyable, so a container of <code>std::unique_ptr</code> cannot be a source.</p>
 <h2><a class="anchor" id="autotoc_md29"></a>
 From streamable collections</h2>
 <p><code>SVector</code>, <code>SList</code>, <code>SDeque</code>, <code>SSet</code>, <code>SUSet</code>, <code>SMap</code> and <code>SUMap</code> in the namespace <code>collection</code> are the standard containers with an additional function <code>stream()</code>:</p>
@@ -203,12 +204,15 @@ Storing a chain</h2>
 <div class="line">}</div>
 <div class="line"><span class="keyword">auto</span> count = chosen.<a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a094051806cf5e1fe309da3f5ab6b003d">count</a>();</div>
 <div class="line"><span class="comment">// count: 6</span></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a094051806cf5e1fe309da3f5ab6b003d"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a094051806cf5e1fe309da3f5ab6b003d">aalbatross::utils::streams::Stream::count</a></div><div class="ttdeci">size_t count()</div><div class="ttdoc">Returns the count of elements in this stream. This is a special case of a reduction and is equivalent...</div><div class="ttdef"><b>Definition</b> stream.h:1000</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a094051806cf5e1fe309da3f5ab6b003d"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a094051806cf5e1fe309da3f5ab6b003d">aalbatross::utils::streams::Stream::count</a></div><div class="ttdeci">size_t count()</div><div class="ttdoc">Returns the count of elements in this stream. This is a special case of a reduction and is equivalent...</div><div class="ttdef"><b>Definition</b> stream.h:1002</div></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a723c3abc65b11cf0769d9e026aa56b1f"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a723c3abc65b11cf0769d9e026aa56b1f">aalbatross::utils::streams::Stream::filter</a></div><div class="ttdeci">auto filter(Predicate &amp;&amp;predicate)</div><div class="ttdoc">Selects all elements of this stream which satisfy a predicate.</div><div class="ttdef"><b>Definition</b> stream.h:504</div></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_ad77e569ee268b5e035825f8393f61573"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad77e569ee268b5e035825f8393f61573">aalbatross::utils::streams::Stream::map</a></div><div class="ttdeci">auto map(Fun &amp;&amp;mapper)</div><div class="ttdoc">Returns a stream consisting of the results of applying the given function to the elements of this str...</div><div class="ttdef"><b>Definition</b> stream.h:461</div></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_ae10e09a4e7011893e8ab6994f6346a86"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ae10e09a4e7011893e8ab6994f6346a86">aalbatross::utils::streams::Stream::toVector</a></div><div class="ttdeci">auto toVector()</div><div class="ttdoc">Returns vector of input elements.</div><div class="ttdef"><b>Definition</b> stream.h:1052</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_ae10e09a4e7011893e8ab6994f6346a86"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ae10e09a4e7011893e8ab6994f6346a86">aalbatross::utils::streams::Stream::toVector</a></div><div class="ttdeci">auto toVector()</div><div class="ttdoc">Returns vector of input elements.</div><div class="ttdef"><b>Definition</b> stream.h:1054</div></div>
 </div><!-- fragment --><p> With <code>auto stream = data.stream().map(increment);</code> the assignment in the next line would not compile. The same goes for <code>condition ? data.stream().map(increment) : data.stream().filter(isEven)</code>, and for lambdas that return two different chains without naming the type.</p>
 <p>If the operations change the type of the elements, name both types: <code>Stream&lt;std::string, int&gt;</code> is a stream of strings made from a source of integers. For <code>UBStream</code>, these are the type of the elements, the type before the last operation and the type of the source, such as <code>UBStream&lt;std::string, int, int&gt;</code>. The simple type costs a few function calls per chunk of a <code>Stream</code>, and one or two per element of a <code>UBStream</code>.</p>
+<p>GCC needs much longer for long chains in debug builds (<code>-g</code>): about 4 seconds for 8 operations of a <code>Stream</code>, but 44 seconds for</p><ol type="1">
+<li>Storing the first half with a named type, such as <code>Stream&lt;int&gt;</code>, brings that down to about 2 seconds. Clang and builds without debug information are not affected.</li>
+</ol>
 <h2><a class="anchor" id="autotoc_md32"></a>
 Keeping a copy with view</h2>
 <p>A view has its own copy of the source, so it can be used after the source has changed or is gone:</p>
@@ -220,7 +224,7 @@ Keeping a copy with view</h2>
 <div class="line"><span class="keyword">auto</span> view = makeView();</div>
 <div class="line"><span class="keyword">auto</span> output = view.stream().map([](<span class="keywordtype">int</span> element) { <span class="keywordflow">return</span> element * 10; }).toVector();</div>
 <div class="line"><span class="comment">// output: {10, 20, 30}</span></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a815bfa6371e2c7bedec1a9ad9a7f5ff2"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2">aalbatross::utils::streams::Stream::view</a></div><div class="ttdeci">View view()</div><div class="ttdoc">Creates Stream View which copies internal iterator.</div><div class="ttdef"><b>Definition</b> stream.h:1073</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a815bfa6371e2c7bedec1a9ad9a7f5ff2"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2">aalbatross::utils::streams::Stream::view</a></div><div class="ttdeci">View view()</div><div class="ttdoc">Creates Stream View which copies internal iterator.</div><div class="ttdef"><b>Definition</b> stream.h:1075</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md33"></a>
 From a file</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -230,7 +234,7 @@ From a file</h2>
 <div class="line"><span class="keyword">auto</span> words = <a class="code hl_class" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">streams::UBStream&lt;std::string&gt;</a>(std::move(begin), std::move(end)).<a class="code hl_function" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a6a6b6c1a9ea0dff54b8496fbb0259e1f">toVector</a>();</div>
 <div class="line"><span class="comment">// words: {&quot;the&quot;, &quot;cat&quot;, &quot;and&quot;, &quot;the&quot;, &quot;dog&quot;}</span></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_u_b_stream_html"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a></div><div class="ttdoc">A sequence of elements supporting sequential and parallel aggregate operations on unbounded stream.</div><div class="ttdef"><b>Definition</b> ub_stream.h:535</div></div>
-<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_u_b_stream_html_a6a6b6c1a9ea0dff54b8496fbb0259e1f"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a6a6b6c1a9ea0dff54b8496fbb0259e1f">aalbatross::utils::streams::UBStream::toVector</a></div><div class="ttdeci">std::vector&lt; T &gt; toVector()</div><div class="ttdoc">Returns a vector of the elements in this stream. This only returns if the stream ends.</div><div class="ttdef"><b>Definition</b> ub_stream.h:1163</div></div>
+<div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_u_b_stream_html_a6a6b6c1a9ea0dff54b8496fbb0259e1f"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a6a6b6c1a9ea0dff54b8496fbb0259e1f">aalbatross::utils::streams::UBStream::toVector</a></div><div class="ttdeci">std::vector&lt; T &gt; toVector()</div><div class="ttdoc">Returns a vector of the elements in this stream. This only returns if the stream ends.</div><div class="ttdef"><b>Definition</b> ub_stream.h:1164</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md34"></a>
 From a range or a function</h2>
 <p><code>range</code> creates ascending integers, from the first one to the one before the last, or without an end:</p>
@@ -492,6 +496,11 @@ Sum and Count</h2>
 <div class="line"><span class="keyword">auto</span> count = data.stream().filter([](<span class="keywordtype">int</span> element) { <span class="keywordflow">return</span> element &gt; 4; }).count();</div>
 <div class="line"><span class="comment">// sum: 36</span></div>
 <div class="line"><span class="comment">// count: 3</span></div>
+</div><!-- fragment --><p> The sum has the type of the elements, so a sum of many or large <code>int</code> values can overflow. Use <code>Collectors::summingLong</code> for those:</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line"><a class="code hl_class" href="structaalbatross_1_1utils_1_1collection_1_1_s_vector.html">collection::SVector</a> large{2000000000, 2000000000, 2000000000};</div>
+<div class="line"><span class="keyword">auto</span> total = large.<a class="code hl_function" href="structaalbatross_1_1utils_1_1collection_1_1_s_vector.html#adf25770a991ee0d95a2a02f11b562780">stream</a>().collect(Collectors::summingLong([](<span class="keywordtype">int</span> element) { <span class="keywordflow">return</span> element; }));</div>
+<div class="line"><span class="comment">// total: 6000000000</span></div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md61"></a>
 Min and Max</h2>
 <p>The result is empty if there are no elements. Elements are compared with <code>operator&lt;</code>, see <a class="el" href="md_doc_2_user_guide.html#smallest-and-largest">Smallest and largest</a> for other ways.</p>

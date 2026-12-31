@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.2.2</span>
+   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.2.3</span>
    </div>
    <div id="projectbrief">Functional streaming in C++.</div>
   </td>
@@ -247,7 +247,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aabbef62fbacf1d23f3d7d41765b248b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the count of elements in this stream. This only returns if the stream ends.  <br /></td></tr>
 <tr class="separator:aabbef62fbacf1d23f3d7d41765b248b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a21378f48bd29cbbfd39875002a1e2614"><td class="memItemLeft" align="right" valign="top">T&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a21378f48bd29cbbfd39875002a1e2614">sum</a> ()</td></tr>
-<tr class="memdesc:a21378f48bd29cbbfd39875002a1e2614"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum of all the elements in this stream. This only returns if the stream ends.  <br /></td></tr>
+<tr class="memdesc:a21378f48bd29cbbfd39875002a1e2614"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum of all the elements in this stream. This only returns if the stream ends. The sum has the type of the elements, so a sum of many or large integers can overflow. <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#adb71950d121df70b27877b840d184b8a" title="Returns a Collector that produces the sum of a long-valued function applied to the input elements.">Collectors::summingLong</a> adds them up as a wider type.  <br /></td></tr>
 <tr class="separator:a21378f48bd29cbbfd39875002a1e2614"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a566fdc5a4b498597093b44953bc7fef9"><td class="memTemplParams" colspan="2">template&lt;typename BinaryAccumulator &gt; </td></tr>
 <tr class="memitem:a566fdc5a4b498597093b44953bc7fef9"><td class="memTemplItemLeft" align="right" valign="top">T&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a566fdc5a4b498597093b44953bc7fef9">reduce</a> (T identity, BinaryAccumulator &amp;&amp;binaryAccumulator)</td></tr>
@@ -1863,7 +1863,7 @@ template&lt;typename T , typename S  = T, typename BASE  = T, typename Stage  = 
 </table>
 </div><div class="memdoc">
 
-<p>Sum of all the elements in this stream. This only returns if the stream ends. </p>
+<p>Sum of all the elements in this stream. This only returns if the stream ends. The sum has the type of the elements, so a sum of many or large integers can overflow. <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#adb71950d121df70b27877b840d184b8a" title="Returns a Collector that produces the sum of a long-valued function applied to the input elements.">Collectors::summingLong</a> adds them up as a wider type. </p>
 <dl class="section return"><dt>Returns</dt><dd>sum, or T{} if the stream is empty </dd></dl>
 
 </div>

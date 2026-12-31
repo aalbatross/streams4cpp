@@ -15,8 +15,6 @@ set(TEST_FILES
 find_package(GTest CONFIG REQUIRED)
 include_directories(${GTest_INCLUDE_DIR})
 
-enable_testing()
-
 add_executable(${NAME} ${TEST_FILES})
 target_link_libraries(${NAME} PUBLIC streams4cpp GTest::gmock GTest::gtest GTest::gtest_main)
 
