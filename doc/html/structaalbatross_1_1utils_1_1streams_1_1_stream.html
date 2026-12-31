@@ -108,7 +108,7 @@ $(document).ready(function(){initNavTree('structaalbatross_1_1utils_1_1streams_1
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:ad4dbc337aef7f3b1c3df626a1fab94ac"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad4dbc337aef7f3b1c3df626a1fab94ac">View</a> = <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream_view.html">StreamView</a>&lt; S &gt;</td></tr>
-<tr class="memdesc:ad4dbc337aef7f3b1c3df626a1fab94ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Elements of the source, see <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2" title="Creates Stream View which copies internal iterator.">view()</a>.  <br /></td></tr>
+<tr class="memdesc:ad4dbc337aef7f3b1c3df626a1fab94ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Elements of the source, see <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2" title="Creates Stream View which copies all elements of the source, even if this stream has been used before...">view()</a>.  <br /></td></tr>
 <tr class="separator:ad4dbc337aef7f3b1c3df626a1fab94ac"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -117,9 +117,9 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a1a5848033b8f22f512acf437a5215c29"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af42320b2193e7322df2c94562b444adc"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#af42320b2193e7322df2c94562b444adc">Stream</a> (std::shared_ptr&lt; <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">iterators::Iterator</a>&lt; S &gt; &gt; &amp;&amp;source)</td></tr>
 <tr class="separator:af42320b2193e7322df2c94562b444adc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7de4f24ead21c90a6b7a03384fa6ba70"><td class="memTemplParams" colspan="2">template&lt;typename Iter &gt; </td></tr>
-<tr class="memitem:a7de4f24ead21c90a6b7a03384fa6ba70"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7de4f24ead21c90a6b7a03384fa6ba70">Stream</a> (Iter &amp;&amp;begin, Iter &amp;&amp;end)</td></tr>
-<tr class="separator:a7de4f24ead21c90a6b7a03384fa6ba70"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7304fdd6ab40d0cf12377706d93aa460"><td class="memTemplParams" colspan="2">template&lt;typename Iter &gt; </td></tr>
+<tr class="memitem:a7304fdd6ab40d0cf12377706d93aa460"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7304fdd6ab40d0cf12377706d93aa460">Stream</a> (Iter begin, Iter end)</td></tr>
+<tr class="separator:a7304fdd6ab40d0cf12377706d93aa460"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a297d37bb16c1778663176f10073a9cbe"><td class="memTemplParams" colspan="2">template&lt;typename Other , typename  = std::enable_if_t&lt;!std::is_same_v&lt;Other, Stage&gt; &amp;&amp; std::is_same_v&lt;Stage, detail::AnyChunkStage&lt;T, S&gt;&gt;&gt;&gt; </td></tr>
 <tr class="memitem:a297d37bb16c1778663176f10073a9cbe"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a297d37bb16c1778663176f10073a9cbe">Stream</a> (const <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">Stream</a>&lt; T, S, Other &gt; &amp;other)</td></tr>
 <tr class="memdesc:a297d37bb16c1778663176f10073a9cbe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Any stream with the same elements and source, whatever its operations are.  <br /></td></tr>
@@ -271,7 +271,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aacdaec4546fe0d3af779af69a069a814"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns deque of input elements.  <br /></td></tr>
 <tr class="separator:aacdaec4546fe0d3af779af69a069a814"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a815bfa6371e2c7bedec1a9ad9a7f5ff2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad4dbc337aef7f3b1c3df626a1fab94ac">View</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2">view</a> ()</td></tr>
-<tr class="memdesc:a815bfa6371e2c7bedec1a9ad9a7f5ff2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html" title="A sequence of elements supporting sequential and parallel aggregate operations on bound container.">Stream</a> <a class="el" href="class_view.html" title="Creates a view of underlying Stream.">View</a> which copies internal iterator.  <br /></td></tr>
+<tr class="memdesc:a815bfa6371e2c7bedec1a9ad9a7f5ff2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html" title="A sequence of elements supporting sequential and parallel aggregate operations on bound container.">Stream</a> <a class="el" href="class_view.html" title="Creates a view of underlying Stream.">View</a> which copies all elements of the source, even if this stream has been used before.  <br /></td></tr>
 <tr class="separator:a815bfa6371e2c7bedec1a9ad9a7f5ff2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
@@ -319,7 +319,7 @@ template&lt;typename T , typename S , typename Stage &gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p>Elements of the source, see <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2" title="Creates Stream View which copies internal iterator.">view()</a>. </p>
+<p>Elements of the source, see <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a815bfa6371e2c7bedec1a9ad9a7f5ff2" title="Creates Stream View which copies all elements of the source, even if this stream has been used before...">view()</a>. </p>
 
 </div>
 </div>
@@ -390,8 +390,8 @@ template&lt;typename T , typename S , typename Stage &gt; </div>
 
 </div>
 </div>
-<a id="a7de4f24ead21c90a6b7a03384fa6ba70" name="a7de4f24ead21c90a6b7a03384fa6ba70"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7de4f24ead21c90a6b7a03384fa6ba70">&#9670;&#160;</a></span>Stream() <span class="overload">[3/4]</span></h2>
+<a id="a7304fdd6ab40d0cf12377706d93aa460" name="a7304fdd6ab40d0cf12377706d93aa460"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7304fdd6ab40d0cf12377706d93aa460">&#9670;&#160;</a></span>Stream() <span class="overload">[3/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -406,13 +406,13 @@ template&lt;typename Iter &gt; </div>
         <tr>
           <td class="memname"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream</a>&lt; T, S, Stage &gt;::Stream </td>
           <td>(</td>
-          <td class="paramtype">Iter &amp;&amp;&#160;</td>
+          <td class="paramtype">Iter&#160;</td>
           <td class="paramname"><em>begin</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Iter &amp;&amp;&#160;</td>
+          <td class="paramtype">Iter&#160;</td>
           <td class="paramname"><em>end</em>&#160;</td>
         </tr>
         <tr>
@@ -2054,7 +2054,7 @@ template&lt;typename T , typename S , typename Stage &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Creates <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html" title="A sequence of elements supporting sequential and parallel aggregate operations on bound container.">Stream</a> <a class="el" href="class_view.html" title="Creates a view of underlying Stream.">View</a> which copies internal iterator. </p>
+<p>Creates <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html" title="A sequence of elements supporting sequential and parallel aggregate operations on bound container.">Stream</a> <a class="el" href="class_view.html" title="Creates a view of underlying Stream.">View</a> which copies all elements of the source, even if this stream has been used before. </p>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad4dbc337aef7f3b1c3df626a1fab94ac" title="Elements of the source, see view().">Stream&lt;S&gt;::View</a> of the <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_stream.html" title="A sequence of elements supporting sequential and parallel aggregate operations on bound container.">Stream</a> </dd></dl>
 
 </div>

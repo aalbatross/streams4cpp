@@ -126,18 +126,18 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a14da6116b93667cab233259d070b5ea1"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#a14da6116b93667cab233259d070b5ea1">collectingAndThen</a> (<a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">Collector</a>&lt; Supplier, Accumulator, Finisher &gt; &amp;&amp;collector, Mapper &amp;&amp;mapper)</td></tr>
 <tr class="memdesc:a14da6116b93667cab233259d070b5ea1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adapts a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> to perform an additional finishing transformation.  <br /></td></tr>
 <tr class="separator:a14da6116b93667cab233259d070b5ea1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5eb98eeab5bd86eee000cfd575521b42"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Classifier , typename K  = typename std::invoke_result_t&lt;Classifier, T&gt;, typename Compare  = std::less&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </td></tr>
+<tr class="memitem:a5eb98eeab5bd86eee000cfd575521b42"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Classifier , typename K  = std::decay_t&lt;std::invoke_result_t&lt;Classifier, T&gt;&gt;, typename Compare  = std::less&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </td></tr>
 <tr class="memitem:a5eb98eeab5bd86eee000cfd575521b42"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#a5eb98eeab5bd86eee000cfd575521b42">groupingByOrdered</a> (Classifier &amp;&amp;mapper, Compare cmp=Compare(), Allocator allocator=Allocator())</td></tr>
 <tr class="memdesc:a5eb98eeab5bd86eee000cfd575521b42"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> implementing a "group by" operation on input elements of type T, grouping elements according to a classification function, and returning the results in a Map.  <br /></td></tr>
 <tr class="separator:a5eb98eeab5bd86eee000cfd575521b42"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6ee89b9c6bdb5f1f71a40ad06597c011"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Classifier , typename K  = typename std::invoke_result_t&lt;Classifier, T&gt;, class Hash  = std::hash&lt;K&gt;, class KeyEqual  = std::equal_to&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </td></tr>
+<tr class="memitem:a6ee89b9c6bdb5f1f71a40ad06597c011"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Classifier , typename K  = std::decay_t&lt;std::invoke_result_t&lt;Classifier, T&gt;&gt;, class Hash  = std::hash&lt;K&gt;, class KeyEqual  = std::equal_to&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </td></tr>
 <tr class="memitem:a6ee89b9c6bdb5f1f71a40ad06597c011"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#a6ee89b9c6bdb5f1f71a40ad06597c011">groupingBy</a> (Classifier &amp;&amp;mapper, const Hash &amp;hash=Hash(), const KeyEqual &amp;keyEqual=KeyEqual(), const Allocator &amp;allocator=Allocator())</td></tr>
 <tr class="separator:a6ee89b9c6bdb5f1f71a40ad06597c011"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af9eab6da85f8bb129bc6dd6d317069c5"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Classifier , typename K  = typename std::invoke_result_t&lt;Classifier, T&gt;, typename Supplier , typename Accumulator , typename Finisher , typename Compare  = std::less&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </td></tr>
+<tr class="memitem:af9eab6da85f8bb129bc6dd6d317069c5"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Classifier , typename K  = std::decay_t&lt;std::invoke_result_t&lt;Classifier, T&gt;&gt;, typename Supplier , typename Accumulator , typename Finisher , typename Compare  = std::less&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </td></tr>
 <tr class="memitem:af9eab6da85f8bb129bc6dd6d317069c5"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#af9eab6da85f8bb129bc6dd6d317069c5">groupingByOrdered</a> (Classifier &amp;&amp;mapper, <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">Collector</a>&lt; Supplier, Accumulator, Finisher &gt; &amp;&amp;collector, Compare cmp=Compare(), Allocator allocator=Allocator())</td></tr>
 <tr class="memdesc:af9eab6da85f8bb129bc6dd6d317069c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a> implementing a cascaded "group by" operation on input elements of type T, grouping elements according to a classification function, and then performing a reduction operation on the values associated with a given key using the specified downstream <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html" title="A mutable reduction operation that accumulates input elements into a mutable result container,...">Collector</a>.  <br /></td></tr>
 <tr class="separator:af9eab6da85f8bb129bc6dd6d317069c5"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a805cb06286889101099187a05d762b68"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Classifier , typename K  = typename std::invoke_result_t&lt;Classifier, T&gt;, typename Supplier , typename Accumulator , typename Finisher , class Hash  = std::hash&lt;K&gt;, class KeyEqual  = std::equal_to&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </td></tr>
+<tr class="memitem:a805cb06286889101099187a05d762b68"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Classifier , typename K  = std::decay_t&lt;std::invoke_result_t&lt;Classifier, T&gt;&gt;, typename Supplier , typename Accumulator , typename Finisher , class Hash  = std::hash&lt;K&gt;, class KeyEqual  = std::equal_to&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </td></tr>
 <tr class="memitem:a805cb06286889101099187a05d762b68"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#a805cb06286889101099187a05d762b68">groupingBy</a> (Classifier &amp;&amp;mapper, <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_collector.html">Collector</a>&lt; Supplier, Accumulator, Finisher &gt; &amp;&amp;collector, const Hash &amp;hash=Hash(), const KeyEqual &amp;keyEqual=KeyEqual(), const Allocator &amp;allocator=Allocator())</td></tr>
 <tr class="separator:a805cb06286889101099187a05d762b68"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aad24faa95afbfffb4589d9e47ed8d101"><td class="memItemLeft" align="right" valign="top">static auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_collectors.html#aad24faa95afbfffb4589d9e47ed8d101">joining</a> (std::string delimiter=&quot; &quot;, std::string prefix=&quot;&quot;, std::string suffix=&quot;&quot;)</td></tr>
@@ -369,7 +369,7 @@ template&lt;typename Supplier , typename Accumulator , typename Finisher , typen
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;typename T , typename Classifier , typename K  = typename std::invoke_result_t&lt;Classifier, T&gt;, typename Supplier , typename Accumulator , typename Finisher , class Hash  = std::hash&lt;K&gt;, class KeyEqual  = std::equal_to&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </div>
+template&lt;typename T , typename Classifier , typename K  = std::decay_t&lt;std::invoke_result_t&lt;Classifier, T&gt;&gt;, typename Supplier , typename Accumulator , typename Finisher , class Hash  = std::hash&lt;K&gt;, class KeyEqual  = std::equal_to&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -425,7 +425,7 @@ template&lt;typename T , typename Classifier , typename K  = typename std::invok
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;typename T , typename Classifier , typename K  = typename std::invoke_result_t&lt;Classifier, T&gt;, class Hash  = std::hash&lt;K&gt;, class KeyEqual  = std::equal_to&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </div>
+template&lt;typename T , typename Classifier , typename K  = std::decay_t&lt;std::invoke_result_t&lt;Classifier, T&gt;&gt;, class Hash  = std::hash&lt;K&gt;, class KeyEqual  = std::equal_to&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -475,7 +475,7 @@ template&lt;typename T , typename Classifier , typename K  = typename std::invok
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;typename T , typename Classifier , typename K  = typename std::invoke_result_t&lt;Classifier, T&gt;, typename Supplier , typename Accumulator , typename Finisher , typename Compare  = std::less&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </div>
+template&lt;typename T , typename Classifier , typename K  = std::decay_t&lt;std::invoke_result_t&lt;Classifier, T&gt;&gt;, typename Supplier , typename Accumulator , typename Finisher , typename Compare  = std::less&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -577,7 +577,7 @@ template&lt;typename T , typename Classifier , typename K  = typename std::invok
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;typename T , typename Classifier , typename K  = typename std::invoke_result_t&lt;Classifier, T&gt;, typename Compare  = std::less&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </div>
+template&lt;typename T , typename Classifier , typename K  = std::decay_t&lt;std::invoke_result_t&lt;Classifier, T&gt;&gt;, typename Compare  = std::less&lt;K&gt;, class Allocator  = std::allocator&lt;std::pair&lt;const K, std::vector&lt;T&gt;&gt;&gt;&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -1249,7 +1249,7 @@ template&lt;typename T , typename KeyMapper , typename ValueMapper , typename Me
     <tr><td class="paramname">T</td><td>type of input element </td></tr>
     <tr><td class="paramname">KeyMapper</td><td>type of the key mapping function </td></tr>
     <tr><td class="paramname">ValueMapper</td><td>type of the value mapping function </td></tr>
-    <tr><td class="paramname">MergeFunction</td><td>type of merge function, used to resolve collisions between values associated with the same key </td></tr>
+    <tr><td class="paramname">MergeFunction</td><td>type of merge function, called with the value so far and a later one with the same key, in the order of the elements </td></tr>
   </table>
   </dd>
 </dl>

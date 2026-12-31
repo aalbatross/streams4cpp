@@ -90,7 +90,7 @@ struct Collectors final {
   /// Lets lambdas that are only used with combining accumulators compile with the others.
   template<typename Accumulator, typename State>
   static void combineWith(const Accumulator &accumulate, State &state, State &&later) {
-    accumulate.combine(state, std::move(later));
+    accumulate.combine(state, std::move(later));// NOLINT(bugprone-move-forwarding-reference): state makes this an rvalue reference
   }
 
   /// The element that is better than all before it.
@@ -152,7 +152,7 @@ struct Collectors final {
    */
   static auto counting() {
     return streams::Collector{[] { return size_t{0}; },
-                              [](size_t &count, const auto &) { ++count; },
+                              detail::CountElement{},
                               [](size_t &count) -> size_t { return count; },
                               [](size_t &count, size_t &&later) { count += later; }};
   }
@@ -224,7 +224,7 @@ struct Collectors final {
    * @param allocator
    * @return a Collector implementing the group-by operation
    */
-  template<typename T, typename Classifier, typename K = typename std::invoke_result_t<Classifier, T>, typename Compare = std::less<K>,
+  template<typename T, typename Classifier, typename K = std::decay_t<std::invoke_result_t<Classifier, T>>, typename Compare = std::less<K>,
            class Allocator = std::allocator<std::pair<const K, std::vector<T>>>>
   static auto groupingByOrdered(Classifier &&mapper, Compare cmp = Compare(), Allocator allocator = Allocator()) {
     using Groups = std::map<K, std::vector<T>, Compare, Allocator>;
@@ -256,7 +256,7 @@ struct Collectors final {
    * @param allocator
    * @return
    */
-  template<typename T, typename Classifier, typename K = typename std::invoke_result_t<Classifier, T>, class Hash = std::hash<K>,
+  template<typename T, typename Classifier, typename K = std::decay_t<std::invoke_result_t<Classifier, T>>, class Hash = std::hash<K>,
            class KeyEqual = std::equal_to<K>,
            class Allocator = std::allocator<std::pair<const K, std::vector<T>>>>
   static auto groupingBy(Classifier &&mapper, const Hash &hash = Hash(), const KeyEqual &keyEqual = KeyEqual(), const Allocator &allocator = Allocator()) {
@@ -302,7 +302,7 @@ struct Collectors final {
    * @param allocator
    * @return a Collector implementing the cascaded group-by operation
    */
-  template<typename T, typename Classifier, typename K = typename std::invoke_result_t<Classifier, T>, typename Supplier, typename Accumulator, typename Finisher, typename Compare = std::less<K>,
+  template<typename T, typename Classifier, typename K = std::decay_t<std::invoke_result_t<Classifier, T>>, typename Supplier, typename Accumulator, typename Finisher, typename Compare = std::less<K>,
            class Allocator = std::allocator<std::pair<const K, std::vector<T>>>>
   static auto groupingByOrdered(Classifier &&mapper, Collector<Supplier, Accumulator, Finisher> &&collector, Compare cmp = Compare(), Allocator allocator = Allocator()) {
     using State = StateOf<Supplier>;
@@ -353,7 +353,7 @@ struct Collectors final {
    * @param allocator
    * @return
    */
-  template<typename T, typename Classifier, typename K = typename std::invoke_result_t<Classifier, T>, typename Supplier, typename Accumulator, typename Finisher, class Hash = std::hash<K>,
+  template<typename T, typename Classifier, typename K = std::decay_t<std::invoke_result_t<Classifier, T>>, typename Supplier, typename Accumulator, typename Finisher, class Hash = std::hash<K>,
            class KeyEqual = std::equal_to<K>,
            class Allocator = std::allocator<std::pair<const K, std::vector<T>>>>
   static auto groupingBy(Classifier &&mapper, Collector<Supplier, Accumulator, Finisher> &&collector, const Hash &hash = Hash(), const KeyEqual &keyEqual = KeyEqual(), const Allocator &allocator = Allocator()) {
@@ -545,7 +545,7 @@ struct Collectors final {
    */
   template<typename Mapper, typename Supplier, typename Accumulator, typename Finisher>
   static auto mapping(Mapper &&mapper, Collector<Supplier, Accumulator, Finisher> &&downstream) {
-    return nesting<Accumulator>(downstream.supplier(), [mapper, accumulate = downstream.accumulator()](StateOf<Supplier> &intermediate, const auto &element) { accumulate(intermediate, mapper(element)); }, downstream.finisher(), [accumulate = downstream.accumulator()](StateOf<Supplier> &intermediate, auto &&later) { combineWith(accumulate, intermediate, std::move(later)); });
+    return nesting<Accumulator>(downstream.supplier(), [mapper, accumulate = downstream.accumulator()](StateOf<Supplier> &intermediate, const auto &element) { accumulate(intermediate, mapper(element)); }, downstream.finisher(), [accumulate = downstream.accumulator()](StateOf<Supplier> &intermediate, StateOf<Supplier> &&later) { combineWith(accumulate, intermediate, std::move(later)); });
   }
 
   /**
@@ -625,8 +625,8 @@ struct Collectors final {
                                 intermediate.emplace_back(element);
                               },
                               [keyMapper, valueMapper](std::vector<T> &intermediate) {
-                                using K = typename std::invoke_result<KeyMapper, T>::type;
-                                using V = typename std::invoke_result<ValueMapper, T>::type;
+                                using K = std::decay_t<std::invoke_result_t<KeyMapper, T>>;
+                                using V = std::decay_t<std::invoke_result_t<ValueMapper, T>>;
 
                                 std::map<K, V, std::less<K>, std::allocator<std::pair<const K, V>>> result;
                                 for (const T &item : intermediate) {
@@ -643,7 +643,7 @@ struct Collectors final {
    * @tparam T type of input element
    * @tparam KeyMapper type of the key mapping function
    * @tparam ValueMapper type of the value mapping function
-   * @tparam MergeFunction type of merge function, used to resolve collisions between values associated with the same key
+   * @tparam MergeFunction type of merge function, called with the value so far and a later one with the same key, in the order of the elements
    * @param keyMapper
    * @param valueMapper
    * @param mergeFunction
@@ -656,20 +656,18 @@ struct Collectors final {
                                 intermediate.emplace_back(element);
                               },
                               [keyMapper, valueMapper, mergeFunction](std::vector<T> &intermediate) {
-                                using K = typename std::invoke_result<KeyMapper, T>::type;
-                                using V = typename std::invoke_result<ValueMapper, T>::type;
-
-                                std::map<K, std::vector<V>> iResult;
-                                for (const T &item : intermediate) {
-                                  iResult.try_emplace(keyMapper(item), std::vector<V>());
-                                  iResult[keyMapper(item)].emplace_back(valueMapper(item));
-                                }
+                                using K = std::decay_t<std::invoke_result_t<KeyMapper, T>>;
+                                using V = std::decay_t<std::invoke_result_t<ValueMapper, T>>;
 
                                 std::map<K, V> result;
-                                for (const auto &item : iResult) {
-                                  result[item.first] = std::reduce(item.second.begin(), item.second.end(), V{}, mergeFunction);
+                                for (const T &item : intermediate) {
+                                  K key = keyMapper(item);
+                                  if (const auto position = result.find(key); position != result.end()) {
+                                    position->second = mergeFunction(std::as_const(position->second), V(valueMapper(item)));
+                                  } else {
+                                    result.emplace(std::move(key), valueMapper(item));
+                                  }
                                 }
-
                                 return result;
                               },
                               [](std::vector<T> &intermediate, std::vector<T> &&later) { detail::append(intermediate, later); }};

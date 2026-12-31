@@ -107,9 +107,9 @@ $(document).ready(function(){initNavTree('structaalbatross_1_1utils_1_1streams_1
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:add68e5a261e15ef700ca25d30f7e47b5"><td class="memTemplParams" colspan="2">template&lt;typename Iter &gt; </td></tr>
-<tr class="memitem:add68e5a261e15ef700ca25d30f7e47b5"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#add68e5a261e15ef700ca25d30f7e47b5">UBStream</a> (Iter &amp;&amp;begin, Iter &amp;&amp;end)</td></tr>
-<tr class="separator:add68e5a261e15ef700ca25d30f7e47b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa103ba3dece88ec3be3f27ff198fdc65"><td class="memTemplParams" colspan="2">template&lt;typename Iter &gt; </td></tr>
+<tr class="memitem:aa103ba3dece88ec3be3f27ff198fdc65"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#aa103ba3dece88ec3be3f27ff198fdc65">UBStream</a> (Iter begin, Iter end)</td></tr>
+<tr class="separator:aa103ba3dece88ec3be3f27ff198fdc65"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6f3457916cde7548d0e2e7261da6c96e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a6f3457916cde7548d0e2e7261da6c96e">UBStream</a> (std::shared_ptr&lt; <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">iterators::Iterator</a>&lt; BASE &gt; &gt; &amp;&amp;source)</td></tr>
 <tr class="separator:a6f3457916cde7548d0e2e7261da6c96e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8c9ca75a8c9299650ad930373eb94ff5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a8c9ca75a8c9299650ad930373eb94ff5">UBStream</a> (std::vector&lt; std::shared_ptr&lt; <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_processor.html">Processor</a> &gt; &gt; processorsList, std::shared_ptr&lt; <a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">iterators::Iterator</a>&lt; BASE &gt; &gt; sourceData)</td></tr>
@@ -118,7 +118,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a5914a09e60a76ce1e1740a30940d5bc4"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a5914a09e60a76ce1e1740a30940d5bc4">UBStream</a> (const <a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">UBStream</a>&lt; T, S, BASE, Other &gt; &amp;other)</td></tr>
 <tr class="memdesc:a5914a09e60a76ce1e1740a30940d5bc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Any stream with the same elements and source, whatever its operations are.  <br /></td></tr>
 <tr class="separator:a5914a09e60a76ce1e1740a30940d5bc4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4def8556fdf72019e5540a8836ff49f1"><td class="memTemplParams" colspan="2">template&lt;typename Mapper , typename E  = typename std::invoke_result&lt;Mapper, T&gt;::type&gt; </td></tr>
+<tr class="memitem:a4def8556fdf72019e5540a8836ff49f1"><td class="memTemplParams" colspan="2">template&lt;typename Mapper , typename E  = std::decay_t&lt;std::invoke_result_t&lt;Mapper, T&gt;&gt;&gt; </td></tr>
 <tr class="memitem:a4def8556fdf72019e5540a8836ff49f1"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#a4def8556fdf72019e5540a8836ff49f1">map</a> (Mapper &amp;&amp;mapper)</td></tr>
 <tr class="memdesc:a4def8556fdf72019e5540a8836ff49f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a stream consisting of the results of applying the given function to the elements of this stream.  <br /></td></tr>
 <tr class="separator:a4def8556fdf72019e5540a8836ff49f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -305,8 +305,8 @@ class aalbatross::utils::streams::UBStream&lt; T, S, BASE, Stage &gt;</div><p>A 
   </dd>
 </dl>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="add68e5a261e15ef700ca25d30f7e47b5" name="add68e5a261e15ef700ca25d30f7e47b5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#add68e5a261e15ef700ca25d30f7e47b5">&#9670;&#160;</a></span>UBStream() <span class="overload">[1/4]</span></h2>
+<a id="aa103ba3dece88ec3be3f27ff198fdc65" name="aa103ba3dece88ec3be3f27ff198fdc65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa103ba3dece88ec3be3f27ff198fdc65">&#9670;&#160;</a></span>UBStream() <span class="overload">[1/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -321,13 +321,13 @@ template&lt;typename Iter &gt; </div>
         <tr>
           <td class="memname"><a class="el" href="structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html">aalbatross::utils::streams::UBStream</a>&lt; T, S, BASE, Stage &gt;::UBStream </td>
           <td>(</td>
-          <td class="paramtype">Iter &amp;&amp;&#160;</td>
+          <td class="paramtype">Iter&#160;</td>
           <td class="paramname"><em>begin</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Iter &amp;&amp;&#160;</td>
+          <td class="paramtype">Iter&#160;</td>
           <td class="paramname"><em>end</em>&#160;</td>
         </tr>
         <tr>
@@ -1233,7 +1233,7 @@ template&lt;typename T , typename S  = T, typename BASE  = T, typename Stage  = 
 <div class="memtemplate">
 template&lt;typename T , typename S  = T, typename BASE  = T, typename Stage  = detail::AnyStage&lt;T, BASE&gt;&gt; </div>
 <div class="memtemplate">
-template&lt;typename Mapper , typename E  = typename std::invoke_result&lt;Mapper, T&gt;::type&gt; </div>
+template&lt;typename Mapper , typename E  = std::decay_t&lt;std::invoke_result_t&lt;Mapper, T&gt;&gt;&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">

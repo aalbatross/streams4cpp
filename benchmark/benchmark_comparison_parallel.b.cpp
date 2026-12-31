@@ -75,6 +75,10 @@ double loopParallelSum(const Data &data, size_t threads) {
 }
 double streamSum(const Data &data, size_t) { return streamOf(data).map(slow).sum(); }
 double streamParallelSum(const Data &data, size_t threads) { return streamOf(data).parallel(threads).map(slow).sum(); }
+// the same with a lambda: the name of a function is passed as a pointer, which compilers often cannot look into
+constexpr auto slowLambda = [](int x) { return slow(x); };
+double streamSumLambda(const Data &data, size_t) { return streamOf(data).map(slowLambda).sum(); }
+double streamParallelSumLambda(const Data &data, size_t threads) { return streamOf(data).parallel(threads).map(slowLambda).sum(); }
 
 // slow map, filter, collect into a vector in the original order
 std::vector<double> loopVector(const Data &data, size_t) {
@@ -279,6 +283,7 @@ COMPARE(loop, Chain, chain);
 COMPARE(stream, Chain, chain);
 COMPARE(loop, Sum, sum);
 COMPARE(stream, Sum, sum);
+COMPARE(stream, SumLambda, sum_lambda);
 COMPARE(loop, Vector, vector);
 COMPARE(stream, Vector, vector);
 COMPARE(loop, Groups, groups);

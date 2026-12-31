@@ -178,7 +178,7 @@ TEST(CombiningStreams, ZipRejectsASourceItCannotReadTwice) {
   std::istringstream text("a b c");
   std::istream_iterator<std::string> begin(text);
   std::istream_iterator<std::string> end;
-  auto words = UBStream<std::string>(std::move(begin), std::move(end));
+  auto words = UBStream<std::string>(begin, end);
   EXPECT_THROW(words.zipWith(words), std::invalid_argument);
   EXPECT_THAT(words.zipWith(UBStream<int>::range(1)).toVector(), ElementsAre(Pair("a", 1), Pair("b", 2), Pair("c", 3)));
 }

@@ -10,7 +10,9 @@ set(TEST_FILES
         test_streamcollector.t.cpp
         test_ub_stream.t.cpp
         test_combining_streams.t.cpp
-        test_typed_pipelines.t.cpp)
+        test_typed_pipelines.t.cpp
+        test_filtered_reductions.t.cpp
+        test_validation.t.cpp)
 
 find_package(GTest CONFIG REQUIRED)
 include_directories(${GTest_INCLUDE_DIR})

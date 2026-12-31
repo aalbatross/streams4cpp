@@ -9,7 +9,8 @@ var namespaceaalbatross_1_1utils_1_1streams =
       [ "passAfter", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a9a087ffb7923fa1d82a06af810f63f6c", null ],
       [ "passAfter", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a69b7f9047370dc2b15501215597c15aa", null ],
       [ "passFirst", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#ad40e5c0f479901be3a6059c42c183547", null ],
-      [ "readChunks", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#af9039e68ffc378dcabd5b00d0275d392", null ]
+      [ "readChunks", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#af9039e68ffc378dcabd5b00d0275d392", null ],
+      [ "ReductionFunction", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#aeb48da030ee48b8afbba8a63fd3b4954", null ]
     ] ],
     [ "Collector", "classaalbatross_1_1utils_1_1streams_1_1_collector.html", "classaalbatross_1_1utils_1_1streams_1_1_collector" ],
     [ "Collectors", "structaalbatross_1_1utils_1_1streams_1_1_collectors.html", null ],

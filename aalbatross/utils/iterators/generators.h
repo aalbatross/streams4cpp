@@ -48,6 +48,20 @@ struct RangeIterator final : public Iterator<T> {
     while (dPosition_ != dCount_ && visitor.accept(at(dPosition_++))) {}
   }
 
+  /// Pass the remaining integers to a function until it returns false. Unlike with a visitor, compilers see the whole loop.
+  template<typename Function>
+  void passRemaining(Function &&function) {
+    struct Position {// a local value is faster, but the iterator has to know it afterwards, even if the function throws
+      explicit Position(std::uint64_t &position) : dTarget(position), dValue(position) {}
+      Position(const Position &) = delete;
+      Position &operator=(const Position &) = delete;
+      ~Position() { dTarget = dValue; }
+      std::uint64_t &dTarget;
+      std::uint64_t dValue;
+    } position(dPosition_);
+    while (position.dValue != dCount_ && function(at(position.dValue++))) {}
+  }
+
   bool nextChunk(std::vector<T> &chunk, std::size_t max) override {
     chunk.resize(static_cast<std::size_t>(std::min<std::uint64_t>(max, dCount_ - dPosition_)));
     for (std::size_t i = 0; i < chunk.size(); i++) {

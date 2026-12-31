@@ -12,44 +12,44 @@ See [Comparison](Comparison.md) for how streams4cpp performs next to loops and C
 | OS | macOS 27.3.1 |
 | Compiler | Apple clang 21.0.0, C++17, Release build |
 | Google Benchmark | 1.7.1 |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 
 ## Collectors Benchmark Results
 Times are CPU time per iteration, as the median of 5 runs. Lower is better.
 
 | Benchmark | Operation | Time (ms) | Elements per second |
 |---|---|---:|---:|
-| `BM_StreamGroupByOnSingleColumn` | `groupingBy`, 10 keys | 2.21 | 453M |
-| `BM_StreamGroupByCascadingWithDuplicates` | `groupingBy` + `averaging`, 10 keys | 1.07 | 935M |
-| `BM_StreamGroupByCascadingWithNoDuplicates` | `groupingBy` + `averaging`, 1M unique keys | 15.97 | 63M |
-| `BM_StreamGroupByCascadingWithNoDuplicatesShuffled` | `groupingBy` + `averaging`, 1M unique keys, shuffled | 24.28 | 41M |
-| `BM_StreamPartitionByCascadingWithDuplicates` | `partitioningBy` + `averaging`, 10 distinct values | 0.509 | 1,966M |
-| `BM_StreamPartitionByCascadingWithNoDuplicates` | `partitioningBy` + `averaging`, 1M distinct values | 0.512 | 1,954M |
-| `BM_StreamJoiningString` | `joining` | 5.88 | 170M |
+| `BM_StreamGroupByOnSingleColumn` | `groupingBy`, 10 keys | 2.48 | 403M |
+| `BM_StreamGroupByCascadingWithDuplicates` | `groupingBy` + `averaging`, 10 keys | 1.14 | 880M |
+| `BM_StreamGroupByCascadingWithNoDuplicates` | `groupingBy` + `averaging`, 1M unique keys | 18.02 | 55M |
+| `BM_StreamGroupByCascadingWithNoDuplicatesShuffled` | `groupingBy` + `averaging`, 1M unique keys, shuffled | 25.06 | 40M |
+| `BM_StreamPartitionByCascadingWithDuplicates` | `partitioningBy` + `averaging`, 10 distinct values | 0.544 | 1,838M |
+| `BM_StreamPartitionByCascadingWithNoDuplicates` | `partitioningBy` + `averaging`, 1M distinct values | 0.547 | 1,827M |
+| `BM_StreamJoiningString` | `joining` | 6.25 | 160M |
 | `BM_StreamCounting` | `counting` | < 0.001 | n/a |
-| `BM_StreamSumming` | `summingLong` | 0.066 | 15,232M |
-| `BM_StreamAveraging` | `averaging` | 0.501 | 1,994M |
-| `BM_StreamToVector` | `toVector` | 0.086 | 11,569M |
-| `BM_StreamToSet` | `toSet`, 1,000 distinct values | 2.36 | 424M |
-| `BM_StreamToSetShuffled` | `toSet`, 1,000 distinct values, shuffled | 25.28 | 40M |
-| `BM_StreamToList` | `toList` | 9.37 | 107M |
-| `BM_StreamMapFilterMapSumming` | `map`, `filter`, `map`, `summingLong` | 0.435 | 2,299M |
-| `BM_StreamMapFilterToVector` | `map`, `filter`, `toVector` | 0.487 | 2,053M |
-| `BM_StreamFilterShuffledCounting` | `filter` keeping a random half, `counting` | 0.230 | 4,347M |
-| `BM_StreamMapFilterStringJoining` | `map` to string, `filter`, `joining` | 11.27 | 89M |
+| `BM_StreamSumming` | `summingLong` | 0.071 | 13,989M |
+| `BM_StreamAveraging` | `averaging` | 0.500 | 2,001M |
+| `BM_StreamToVector` | `toVector` | 0.094 | 10,604M |
+| `BM_StreamToSet` | `toSet`, 1,000 distinct values | 2.31 | 432M |
+| `BM_StreamToSetShuffled` | `toSet`, 1,000 distinct values, shuffled | 26.00 | 38M |
+| `BM_StreamToList` | `toList` | 10.21 | 98M |
+| `BM_StreamMapFilterMapSumming` | `map`, `filter`, `map`, `summingLong` | 0.473 | 2,116M |
+| `BM_StreamMapFilterToVector` | `map`, `filter`, `toVector` | 0.532 | 1,878M |
+| `BM_StreamFilterShuffledCounting` | `filter` keeping a random half, `counting` | 0.072 | 13,845M |
+| `BM_StreamMapFilterStringJoining` | `map` to string, `filter`, `joining` | 12.33 | 81M |
 | `BM_StreamMapLimit` | `map`, `limit(10)`, `toVector` | < 0.001 | n/a |
 | `BM_StreamMapFilterHead` | `map`, `filter`, `head` | 0.001 | n/a |
-| `BM_StreamFindHalfway` | `find`, match halfway | 0.058 | n/a |
-| `BM_StreamAnyMatchWithoutMatch` | `anyMatch`, no match | 0.105 | 9,496M |
+| `BM_StreamFindHalfway` | `find`, match halfway | 0.064 | n/a |
+| `BM_StreamAnyMatchWithoutMatch` | `anyMatch`, no match | 0.126 | 7,957M |
 | `BM_StreamAllMatchFailingFirst` | `allMatch`, first element fails | < 0.001 | n/a |
 | `BM_StreamTail` | `tail` | < 0.001 | n/a |
-| `BM_StreamMax` | `max` | 0.116 | 8,586M |
-| `BM_StreamMin` | `min` | 0.117 | 8,566M |
-| `BM_UBStreamToVector` | `UBStream`: `toVector` | 1.75 | 570M |
-| `BM_UBStreamMapFilterMapSumming` | `UBStream`: `map`, `filter`, `map`, `summingLong` | 2.90 | 344M |
+| `BM_StreamMax` | `max` | 0.121 | 8,266M |
+| `BM_StreamMin` | `min` | 0.121 | 8,268M |
+| `BM_UBStreamToVector` | `UBStream`: `toVector` | 1.77 | 565M |
+| `BM_UBStreamMapFilterMapSumming` | `UBStream`: `map`, `filter`, `map`, `summingLong` | 2.89 | 346M |
 | `BM_UBStreamMapLimit` | `UBStream`: `map`, `limit(10)`, `toVector` | < 0.001 | n/a |
-| `BM_UBStreamFixedWindowSumming` | `UBStream`: `fixed(10)`, `map`, `toVector` | 1.13 | 884M |
-| `BM_UBStreamSlidingWindowSumming` | `UBStream`: `sliding(10)`, `map`, `toVector` | 4.64 | 215M |
+| `BM_UBStreamFixedWindowSumming` | `UBStream`: `fixed(10)`, `map`, `toVector` | 1.10 | 908M |
+| `BM_UBStreamSlidingWindowSumming` | `UBStream`: `sliding(10)`, `map`, `toVector` | 4.46 | 224M |
 
 `counting` and `tail` have no meaningful throughput: for a `std::vector` source they do not have to visit the elements. The
 operations that stop reading the source early have none either.
@@ -62,41 +62,41 @@ a stream, so the compiler can optimize a chain as a whole. Storing a chain as `S
 [User Guide](UserGuide.md).
 
 ## Results on Linux With GCC
-The same benchmarks on an Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 3 runs.
+The same benchmarks on an Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 5 runs.
 
 | Operation | Time (ms) |
 |---|---:|
-| `groupingBy`, 10 keys | 5.07 |
-| `groupingBy` + `averaging`, 10 keys | 3.69 |
-| `groupingBy` + `averaging`, 1M unique keys | 84.84 |
-| `groupingBy` + `averaging`, 1M unique keys, shuffled | 116.89 |
-| `partitioningBy` + `averaging`, 10 distinct values | 2.12 |
-| `partitioningBy` + `averaging`, 1M distinct values | 2.24 |
-| `joining` | 13.54 |
+| `groupingBy`, 10 keys | 4.85 |
+| `groupingBy` + `averaging`, 10 keys | 3.67 |
+| `groupingBy` + `averaging`, 1M unique keys | 134.37 |
+| `groupingBy` + `averaging`, 1M unique keys, shuffled | 112.44 |
+| `partitioningBy` + `averaging`, 10 distinct values | 2.18 |
+| `partitioningBy` + `averaging`, 1M distinct values | 2.17 |
+| `joining` | 14.07 |
 | `counting` | < 0.001 |
-| `summingLong` | 0.349 |
-| `averaging` | 1.25 |
-| `toVector` | 0.622 |
-| `toSet`, 1,000 distinct values | 6.88 |
-| `toSet`, 1,000 distinct values, shuffled | 44.72 |
-| `toList` | 39.71 |
-| `map`, `filter`, `map`, `summingLong` | 1.47 |
-| `map`, `filter`, `toVector` | 1.64 |
-| `filter` keeping a random half, `counting` | 0.931 |
-| `map` to string, `filter`, `joining` | 33.07 |
+| `summingLong` | 0.355 |
+| `averaging` | 1.22 |
+| `toVector` | 0.625 |
+| `toSet`, 1,000 distinct values | 6.20 |
+| `toSet`, 1,000 distinct values, shuffled | 44.26 |
+| `toList` | 40.22 |
+| `map`, `filter`, `map`, `summingLong` | 1.43 |
+| `map`, `filter`, `toVector` | 1.62 |
+| `filter` keeping a random half, `counting` | 0.652 |
+| `map` to string, `filter`, `joining` | 33.96 |
 | `map`, `limit(10)`, `toVector` | 0.001 |
-| `map`, `filter`, `head` | 0.003 |
-| `find`, match halfway | 0.225 |
-| `anyMatch`, no match | 0.474 |
+| `map`, `filter`, `head` | 0.002 |
+| `find`, match halfway | 0.227 |
+| `anyMatch`, no match | 0.472 |
 | `allMatch`, first element fails | < 0.001 |
 | `tail` | 0.002 |
-| `max` | 0.631 |
-| `min` | 0.945 |
-| `UBStream`: `toVector` | 2.39 |
-| `UBStream`: `map`, `filter`, `map`, `summingLong` | 4.34 |
+| `max` | 0.618 |
+| `min` | 0.926 |
+| `UBStream`: `toVector` | 2.33 |
+| `UBStream`: `map`, `filter`, `map`, `summingLong` | 4.27 |
 | `UBStream`: `map`, `limit(10)`, `toVector` | < 0.001 |
-| `UBStream`: `fixed(10)`, `map`, `toVector` | 5.34 |
-| `UBStream`: `sliding(10)`, `map`, `toVector` | 10.46 |
+| `UBStream`: `fixed(10)`, `map`, `toVector` | 4.35 |
+| `UBStream`: `sliding(10)`, `map`, `toVector` | 11.48 |
 
 ## Operations of Stream and UBStream
 Time in milliseconds for 1 million elements, as the median of 5 runs, on the two machines above. Almost all of them end with
@@ -104,35 +104,38 @@ Time in milliseconds for 1 million elements, as the median of 5 runs, on the two
 
 | Operation | Mac, `Stream` | Mac, `UBStream` | Xeon, `Stream` | Xeon, `UBStream` |
 |---|---:|---:|---:|---:|
-| `sum` | 0.066 | 0.065 | 0.350 | 0.508 |
+| `sum` | 0.072 | 0.071 | 0.354 | 0.525 |
 | `count` | < 0.001 | < 0.001 | < 0.001 | < 0.001 |
-| `toSet`, 1,000 distinct values, shuffled | 25.52 | 26.23 | 44.11 | 42.48 |
-| `takeWhile`, `sum` | 0.170 | 0.352 | 0.686 | 1.58 |
-| `takeUntil`, `sum` | 0.197 | 0.264 | 0.684 | 0.622 |
-| `skipWhile` leaving out the first half, `sum` | 0.093 | 0.362 | 0.409 | 1.24 |
-| `scan`, `sum` | 1.32 | 0.375 | 2.06 | 1.66 |
-| `distinctUntilChanged`, every value 10 times, `sum` | 0.443 | 0.277 | 1.39 | 0.518 |
-| `peek`, `sum` | 0.119 | 0.356 | 0.733 | 1.60 |
-| `index`, `map`, `sum` | 0.757 | 1.07 | 2.67 | 1.62 |
-| `defaultIfEmpty`, `sum` | 0.066 | 0.067 | 0.353 | 0.539 |
-| `concatWith`, two halves, `sum` | 0.066 | 0.066 | 0.352 | 0.528 |
-| `startWith`, two halves, `sum` | 0.067 | 0.067 | 0.353 | 0.538 |
-| `zipWith` a second stream, `sum` | 0.428 | 2.43 | 1.80 | 5.88 |
-| `repeat(9)` of 100,000 elements, `sum` | 0.066 | 0.066 | 0.253 | 0.487 |
-| `range`, `sum` | 0.115 | 1.71 | 0.867 | 2.51 |
-| `generate`, `limit`, `sum` | 0.915 | 1.03 | 1.54 | 2.49 |
-| `buffer(10)`, `map`, `sum` | n/a | 1.25 | n/a | 5.81 |
-| `buffer(10, 5)`, `map`, `sum` | n/a | 1.87 | n/a | 7.90 |
-| `bufferUntil`, groups of 10, `map`, `sum` | n/a | 1.79 | n/a | 3.66 |
-| `bufferWhile`, groups of 9, `map`, `sum` | n/a | 0.802 | n/a | 3.30 |
+| `toSet`, 1,000 distinct values, shuffled | 26.85 | 25.25 | 44.91 | 42.08 |
+| `takeWhile`, `sum` | 0.182 | 0.382 | 0.679 | 1.60 |
+| `takeUntil`, `sum` | 0.183 | 0.282 | 0.670 | 0.919 |
+| `skipWhile` leaving out the first half, `sum` | 0.100 | 0.388 | 0.408 | 1.18 |
+| `scan`, `sum` | 1.36 | 0.680 | 2.09 | 1.72 |
+| `distinctUntilChanged`, every value 10 times, `sum` | 0.483 | 0.294 | 0.957 | 0.541 |
+| `peek`, `sum` | 0.128 | 0.383 | 0.747 | 1.62 |
+| `index`, `map`, `sum` | 0.760 | 0.476 | 2.69 | 1.60 |
+| `defaultIfEmpty`, `sum` | 0.071 | 0.071 | 0.352 | 0.522 |
+| `concatWith`, two halves, `sum` | 0.071 | 0.071 | 0.354 | 0.535 |
+| `startWith`, two halves, `sum` | 0.072 | 0.072 | 0.353 | 0.515 |
+| `zipWith` a second stream, `sum` | 0.504 | 2.57 | 1.77 | 5.83 |
+| `repeat(9)` of 100,000 elements, `sum` | 0.071 | 0.070 | 0.216 | 0.474 |
+| `range`, `sum` | 0.122 | < 0.001 | 0.836 | 0.234 |
+| `generate`, `limit`, `sum` | 0.987 | 1.11 | 1.52 | 2.46 |
+| `buffer(10)`, `map`, `sum` | n/a | 1.34 | n/a | 5.10 |
+| `buffer(10, 5)`, `map`, `sum` | n/a | 2.04 | n/a | 7.70 |
+| `bufferUntil`, groups of 10, `map`, `sum` | n/a | 1.89 | n/a | 3.62 |
+| `bufferWhile`, groups of 9, `map`, `sum` | n/a | 0.826 | n/a | 2.95 |
 
 - Operations that only pass elements on, such as `concatWith` or `defaultIfEmpty`, cost almost nothing. `count` without other
   operations only looks at the size of the vector.
-- `UBStream` passes on one element at a time and is slower for `takeWhile`, `skipWhile`, `peek`, `zipWith` and `range`, but as fast or
-  faster for `scan`, `takeUntil` and `distinctUntilChanged`, where chunks do not help.
+- `UBStream` passes on one element at a time and is slower for `takeWhile`, `takeUntil`, `skipWhile`, `peek` and `zipWith`, but
+  faster for `scan`, `distinctUntilChanged` and `index`, where chunks do not help.
+- For `range` followed by `sum`, Apple clang replaces the loop of `UBStream` with a formula. That does not work with most other
+  operations in between: with a `map`, it takes about 0.2 ms on the Mac.
 - `zipWith` of `Stream` reads the second stream into memory first, which makes it fast, but needs a stream that ends.
 - The `buffer` operations only exist in `UBStream`.
 - Results of the windows and buffers vary by up to 20% with GCC, depending on what else is in the same source file.
+  `scan`, `index` and `takeUntil` of `UBStream` vary even more, up to a factor of two on the Mac.
 
 ## Parallel Streams
 Speedup of `parallel()` over the same stream without it, for 1 million elements. Times are elapsed time, as the median of
@@ -143,37 +146,37 @@ Apple M4 Pro, 14 cores of which 10 are fast:
 
 | Operation | Sequential (ms) | 2 threads | 4 threads | 8 threads | 14 threads |
 |---|---:|---:|---:|---:|---:|
-| `map` with a slow function, `sum` | 11.98 | 2.0x | 3.5x | 6.9x | 8.4x |
-| `map` with a slow function, `filter`, `toVector` | 6.12 | 1.0x | 1.8x | 3.3x | 3.9x |
-| `map` with a slow function, `find`, match at 90% | 3.38 | 0.8x | 1.5x | 2.7x | 4.1x |
-| `map` to string, `toVector` | 7.34 | 1.5x | 2.1x | 2.8x | 3.1x |
-| `map`, `filter`, `sum` | 0.360 | 1.6x | 2.5x | 3.8x | 4.1x |
-| `summingDouble` with a slow function | 11.91 | 1.9x | 3.6x | 6.8x | 8.4x |
-| `averaging` | 0.505 | 1.7x | 2.9x | 4.7x | 5.1x |
-| `map` to string, `joining` | 12.24 | 1.9x | 3.4x | 6.1x | 7.7x |
-| `toSet`, 1,000 distinct values | 6.12 | 1.9x | 3.1x | 4.6x | 4.9x |
-| `toSet`, 100,000 distinct values | 35.77 | 0.8x | 0.8x | 1.0x | 1.1x |
-| `groupingBy` + `averaging`, 10 keys | 1.78 | 1.9x | 3.6x | 6.3x | 7.5x |
-| `groupingBy`, 10 keys | 2.62 | 1.8x | 3.0x | 4.3x | 4.6x |
-| `groupingBy` + `averaging`, 1M unique keys | 19.24 | 1.0x | 1.0x | 1.0x | 1.0x |
+| `map` with a slow function, `sum` | 11.89 | 2.0x | 3.5x | 6.8x | 8.4x |
+| `map` with a slow function, `filter`, `toVector` | 6.04 | 1.0x | 1.8x | 3.2x | 3.8x |
+| `map` with a slow function, `find`, match at 90% | 3.42 | 0.9x | 1.5x | 2.8x | 4.2x |
+| `map` to string, `toVector` | 7.69 | 1.5x | 2.2x | 3.0x | 3.3x |
+| `map`, `filter`, `sum` | 0.219 | 1.6x | 2.3x | 3.3x | 3.1x |
+| `summingDouble` with a slow function | 11.86 | 1.9x | 3.6x | 6.8x | 8.4x |
+| `averaging` | 0.508 | 1.7x | 2.9x | 4.7x | 5.1x |
+| `map` to string, `joining` | 12.86 | 1.9x | 3.5x | 6.3x | 8.0x |
+| `toSet`, 1,000 distinct values | 6.23 | 1.9x | 3.3x | 5.0x | 5.4x |
+| `toSet`, 100,000 distinct values | 39.09 | 0.8x | 0.9x | 1.1x | 1.2x |
+| `groupingBy` + `averaging`, 10 keys | 1.80 | 1.9x | 3.6x | 6.4x | 7.5x |
+| `groupingBy`, 10 keys | 2.65 | 1.7x | 3.0x | 4.2x | 4.5x |
+| `groupingBy` + `averaging`, 1M unique keys | 20.86 | 1.0x | 1.1x | 1.1x | 1.0x |
 
 Intel Xeon Platinum 8173M, 112 threads, GCC 15.2:
 
 | Operation | Sequential (ms) | 2 threads | 4 threads | 8 threads | 112 threads |
 |---|---:|---:|---:|---:|---:|
-| `map` with a slow function, `sum` | 70.07 | 1.9x | 3.8x | 7.6x | 50.9x |
-| `map` with a slow function, `filter`, `toVector` | 81.32 | 1.5x | 2.5x | 3.2x | 17.4x |
-| `map` with a slow function, `find`, match at 90% | 41.36 | 1.3x | 2.0x | 2.4x | 38.5x |
-| `map` to string, `toVector` | 70.27 | 1.1x | 2.0x | 2.4x | 5.4x |
-| `map`, `filter`, `sum` | 1.14 | 0.9x | 1.3x | 2.0x | 3.0x |
-| `summingDouble` with a slow function | 73.91 | 1.8x | 2.5x | 3.1x | 58.2x |
-| `averaging` | 1.22 | 0.9x | 1.5x | 2.2x | 2.6x |
-| `map` to string, `joining` | 33.41 | 1.2x | 1.6x | 2.1x | 7.7x |
-| `toSet`, 1,000 distinct values | 34.63 | 1.3x | 2.0x | 2.4x | 3.2x |
-| `toSet`, 100,000 distinct values | 76.48 | 0.5x | 0.5x | 0.4x | 0.6x |
-| `groupingBy` + `averaging`, 10 keys | 4.25 | 1.0x | 1.2x | 1.9x | 8.6x |
-| `groupingBy`, 10 keys | 4.66 | 0.8x | 1.1x | 1.5x | 1.9x |
-| `groupingBy` + `averaging`, 1M unique keys | 103.73 | 0.9x | 0.9x | 0.9x | 1.0x |
+| `map` with a slow function, `sum` | 70.62 | 2.0x | 3.4x | 7.6x | 52.9x |
+| `map` with a slow function, `filter`, `toVector` | 74.86 | 1.5x | 2.2x | 3.1x | 16.5x |
+| `map` with a slow function, `find`, match at 90% | 41.21 | 1.4x | 2.0x | 2.5x | 37.8x |
+| `map` to string, `toVector` | 59.71 | 1.1x | 1.6x | 2.0x | 4.5x |
+| `map`, `filter`, `sum` | 1.15 | 0.9x | 1.3x | 1.9x | 2.9x |
+| `summingDouble` with a slow function | 69.77 | 1.6x | 2.2x | 3.4x | 55.0x |
+| `averaging` | 1.24 | 1.0x | 1.5x | 2.2x | 3.1x |
+| `map` to string, `joining` | 34.15 | 1.2x | 1.6x | 2.2x | 7.7x |
+| `toSet`, 1,000 distinct values | 32.42 | 1.2x | 1.7x | 2.3x | 3.2x |
+| `toSet`, 100,000 distinct values | 75.15 | 0.3x | 0.4x | 0.5x | 0.6x |
+| `groupingBy` + `averaging`, 10 keys | 4.32 | 1.0x | 1.2x | 2.1x | 9.5x |
+| `groupingBy`, 10 keys | 4.72 | 0.8x | 1.0x | 1.5x | 1.9x |
+| `groupingBy` + `averaging`, 1M unique keys | 112.08 | 0.8x | 1.0x | 1.0x | 1.0x |
 
 - Without `parallel()`, the compiler vectorizes the slow function on the Mac if `filter` or `find` follow it, but it does not do so
   for the threads. That halves the sequential time, so two threads gain nothing there.
@@ -185,14 +188,14 @@ Handing the work to other threads takes time, so short computations get slower. 
 
 | Summing | Mac, sequential | Mac, parallel | Xeon, sequential | Xeon, parallel |
 |---|---:|---:|---:|---:|
-| Slow function, 100 elements | 1.2 | 28.6 | 7.4 | 183 |
-| Slow function, 1,000 elements | 11.9 | 31.8 | 69.6 | 182 |
-| Slow function, 10,000 elements | 118 | 67.0 | 714 | 561 |
-| Slow function, 100,000 elements | 1,192 | 367 | 7,023 | 4,899 |
-| Fast function, 100 elements | 0.1 | 21.1 | 0.2 | 181 |
-| Fast function, 1,000 elements | 0.4 | 25.8 | 1.3 | 189 |
-| Fast function, 10,000 elements | 3.7 | 28.7 | 11.9 | 185 |
-| Fast function, 100,000 elements | 37.4 | 37.4 | 111 | 206 |
+| Slow function, 100 elements | 1.2 | 27.0 | 7.1 | 183 |
+| Slow function, 1,000 elements | 11.9 | 31.5 | 71.4 | 183 |
+| Slow function, 10,000 elements | 118 | 65.8 | 702 | 553 |
+| Slow function, 100,000 elements | 1,182 | 367 | 7,071 | 4,576 |
+| Fast function, 100 elements | 0.1 | 21.2 | 0.2 | 185 |
+| Fast function, 1,000 elements | 0.3 | 24.9 | 1.4 | 190 |
+| Fast function, 10,000 elements | 2.4 | 27.9 | 12.0 | 184 |
+| Fast function, 100,000 elements | 22.8 | 34.9 | 115 | 204 |
 
 ## Running the Benchmarks
 Configure a Release build as described in the [README](../README.md), then run:

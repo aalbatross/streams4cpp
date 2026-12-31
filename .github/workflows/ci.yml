@@ -52,6 +52,45 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure --no-tests=error
 
+  format:
+    name: Format
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format-21
+      - name: Compare the code with .clang-format
+        run: git ls-files -z '*.h' '*.cpp' | xargs -0 clang-format-21 --style=file --dry-run --Werror
+
+  static-analysis:
+    name: Static analysis
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    env:
+      CC: clang-21
+      CXX: clang++-21
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install conan and clang-tidy
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang-21 clang-tidy-21
+          pipx install conan
+          conan profile detect
+      - name: Configure
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_DOC=OFF
+          -DCLANG_FORMAT_EXE=OFF -DCLANG_TIDY_EXE=OFF
+      # the tests are also built as C++20, checking them once is enough
+      - name: Leave out the second build of the tests
+        run: |
+          jq '[.[] | select(.command | contains("streams4cpp.cxx20.t") | not)]' build/compile_commands.json > commands.json
+          mv commands.json build/compile_commands.json
+      - name: Run clang-tidy
+        run: >
+          git ls-files -z 'test/*.t.cpp' 'benchmark/*.cpp' |
+          xargs -0 -P 4 -n 1 clang-tidy-21 --quiet -p build --config-file=.github/clang-tidy.yml
+
   package:
     name: Use the library in ${{ matrix.name }}
     runs-on: ${{ matrix.os }}

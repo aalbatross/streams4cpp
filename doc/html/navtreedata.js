@@ -25,8 +25,21 @@
 var NAVTREE =
 [
   [ "streams4cpp", "index.html", [
-    [ "Introduction", "index.html", "index" ],
     [ "Benchmarks", "md_doc_2_benchmark.html", [
+      [ "Introduction", "index.html#autotoc_md96", null ],
+      [ "Features", "index.html#autotoc_md97", null ],
+      [ "Quick Start", "index.html#autotoc_md98", null ],
+      [ "Documentation", "index.html#autotoc_md99", null ],
+      [ "Illustrative Examples", "index.html#autotoc_md100", [
+        [ "Word Count in a File", "index.html#autotoc_md101", null ],
+        [ "Moving average on stream", "index.html#autotoc_md102", null ],
+        [ "Using several threads", "index.html#autotoc_md103", null ],
+        [ "Reading CSV file line by line to POD(Plain Old data)", "index.html#autotoc_md104", null ]
+      ] ],
+      [ "Installation Guide", "index.html#autotoc_md105", [
+        [ "Install It", "index.html#autotoc_md106", null ],
+        [ "Build the Tests and Benchmarks", "index.html#autotoc_md107", null ]
+      ] ],
       [ "Environment", "md_doc_2_benchmark.html#autotoc_md1", null ],
       [ "Collectors Benchmark Results", "md_doc_2_benchmark.html#autotoc_md2", null ],
       [ "Results on Linux With GCC", "md_doc_2_benchmark.html#autotoc_md3", null ],
@@ -110,29 +123,30 @@ var NAVTREE =
         [ "Using your own thread pool", "md_doc_2_user_guide.html#autotoc_md73", null ],
         [ "Linking", "md_doc_2_user_guide.html#autotoc_md74", null ]
       ] ],
-      [ "Collectors", "md_doc_2_user_guide.html#autotoc_md75", [
-        [ "Group by", "md_doc_2_user_guide.html#autotoc_md76", [
-          [ "Group by on Single Column", "md_doc_2_user_guide.html#autotoc_md77", null ],
-          [ "Group by on Several Columns", "md_doc_2_user_guide.html#autotoc_md78", null ],
-          [ "Process the groups", "md_doc_2_user_guide.html#autotoc_md79", null ],
-          [ "Cascading Group by", "md_doc_2_user_guide.html#autotoc_md80", null ]
+      [ "Tips for Speed", "md_doc_2_user_guide.html#autotoc_md75", null ],
+      [ "Collectors", "md_doc_2_user_guide.html#autotoc_md76", [
+        [ "Group by", "md_doc_2_user_guide.html#autotoc_md77", [
+          [ "Group by on Single Column", "md_doc_2_user_guide.html#autotoc_md78", null ],
+          [ "Group by on Several Columns", "md_doc_2_user_guide.html#autotoc_md79", null ],
+          [ "Process the groups", "md_doc_2_user_guide.html#autotoc_md80", null ],
+          [ "Cascading Group by", "md_doc_2_user_guide.html#autotoc_md81", null ]
         ] ],
-        [ "Partitioning by", "md_doc_2_user_guide.html#autotoc_md81", null ],
-        [ "Mapping", "md_doc_2_user_guide.html#autotoc_md82", null ],
-        [ "Collecting and Then", "md_doc_2_user_guide.html#autotoc_md83", null ],
-        [ "Joining string", "md_doc_2_user_guide.html#autotoc_md84", null ],
-        [ "Counting", "md_doc_2_user_guide.html#autotoc_md85", null ],
-        [ "Summing", "md_doc_2_user_guide.html#autotoc_md86", null ],
-        [ "Averaging", "md_doc_2_user_guide.html#autotoc_md87", null ],
-        [ "Smallest and largest", "md_doc_2_user_guide.html#autotoc_md88", null ],
-        [ "Reducing", "md_doc_2_user_guide.html#autotoc_md89", null ],
-        [ "Collect as containers", "md_doc_2_user_guide.html#autotoc_md90", [
-          [ "Collect as any container", "md_doc_2_user_guide.html#autotoc_md91", null ],
-          [ "Collect as map", "md_doc_2_user_guide.html#autotoc_md92", null ]
+        [ "Partitioning by", "md_doc_2_user_guide.html#autotoc_md82", null ],
+        [ "Mapping", "md_doc_2_user_guide.html#autotoc_md83", null ],
+        [ "Collecting and Then", "md_doc_2_user_guide.html#autotoc_md84", null ],
+        [ "Joining string", "md_doc_2_user_guide.html#autotoc_md85", null ],
+        [ "Counting", "md_doc_2_user_guide.html#autotoc_md86", null ],
+        [ "Summing", "md_doc_2_user_guide.html#autotoc_md87", null ],
+        [ "Averaging", "md_doc_2_user_guide.html#autotoc_md88", null ],
+        [ "Smallest and largest", "md_doc_2_user_guide.html#autotoc_md89", null ],
+        [ "Reducing", "md_doc_2_user_guide.html#autotoc_md90", null ],
+        [ "Collect as containers", "md_doc_2_user_guide.html#autotoc_md91", [
+          [ "Collect as any container", "md_doc_2_user_guide.html#autotoc_md92", null ],
+          [ "Collect as map", "md_doc_2_user_guide.html#autotoc_md93", null ]
         ] ],
-        [ "Write your own Collector", "md_doc_2_user_guide.html#autotoc_md93", null ]
+        [ "Write your own Collector", "md_doc_2_user_guide.html#autotoc_md94", null ]
       ] ],
-      [ "Common Mistakes", "md_doc_2_user_guide.html#autotoc_md94", null ]
+      [ "Common Mistakes", "md_doc_2_user_guide.html#autotoc_md95", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -163,8 +177,8 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "md_doc_2_user_guide.html#autotoc_md85",
-"structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a495c02a965a7be98d5fbe41e7f9375cc",
-"structaalbatross_1_1utils_1_1streams_1_1_stream.html#ad4dbc337aef7f3b1c3df626a1fab94ac"
+"structaalbatross_1_1utils_1_1iterators_1_1_list_iterator.html#a1fb6ce51fcf75d9b36630d2d8071fe54",
+"structaalbatross_1_1utils_1_1streams_1_1_stream.html#abea0b1d5b6256e70b89dcc7264e9e5be"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

@@ -1,3 +1,10 @@
+[![CI](https://github.com/aalbatross/streams4cpp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aalbatross/streams4cpp/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/aalbatross/streams4cpp)](https://github.com/aalbatross/streams4cpp/releases/latest)
+[![C++17 and C++20](https://img.shields.io/badge/C%2B%2B-17%20%7C%2020-blue)](#quick-start)
+[![Header only](https://img.shields.io/badge/header--only-yes-blue)](#quick-start)
+[![Documentation](https://img.shields.io/badge/docs-user%20guide-blue)](https://aalbatross.github.io/streams4cpp/doc/UserGuide.html)
+[![License: MIT](https://img.shields.io/github/license/aalbatross/streams4cpp)](LICENSE)
+
 ## Introduction
 
 streams4cpp is a header only C++ library which implements [MapReduce](https://en.wikipedia.org/wiki/MapReduce) programming primitive in C++ 17. It aims to provide C++ programmers

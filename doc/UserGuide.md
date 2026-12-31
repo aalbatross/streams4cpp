@@ -496,6 +496,9 @@ auto nothing = data.stream().filter([](int element) { return element > 100; }).m
 // nothing: empty
 ```
 
+Leave out floating point values that are not a number first, for example with `filter`. No value is smaller or larger than those, so
+the result depends on their position, and can be another one with `parallel()`.
+
 ### Match
 Checks whether all, any or none of the elements fulfil a condition. This stops as soon as the result is known.
 
@@ -618,7 +621,7 @@ auto sum = copy.stream().parallel().map([](int element) { return element * eleme
 
 Grouping gains the most when there are few groups. With about as many groups as elements, combining them takes as long as
 grouping on one thread. The same goes for `toSet`: it gains with many duplicates, but with 100,000 distinct values among a
-million elements it was up to 2.3 times slower than without `parallel()`.
+million elements it was up to 3.4 times slower than without `parallel()`.
 
 ### Writing safe functions
 Functions passed to `map`, `filter`, `peek`, `reduce`, `find`, the matches and `Collectors` run on several threads at the same time.
@@ -715,6 +718,31 @@ its own stream: a stream and its copies share their position in the source.
 ### Linking
 Programs using streams may have to be linked with the thread library, for example with `-pthread`. The CMake target
 `streams4cpp` does this.
+
+## Tips for Speed
+- **Build with optimization**, such as `-DCMAKE_BUILD_TYPE=Release`. Without it, streams are many times slower.
+- **Pass lambdas instead of the names of functions.** Compilers often cannot look into a function that is passed by its name,
+  because the stream only gets a pointer to it. With a lambda they can, and may process several elements at once:
+
+```c++
+struct Shapes {
+  static double area(double radius) { return radius * radius * 3; }
+};
+collection::SVector radii{1.0, 2.0, 3.0};
+auto slower = radii.stream().map(Shapes::area).sum();
+auto faster = radii.stream().map([](double radius) { return Shapes::area(radius); }).sum();
+// slower: 42
+// faster: 42
+```
+
+- **End with `count` or `sum` right after a `filter`** if that is all you need. `Stream` then does not store the matches, and
+  `UBStream` does not need the CPU to guess which elements match. This also works with `Collectors::counting()`, and with sums of
+  integers. How much faster it is depends on the data: most if matches come in no particular order.
+- **Prefer `sum` to `reduce` for adding up the results of a `map`.** `sum` uses them directly, while `reduce` stores them first.
+- **Compile for your own CPU** with `-march=native` if the program only runs on that kind of machine. The compiler can then use its
+  newest vector instructions.
+- **Avoid streams for a few elements in hot code**, as creating a stream allocates memory.
+- See [Parallel Streams](#parallel-streams) for using several threads.
 
 ## Collectors
 Collectors are reductions for common tasks. They can be combined with each other, and work with `Stream` and `UBStream`.
@@ -928,7 +956,7 @@ auto extended = data.stream().collect(Collectors::toContainer(std::deque<int>{0,
 
 #### Collect as map
 The parameters are functions returning the key and the value. If a key occurs several times, the last value is used, unless
-a third function combines them. It starts with a default value, such as 0:
+a third function combines them. It gets the value so far and the next one:
 
 ```c++
 auto lastTitle = posts.stream().collect(Collectors::toMap<BlogPost>([](const BlogPost &post) { return post.author; },
