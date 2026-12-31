@@ -113,7 +113,7 @@ Time in milliseconds for 1 million elements, as the median of 5 runs, on the two
 | `scan`, `sum` | 1.32 | 0.375 | 2.06 | 1.66 |
 | `distinctUntilChanged`, every value 10 times, `sum` | 0.443 | 0.277 | 1.39 | 0.518 |
 | `peek`, `sum` | 0.119 | 0.356 | 0.733 | 1.60 |
-| `index`, `map`, `sum` | 0.757 | 1.07 | 2.67 | 1.62 |
+| `index`, `map`, `sum` | 0.715 | 1.07 | 2.67 | 1.62 |
 | `defaultIfEmpty`, `sum` | 0.066 | 0.067 | 0.353 | 0.539 |
 | `concatWith`, two halves, `sum` | 0.066 | 0.066 | 0.352 | 0.528 |
 | `startWith`, two halves, `sum` | 0.067 | 0.067 | 0.353 | 0.538 |

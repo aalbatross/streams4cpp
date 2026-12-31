@@ -174,7 +174,7 @@ Benchmarks</h1>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop   </th><th class="markdownTableHeadRight">C++20 ranges   </th><th class="markdownTableHeadRight">streams4cpp    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>0.21</b>   </td><td class="markdownTableBodyRight">2.47   </td><td class="markdownTableBodyRight">0.45    </td></tr>
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>0.21</b>   </td><td class="markdownTableBodyRight">2.47   </td><td class="markdownTableBodyRight">0.43    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight">2.72   </td><td class="markdownTableBodyRight">2.56   </td><td class="markdownTableBodyRight"><b>0.50</b>    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -194,8 +194,8 @@ Benchmarks</h1>
 </table>
 <p>C++20 ranges have no counterpart for grouping and sliding windows, so those have no result.</p>
 <ul>
-<li><b>Loops win simple arithmetic.</b> The compiler turns the whole loop into a few vector instructions. It sees all operations of a stream as well, but <code>map</code> and <code>filter</code> write their results to a small buffer for the next operation.</li>
-<li>**<code>count</code> and <code>sum</code> right after a <code>filter</code> are about as fast as a loop**, as they do not need that buffer. On the Xeon, <code>count</code> is slower than a loop. Ranges branch for every element of the sum.</li>
+<li><b>Loops win simple arithmetic.</b> The compiler turns the whole loop into a few vector instructions. It sees all operations of a stream as well, but <code>map</code> and <code>filter</code> write their results to a small buffer for the next operation, except right before <code>sum</code>.</li>
+<li>**<code>count</code> and <code>sum</code> right after a <code>filter</code> are about as fast as a loop**, as they do not need that buffer either. On the Xeon, <code>count</code> is slower than a loop. Ranges branch for every element of the sum.</li>
 <li><b>streams4cpp wins when filtering unpredictable data into a vector.</b> It filters numbers without branches, while the loop and the ranges depend on the CPU guessing which elements match. A loop written the same way would be as fast or faster.</li>
 <li><b>streams4cpp wins grouping by many keys</b> because it accumulates in a more compact hash table than <code>std::unordered_map</code>. The loop is the straightforward version, and reserving space or using another hash table would speed it up.</li>
 <li>**<code>UBStream</code> handles one element at a time**, as it is meant for sources without an end. For data in memory, a loop is faster.</li>
@@ -208,7 +208,7 @@ Benchmarks</h1>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop   </th><th class="markdownTableHeadRight">C++20 ranges   </th><th class="markdownTableHeadRight">streams4cpp    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>0.21</b>   </td><td class="markdownTableBodyRight">0.27   </td><td class="markdownTableBodyRight">0.45    </td></tr>
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>0.21</b>   </td><td class="markdownTableBodyRight">0.27   </td><td class="markdownTableBodyRight">0.43    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight">0.67   </td><td class="markdownTableBodyRight"><b>0.47</b>   </td><td class="markdownTableBodyRight"><b>0.48</b>    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -246,11 +246,11 @@ Limiting, Combining and Grouping 1 Million Elements, in Milliseconds</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>distinctUntilChanged</code> into a vector   </td><td class="markdownTableBodyRight"><b>2.64</b>   </td><td class="markdownTableBodyRight"><b>2.59</b>   </td><td class="markdownTableBodyRight">3.23    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>concatWith</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>0.17</b>   </td><td class="markdownTableBodyRight">0.48   </td><td class="markdownTableBodyRight">0.21    </td></tr>
+<td class="markdownTableBodyNone"><code>concatWith</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>0.17</b>   </td><td class="markdownTableBodyRight">0.48   </td><td class="markdownTableBodyRight"><b>0.16</b>    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>zipWith</code>: multiply two sequences, sum   </td><td class="markdownTableBodyRight"><b>0.09</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">0.22    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>index</code>: multiply by the position, sum   </td><td class="markdownTableBodyRight"><b>0.18</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">0.78    </td></tr>
+<td class="markdownTableBodyNone"><code>index</code>: multiply by the position, sum   </td><td class="markdownTableBodyRight"><b>0.18</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">0.72    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>range</code>, <code>map</code>, <code>filter</code>, sum   </td><td class="markdownTableBodyRight"><b>0.11</b>   </td><td class="markdownTableBodyRight">0.61   </td><td class="markdownTableBodyRight">0.45    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -264,7 +264,7 @@ Limiting, Combining and Grouping 1 Million Elements, in Milliseconds</h2>
 <ul>
 <li><b>Loops win most of these tasks</b>, as they are simple arithmetic again. The operations are mainly about convenience: they save indexes, flags and special cases for the last group.</li>
 <li>**<code>index</code> and the buffers cost the most** compared with a loop. <code>index</code> creates a pair for every element, and <code>buffer</code> and <code>bufferUntil</code> collect the elements of every group, while the loop only keeps a sum.</li>
-<li>**<code>skipWhile</code> is as fast as a loop** on both machines. <code>takeWhile</code>, <code>concatWith</code> and <code>generate</code> come close on the Mac, and <code>scan</code> is faster there. On the Xeon, <code>scan</code> and <code>generate</code> take two to three times as long as a loop.</li>
+<li>**<code>skipWhile</code> and <code>concatWith</code> are as fast as a loop** on both machines. <code>takeWhile</code> and <code>generate</code> come close on the Mac, and <code>scan</code> is faster there. On the Xeon, <code>scan</code> and <code>generate</code> take two to three times as long as a loop.</li>
 <li><code>range</code> is faster than <code>std::views::iota</code> on the Mac, and slower on the Xeon.</li>
 <li>The loop for <code>takeWhile</code> varies between 0.25 and 0.45 ms, depending on what else is in the same program. Do not read too much into small differences.</li>
 </ul>
@@ -287,7 +287,7 @@ On Linux With GCC</h2>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop   </th><th class="markdownTableHeadRight">C++20 ranges   </th><th class="markdownTableHeadRight">streams4cpp    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>1.22</b>   </td><td class="markdownTableBodyRight">5.00   </td><td class="markdownTableBodyRight">1.34    </td></tr>
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>1.22</b>   </td><td class="markdownTableBodyRight">5.00   </td><td class="markdownTableBodyRight"><b>1.26</b>    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight">4.72   </td><td class="markdownTableBodyRight">6.05   </td><td class="markdownTableBodyRight"><b>1.64</b>    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -310,7 +310,7 @@ On Linux With GCC</h2>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop   </th><th class="markdownTableHeadRight">C++20 ranges   </th><th class="markdownTableHeadRight">streams4cpp    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight">1.24   </td><td class="markdownTableBodyRight"><b>0.92</b>   </td><td class="markdownTableBodyRight">1.34    </td></tr>
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight">1.24   </td><td class="markdownTableBodyRight"><b>0.92</b>   </td><td class="markdownTableBodyRight">1.28    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight"><b>1.17</b>   </td><td class="markdownTableBodyRight">1.76   </td><td class="markdownTableBodyRight">1.62    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -341,11 +341,11 @@ On Linux With GCC</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>distinctUntilChanged</code> into a vector   </td><td class="markdownTableBodyRight"><b>4.75</b>   </td><td class="markdownTableBodyRight"><b>4.59</b>   </td><td class="markdownTableBodyRight">5.92    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>concatWith</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>0.56</b>   </td><td class="markdownTableBodyRight">0.91   </td><td class="markdownTableBodyRight">0.73    </td></tr>
+<td class="markdownTableBodyNone"><code>concatWith</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>0.56</b>   </td><td class="markdownTableBodyRight">0.91   </td><td class="markdownTableBodyRight"><b>0.56</b>    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>zipWith</code>: multiply two sequences, sum   </td><td class="markdownTableBodyRight"><b>0.40</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">0.89    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>index</code>: multiply by the position, sum   </td><td class="markdownTableBodyRight"><b>0.55</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">2.77    </td></tr>
+<td class="markdownTableBodyNone"><code>index</code>: multiply by the position, sum   </td><td class="markdownTableBodyRight"><b>0.55</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">2.68    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>range</code>, <code>map</code>, <code>filter</code>, sum   </td><td class="markdownTableBodyRight"><b>1.26</b>   </td><td class="markdownTableBodyRight"><b>1.25</b>   </td><td class="markdownTableBodyRight">1.80    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -377,7 +377,7 @@ Sequential and Parallel</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Slow <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>4.91</b>   </td><td class="markdownTableBodyRight"><b>4.89</b>   </td><td class="markdownTableBodyRight">13.42   </td><td class="markdownTableBodyRight"><b>0.78</b>   </td><td class="markdownTableBodyRight"><b>0.78</b>   </td><td class="markdownTableBodyRight">1.88    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Slow <code>map</code> as a lambda, sum   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">6.74   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">1.00    </td></tr>
+<td class="markdownTableBodyNone">Slow <code>map</code> as a lambda, sum   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>4.92</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>0.74</b>    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Slow <code>map</code>, <code>filter</code>, collect into a vector in order   </td><td class="markdownTableBodyRight"><b>11.55</b>   </td><td class="markdownTableBodyRight">18.21   </td><td class="markdownTableBodyRight"><b>11.72</b>   </td><td class="markdownTableBodyRight"><b>1.84</b>   </td><td class="markdownTableBodyRight">2.82   </td><td class="markdownTableBodyRight"><b>1.80</b>    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -392,7 +392,7 @@ Sequential and Parallel</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Slow <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>72.46</b>   </td><td class="markdownTableBodyRight"><b>72.43</b>   </td><td class="markdownTableBodyRight"><b>73.98</b>   </td><td class="markdownTableBodyRight">24.33   </td><td class="markdownTableBodyRight">24.19   </td><td class="markdownTableBodyRight"><b>23.03</b>    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Slow <code>map</code> as a lambda, sum   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">72.57   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">21.26    </td></tr>
+<td class="markdownTableBodyNone">Slow <code>map</code> as a lambda, sum   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">72.77   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">20.38    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Slow <code>map</code>, <code>filter</code>, collect into a vector in order   </td><td class="markdownTableBodyRight"><b>76.60</b>   </td><td class="markdownTableBodyRight">109.76   </td><td class="markdownTableBodyRight"><b>73.65</b>   </td><td class="markdownTableBodyRight">26.93   </td><td class="markdownTableBodyRight">32.31   </td><td class="markdownTableBodyRight"><b>22.99</b>    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -422,7 +422,7 @@ Sequential and Parallel</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Slow <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>49</b>   </td><td class="markdownTableBodyRight"><b>49</b>   </td><td class="markdownTableBodyRight">124   </td><td class="markdownTableBodyRight">66   </td><td class="markdownTableBodyRight">65   </td><td class="markdownTableBodyRight"><b>49</b>    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Slow <code>map</code> as a lambda, sum   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">67   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">35    </td></tr>
+<td class="markdownTableBodyNone">Slow <code>map</code> as a lambda, sum   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>49</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>35</b>    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Slow <code>map</code>, <code>filter</code>, collect into a vector in order   </td><td class="markdownTableBodyRight"><b>118</b>   </td><td class="markdownTableBodyRight">184   </td><td class="markdownTableBodyRight"><b>117</b>   </td><td class="markdownTableBodyRight">91   </td><td class="markdownTableBodyRight">97   </td><td class="markdownTableBodyRight"><b>54</b>    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -443,7 +443,7 @@ Sequential and Parallel</h2>
 </table>
 <p>The parallel loops and ranges also need the 9 lines of <code>onThreads</code>, and grouping with loops 7 more lines for the averages. They do not handle exceptions, which <code>parallel()</code> does.</p>
 <ul>
-<li><b>Parallel streams are the fastest or close to it, except for the slow sum on the Mac.</b> There, loops and ranges take less than half the time, with one thread and with several: the compiler vectorizes the slow function for them, but <code>map(slow)</code> only passes a pointer to it. Passing a lambda that calls it closes most of the gap, see "Slow `map` as a lambda" in the tables.</li>
+<li><b>Parallel streams are the fastest or close to it, except for the slow sum on the Mac.</b> There, loops and ranges take less than half the time, with one thread and with several: the compiler vectorizes the slow function for them, but <code>map(slow)</code> only passes a pointer to it. Passing a lambda that calls it makes the stream as fast as the loop, see "Slow `map` as a lambda" in the tables.</li>
 <li>**<code>parallel()</code> gains most with many threads.** It keeps its threads for the next stream instead of starting new ones, and hands out the work in small parts, so a slow thread holds up less. Starting 112 threads takes longer than the cheap sum itself.</li>
 <li><b>Ranges are the slowest when a slow <code>map</code> is followed by a <code>filter</code></b>, as they call the slow function again for every element that passes.</li>
 <li><b>Threads do not pay off for little work.</b> With 10,000 elements on the Mac, one thread is much faster for the cheap sum and for grouping.</li>

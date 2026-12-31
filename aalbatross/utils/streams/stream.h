@@ -128,11 +128,43 @@ void readChunks(iterators::Iterator<S> &source, const Sink &sink) {
 // chunks, either a vector or a Chunk, which it may modify or move from, and returns false to stop. Operations that need
 // all elements at once may use the given workers to get them.
 
-/// A sink of a reduction that does not need the matches of a filter next to each other. A filter right before it hands over the
-/// chunk with its predicate instead of storing the matches first, which compilers can vectorize.
-template<typename ReduceAll, typename ReduceMatching>
+/// The results of a function for the elements of a chunk. Reading an element calls the function, so read each of them once.
+template<typename E, typename T, typename Elements, typename Mapper>
+struct MappedChunk {
+  struct Iterator {
+    decltype(std::declval<Elements &>().begin()) dElement_;
+    const Mapper *dMapper_;
+
+    E operator*() const { return (*dMapper_)(T(std::move(*dElement_))); }
+    Iterator &operator++() {
+      ++dElement_;
+      return *this;
+    }
+    bool operator==(const Iterator &other) const { return dElement_ == other.dElement_; }
+    bool operator!=(const Iterator &other) const { return dElement_ != other.dElement_; }
+  };
+
+  MappedChunk(Elements &elements, const Mapper &mapper) : dElements_(elements), dMapper_(mapper) {}
+
+  Iterator begin() const { return Iterator{dElements_.begin(), &dMapper_}; }
+  Iterator end() const { return Iterator{dElements_.end(), &dMapper_}; }
+
+ private:
+  Elements &dElements_;
+  const Mapper &dMapper_;
+};
+
+template<typename Elements>
+struct IsMappedChunk : std::false_type {};
+template<typename E, typename T, typename Elements, typename Mapper>
+struct IsMappedChunk<MappedChunk<E, T, Elements, Mapper>> : std::true_type {};
+
+/// A sink of a reduction that reads every element once, in order. A map right before it passes a MappedChunk instead of storing
+/// its results first. If there is a function for matches, a filter right before it hands over the chunk with its predicate
+/// instead of storing the matches first. Compilers can vectorize both.
+template<typename ReduceAll, typename ReduceMatching = std::nullptr_t>
 struct ReductionSink {
-  ReductionSink(ReduceAll reduceAll, ReduceMatching reduceMatching) : dReduceAll_(std::move(reduceAll)), dReduceMatching_(std::move(reduceMatching)) {}
+  explicit ReductionSink(ReduceAll reduceAll, ReduceMatching reduceMatching = {}) : dReduceAll_(std::move(reduceAll)), dReduceMatching_(std::move(reduceMatching)) {}
 
   template<typename Elements>
   bool operator()(Elements &chunk) const {
@@ -154,6 +186,11 @@ template<typename Sink>
 struct IsReductionSink : std::false_type {};
 template<typename ReduceAll, typename ReduceMatching>
 struct IsReductionSink<ReductionSink<ReduceAll, ReduceMatching>> : std::true_type {};
+
+template<typename Sink>
+struct ReducesMatches : std::false_type {};
+template<typename ReduceAll, typename ReduceMatching>
+struct ReducesMatches<ReductionSink<ReduceAll, ReduceMatching>> : std::negation<std::is_same<ReduceMatching, std::nullptr_t>> {};
 
 /// Any operations, or none. This is what streams with a simple type have, at the cost of a few calls per chunk.
 template<typename T, typename S>
@@ -490,7 +527,10 @@ struct Stream {
     return with<E>(dSplittable_, [stage = dStage_, mapper](iterators::Iterator<S> &source, const auto &sink, const Workers &workers) {
       std::vector<E> result;
       stage(source, [&](auto &chunk) {
-        if constexpr (std::is_arithmetic_v<E> && std::is_same_v<std::decay_t<decltype(chunk)>, detail::Chunk<E>>) {
+        if constexpr (std::is_arithmetic_v<E> && detail::IsReductionSink<std::decay_t<decltype(sink)>>::value) {
+          detail::MappedChunk<E, T, std::remove_reference_t<decltype(chunk)>, std::remove_reference_t<Fun>> results(chunk, mapper);
+          return sink(results);
+        } else if constexpr (std::is_arithmetic_v<E> && std::is_same_v<std::decay_t<decltype(chunk)>, detail::Chunk<E>>) {
           // the elements are not needed any more, so their memory can be used again
           const size_t count = chunk.size();
           const auto elements = chunk.begin();
@@ -933,7 +973,7 @@ struct Stream {
    */
   T sum() {
     auto sumAccumulator = [](auto x_1, auto y_1) { return x_1 + y_1; };
-    if constexpr (std::is_integral_v<T>) {
+    if constexpr (std::is_arithmetic_v<T>) {
       dSource_->reset();
       const auto sumIn = [&](iterators::Iterator<S> &source) {
         T result{};
@@ -944,14 +984,17 @@ struct Stream {
           }
           result = current;
         };
-        const auto sumMatching = [&](const auto &chunk, const auto &predicate) {
-          T current = result;
-          for (const T element : chunk) {
-            current = sumAccumulator(current, predicate(element) ? element : T{});
-          }
-          result = current;
-        };
-        run(source, detail::ReductionSink(sumAll, sumMatching));
+        if constexpr (std::is_integral_v<T>) {
+          run(source, detail::ReductionSink(sumAll, [&](const auto &chunk, const auto &predicate) {
+                T current = result;
+                for (const T element : chunk) {
+                  current = sumAccumulator(current, predicate(element) ? element : T{});
+                }
+                result = current;
+              }));
+        } else {
+          run(source, detail::ReductionSink(sumAll));
+        }
         return std::optional<T>(result);
       };
       if (const auto partials = mapSlices<T>(sumIn)) {
@@ -1061,7 +1104,16 @@ struct Stream {
     dSource_->reset();
     const auto countIn = [this](iterators::Iterator<S> &source) {
       size_t result = 0;
-      const auto countAll = [&](const auto &chunk) { result += chunk.size(); };
+      const auto countAll = [&](const auto &chunk) {
+        if constexpr (!detail::IsMappedChunk<std::decay_t<decltype(chunk)>>::value) {
+          result += chunk.size();
+        } else {
+          for (const T element : chunk) {// calls the function of a map
+            static_cast<void>(element);
+            ++result;
+          }
+        }
+      };
       const auto countMatching = [&](const auto &chunk, const auto &predicate) {
         size_t matches = 0;// a local value lets the compiler vectorize the loop
         for (const T &element : chunk) {
@@ -1444,7 +1496,7 @@ struct Stream {
   /// Pass the elements that satisfy the predicate to the sink, using the buffer if the chunk must not be modified.
   template<typename Elements, typename Predicate, typename Sink>
   static bool passMatching(Elements &chunk, std::vector<T> &buffer, const Predicate &predicate, const Sink &sink) {
-    if constexpr (detail::IsReductionSink<Sink>::value) {
+    if constexpr (detail::ReducesMatches<Sink>::value) {
       return sink.matching(chunk, predicate);
     } else if constexpr (std::is_trivially_copyable_v<T> && std::is_copy_assignable_v<T> && std::is_default_constructible_v<T> && sizeof(T) <= 2 * sizeof(void *)) {
       // always write, but only advance on a match: avoids branches the CPU cannot predict

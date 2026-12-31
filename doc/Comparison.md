@@ -87,7 +87,7 @@ The numbers are in random order, see [below](#data-in-order-and-shuffled) for th
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **0.21** | 2.47 | 0.45 |
+| `map`, `filter`, `map`, sum | **0.21** | 2.47 | 0.43 |
 | `map`, `filter`, collect into a vector | 2.72 | 2.56 | **0.50** |
 | `filter`, count | 0.09 | 0.09 | **0.07** |
 | `filter`, sum | **0.09** | 2.46 | **0.09** |
@@ -100,8 +100,9 @@ The numbers are in random order, see [below](#data-in-order-and-shuffled) for th
 C++20 ranges have no counterpart for grouping and sliding windows, so those have no result.
 
 - **Loops win simple arithmetic.** The compiler turns the whole loop into a few vector instructions. It sees all operations of a
-  stream as well, but `map` and `filter` write their results to a small buffer for the next operation.
-- **`count` and `sum` right after a `filter` are about as fast as a loop**, as they do not need that buffer. On the Xeon, `count` is
+  stream as well, but `map` and `filter` write their results to a small buffer for the next operation, except right before
+  `sum`.
+- **`count` and `sum` right after a `filter` are about as fast as a loop**, as they do not need that buffer either. On the Xeon, `count` is
   slower than a loop. Ranges branch for every element of the sum.
 - **streams4cpp wins when filtering unpredictable data into a vector.** It filters numbers without branches, while the
   loop and the ranges depend on the CPU guessing which elements match. A loop written the same way would be as fast
@@ -120,7 +121,7 @@ The same tasks with numbers in order instead of shuffled, measured in a separate
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **0.21** | 0.27 | 0.45 |
+| `map`, `filter`, `map`, sum | **0.21** | 0.27 | 0.43 |
 | `map`, `filter`, collect into a vector | 0.67 | **0.47** | **0.48** |
 | `filter`, count | 0.09 | 0.09 | **0.07** |
 | `filter`, sum | **0.09** | 0.36 | **0.09** |
@@ -147,9 +148,9 @@ The same tasks with numbers in order instead of shuffled, measured in a separate
 | `skipWhile`, sum | **0.07** | **0.07** | **0.07** |
 | `scan`: running totals into a vector | 1.73 | n/a | **0.40** |
 | `distinctUntilChanged` into a vector | **2.64** | **2.59** | 3.23 |
-| `concatWith`, `map`, sum | **0.17** | 0.48 | 0.21 |
+| `concatWith`, `map`, sum | **0.17** | 0.48 | **0.16** |
 | `zipWith`: multiply two sequences, sum | **0.09** | n/a | 0.22 |
-| `index`: multiply by the position, sum | **0.18** | n/a | 0.78 |
+| `index`: multiply by the position, sum | **0.18** | n/a | 0.72 |
 | `range`, `map`, `filter`, sum | **0.11** | 0.61 | 0.45 |
 | `generate` pseudo random numbers, sum | **0.91** | n/a | 1.02 |
 | `buffer`: sum of every 10 elements (`UBStream`) | **0.23** | n/a | 1.69 |
@@ -162,7 +163,7 @@ were left out with the algorithm `std::ranges::unique_copy`, and the two sequenc
   indexes, flags and special cases for the last group.
 - **`index` and the buffers cost the most** compared with a loop. `index` creates a pair for every element, and `buffer` and
   `bufferUntil` collect the elements of every group, while the loop only keeps a sum.
-- **`skipWhile` is as fast as a loop** on both machines. `takeWhile`, `concatWith` and `generate` come close on the Mac, and
+- **`skipWhile` and `concatWith` are as fast as a loop** on both machines. `takeWhile` and `generate` come close on the Mac, and
   `scan` is faster there. On the Xeon, `scan` and `generate` take two to three times as long as a loop.
 - `range` is faster than `std::views::iota` on the Mac, and slower on the Xeon.
 - The loop for `takeWhile` varies between 0.25 and 0.45 ms, depending on what else is in the same program. Do not read
@@ -186,7 +187,7 @@ The exceptions are joining strings, where streams4cpp is slower than the ranges 
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | **1.22** | 5.00 | 1.34 |
+| `map`, `filter`, `map`, sum | **1.22** | 5.00 | **1.26** |
 | `map`, `filter`, collect into a vector | 4.72 | 6.05 | **1.64** |
 | `filter`, count | **0.52** | **0.50** | 0.66 |
 | `filter`, sum | **0.64** | 4.23 | **0.64** |
@@ -200,7 +201,7 @@ The exceptions are joining strings, where streams4cpp is slower than the ranges 
 
 | Task | `for` loop | C++20 ranges | streams4cpp |
 |---|---:|---:|---:|
-| `map`, `filter`, `map`, sum | 1.24 | **0.92** | 1.34 |
+| `map`, `filter`, `map`, sum | 1.24 | **0.92** | 1.28 |
 | `map`, `filter`, collect into a vector | **1.17** | 1.76 | 1.62 |
 | `filter`, count | **0.53** | **0.51** | 0.64 |
 | `filter`, sum | 0.66 | **0.57** | 0.64 |
@@ -218,9 +219,9 @@ Limiting, combining and grouping 1 million elements, in milliseconds:
 | `skipWhile`, sum | **0.37** | **0.37** | **0.37** |
 | `scan`: running totals into a vector | **1.08** | n/a | 2.95 |
 | `distinctUntilChanged` into a vector | **4.75** | **4.59** | 5.92 |
-| `concatWith`, `map`, sum | **0.56** | 0.91 | 0.73 |
+| `concatWith`, `map`, sum | **0.56** | 0.91 | **0.56** |
 | `zipWith`: multiply two sequences, sum | **0.40** | n/a | 0.89 |
-| `index`: multiply by the position, sum | **0.55** | n/a | 2.77 |
+| `index`: multiply by the position, sum | **0.55** | n/a | 2.68 |
 | `range`, `map`, `filter`, sum | **1.26** | **1.25** | 1.80 |
 | `generate` pseudo random numbers, sum | **1.22** | n/a | 2.43 |
 | `buffer`: sum of every 10 elements (`UBStream`) | **0.61** | n/a | 5.32 |
@@ -247,7 +248,7 @@ bold. The source is
 |---|---:|---:|---:|---:|---:|---:|
 | `map`, `filter`, `map`, sum | **0.20** | 0.29 | 0.38 | **0.09** | 0.10 | 0.09 |
 | Slow `map`, sum | **4.91** | **4.89** | 13.42 | **0.78** | **0.78** | 1.88 |
-| Slow `map` as a lambda, sum | n/a | n/a | 6.74 | n/a | n/a | 1.00 |
+| Slow `map` as a lambda, sum | n/a | n/a | **4.92** | n/a | n/a | **0.74** |
 | Slow `map`, `filter`, collect into a vector in order | **11.55** | 18.21 | **11.72** | **1.84** | 2.82 | **1.80** |
 | Average per key, 10 keys | 2.14 | n/a | **1.98** | 0.42 | n/a | **0.28** |
 
@@ -257,7 +258,7 @@ bold. The source is
 |---|---:|---:|---:|---:|---:|---:|
 | `map`, `filter`, `map`, sum | 1.24 | **0.54** | 1.26 | 1.15 | 0.54 | **0.21** |
 | Slow `map`, sum | **72.46** | **72.43** | **73.98** | 24.33 | 24.19 | **23.03** |
-| Slow `map` as a lambda, sum | n/a | n/a | 72.57 | n/a | n/a | 21.26 |
+| Slow `map` as a lambda, sum | n/a | n/a | 72.77 | n/a | n/a | 20.38 |
 | Slow `map`, `filter`, collect into a vector in order | **76.60** | 109.76 | **73.65** | 26.93 | 32.31 | **22.99** |
 | Average per key, 10 keys | 10.08 | n/a | **5.55** | 4.90 | n/a | **2.04** |
 
@@ -277,7 +278,7 @@ bold. The source is
 |---|---:|---:|---:|---:|---:|---:|
 | `map`, `filter`, `map`, sum | **2.0** | 2.8 | 4.0 | 46 | 55 | **41** |
 | Slow `map`, sum | **49** | **49** | 124 | 66 | 65 | **49** |
-| Slow `map` as a lambda, sum | n/a | n/a | 67 | n/a | n/a | 35 |
+| Slow `map` as a lambda, sum | n/a | n/a | **49** | n/a | n/a | **35** |
 | Slow `map`, `filter`, collect into a vector in order | **118** | 184 | **117** | 91 | 97 | **54** |
 | Average per key, 10 keys | 22 | n/a | **20** | 63 | n/a | **46** |
 
@@ -295,7 +296,7 @@ handle exceptions, which `parallel()` does.
 
 - **Parallel streams are the fastest or close to it, except for the slow sum on the Mac.** There, loops and ranges take less than half the
   time, with one thread and with several: the compiler vectorizes the slow function for them, but `map(slow)` only passes a pointer
-  to it. Passing a lambda that calls it closes most of the gap, see "Slow `map` as a lambda" in the tables.
+  to it. Passing a lambda that calls it makes the stream as fast as the loop, see "Slow `map` as a lambda" in the tables.
 - **`parallel()` gains most with many threads.** It keeps its threads for the next stream instead of starting new ones, and hands out the
   work in small parts, so a slow thread holds up less. Starting 112 threads takes longer than the cheap sum itself.
 - **Ranges are the slowest when a slow `map` is followed by a `filter`**, as they call the slow function again for every element that passes.

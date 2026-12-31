@@ -734,6 +734,7 @@ auto faster = radii.stream().map([](double radius) { return Shapes::area(radius)
 
 - **End with `count` or `sum` right after a `filter`** if that is all you need. `Stream` then does not store the matches. This
   is up to 3 times faster for counting, and for sums of integers.
+- **Prefer `sum` to `reduce` for adding up the results of a `map`.** `sum` uses them directly, while `reduce` stores them first.
 - **Compile for your own CPU** with `-march=native` if the program only runs on that kind of machine. The compiler can then use its
   newest vector instructions.
 - **Avoid streams for a few elements in hot code**, as creating a stream allocates memory.
