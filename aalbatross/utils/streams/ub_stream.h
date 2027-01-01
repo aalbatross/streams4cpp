@@ -5,11 +5,13 @@
 #include "aalbatross/utils/iterators/listiterator_view.h"
 #include "collector.h"
 #include "processor.h"
+#include "sortedvalues.h"
 
 #include <algorithm>
 #include <cstddef>
 #include <deque>
 #include <functional>
+#include <limits>
 #include <list>
 #include <memory>
 #include <optional>
@@ -142,6 +144,41 @@ struct ReductionFunction {
 template<typename Add>
 ReductionFunction(Add) -> ReductionFunction<Add>;
 
+/// Collects numbers and other small elements. They are always written to a block, but only kept there if they belong to the
+/// result, so that a filter needs no branch.
+template<typename T>
+class FilteredElements {
+ public:
+  using IsSupported = std::bool_constant<std::is_trivially_copyable_v<T> && std::is_copy_assignable_v<T> && std::is_trivially_default_constructible_v<T> && !std::is_same_v<T, bool> && sizeof(T) <= 2 * sizeof(void *)>;
+
+  FilteredElements() {}// NOLINT(modernize-use-equals-default): this leaves the block without values
+
+  void add(const T &element, bool matches) {
+    dBlock_[dCount_] = element;
+    dCount_ += matches ? 1 : 0;
+    if (dCount_ == BLOCK_SIZE) {
+      flush();
+    }
+  }
+
+  std::vector<T> release() {
+    flush();
+    return std::move(dElements_);
+  }
+
+ private:
+  static constexpr size_t BLOCK_SIZE = 256;
+
+  void flush() {
+    dElements_.insert(dElements_.end(), dBlock_, dBlock_ + dCount_);
+    dCount_ = 0;
+  }
+
+  std::vector<T> dElements_;
+  size_t dCount_ = 0;
+  T dBlock_[BLOCK_SIZE];
+};
+
 template<typename Function>
 struct IsReductionFunction : std::false_type {};
 template<typename Add>
@@ -181,6 +218,12 @@ template<typename Stage, typename = void>
 struct ReadsOnlySource : std::false_type {};
 template<typename Stage>
 struct ReadsOnlySource<Stage, std::void_t<typename Stage::ReadsOnlySource>> : Stage::ReadsOnlySource {};
+
+/// Whether the last operation of a stage is a filter.
+template<typename Stage, typename = void>
+struct EndsWithFilter : std::false_type {};
+template<typename Stage>
+struct EndsWithFilter<Stage, std::void_t<typename Stage::EndsWithFilter>> : Stage::EndsWithFilter {};
 
 // A stage is the operations of a stream. It has no state, so that a stream can be used again, and two functions:
 // - run(source, function) pushes the elements of the source, one at a time, through the operations into the function,
@@ -307,6 +350,7 @@ struct OperationStage {
   using Source = iterators::Iterator<BASE>;
   using Operation = std::invoke_result_t<const MakeOperation &>;
   using ReadsOnlySource = detail::ReadsOnlySource<Previous>;
+  using EndsWithFilter = IsFiltering<Operation>;
 
   OperationStage(Previous previous, MakeOperation makeOperation) : dPrevious_(std::move(previous)), dMakeOperation_(std::move(makeOperation)) {}
 
@@ -1178,7 +1222,19 @@ struct UBStream {
    * @return Optionally max element if the stream is non empty else empty optional.
    */
   std::optional<T> max() {
-    return best([](const T &candidate, const T &current) { return current < candidate; });
+    if constexpr (std::is_integral_v<T> && !std::is_same_v<T, bool>) {
+      return best(std::numeric_limits<T>::lowest(), [](const T &candidate, const T &current) { return current < candidate; });
+    } else {
+      std::optional<T> result;
+      dSourceData_->reset();
+      dStage_.run(*dSourceData_, [&](auto &&element) {
+        if (!result.has_value() || *result < element) {
+          result.emplace(std::forward<decltype(element)>(element));
+        }
+        return true;
+      });
+      return result;
+    }
   }
 
   /**
@@ -1187,7 +1243,19 @@ struct UBStream {
    * @return Optionally min element if the stream is non empty else empty optional.
    */
   std::optional<T> min() {
-    return best([](const T &candidate, const T &current) { return candidate < current; });
+    if constexpr (std::is_integral_v<T> && !std::is_same_v<T, bool>) {
+      return best(std::numeric_limits<T>::max(), [](const T &candidate, const T &current) { return candidate < current; });
+    } else {
+      std::optional<T> result;
+      dSourceData_->reset();
+      dStage_.run(*dSourceData_, [&](auto &&element) {
+        if (!result.has_value() || element < *result) {
+          result.emplace(std::forward<decltype(element)>(element));
+        }
+        return true;
+      });
+      return result;
+    }
   }
 
   /**
@@ -1278,7 +1346,24 @@ struct UBStream {
    * \brief Returns an ordered set of the elements in this stream. This only returns if the stream ends.
    * @return stream as std::set
    */
-  std::set<T> toSet() { return toUnique<std::set<T>>(); }
+  std::set<T> toSet() {
+    if constexpr (detail::IsSortable<T>::value) {
+      using Values = detail::SortedValues<T>;
+      const auto makeFunction = [](Values &values) {
+        return [&](auto &&element) {
+          values.add(std::forward<decltype(element)>(element));
+          return true;
+        };
+      };
+      const auto finish = [](Values &values) {
+        auto &sorted = values.values();
+        return std::set<T>(std::make_move_iterator(sorted.begin()), std::make_move_iterator(sorted.end()));
+      };
+      return fold([] { return Values(); }, makeFunction, finish);
+    } else {
+      return toUnique<std::set<T>>();
+    }
+  }
 
   /**
    * \fn std::unordered_set<T> toUnorderedSet()
@@ -1460,36 +1545,28 @@ struct UBStream {
     return fold(makeState, makeFunction, [](auto &state) { return std::move(state); });
   }
 
-  /// First element that no other element is better than.
+  /**
+   * Largest or smallest integer. Compilers can handle several elements at once, as there is no branch.
+   * @param worst the integer that no other one is worse than, which replaces elements that do not match a filter
+   */
   template<typename Better>
-  std::optional<T> best(const Better &isBetter) const {
-    if constexpr (std::is_integral_v<T>) {
-      struct Best {
-        T value{};
-        bool isEmpty = true;
-      };
-      const auto makeFunction = [&](Best &result) {
-        return [&](const T &element) {
-          // always assigns, as the CPU often cannot predict which elements are better
-          result.value = result.isEmpty || isBetter(element, result.value) ? element : result.value;
-          result.isEmpty = false;
-          return true;
-        };
-      };
-      const auto finish = [](const Best &result) { return result.isEmpty ? std::optional<T>() : std::optional<T>(result.value); };
-      return fold([] { return Best(); }, makeFunction, finish);
-    } else {
-      // Without fold(), GCC keeps the branch. It is easy to predict here, and faster than always assigning decimal numbers.
-      std::optional<T> result;
-      dSourceData_->reset();
-      dStage_.run(*dSourceData_, [&](auto &&element) {
-        if (!result.has_value() || isBetter(element, *result)) {
-          result.emplace(std::forward<decltype(element)>(element));
-        }
-        return true;
-      });
-      return result;
-    }
+  std::optional<T> best(T worst, const Better &isBetter) const {
+    struct Best {
+      T value;
+      bool isEmpty;
+    };
+    const auto makeFunction = [&](Best &result) {
+      return detail::ReductionFunction{[&result, worst, isBetter](const T &element, bool matches) {
+        // the same as matches ? element : worst, for which GCC uses a branch
+        using Bits = std::make_unsigned_t<T>;
+        const auto mask = static_cast<Bits>(Bits{0} - static_cast<Bits>(matches));
+        const T candidate = static_cast<T>((static_cast<Bits>(element) & mask) | (static_cast<Bits>(worst) & static_cast<Bits>(~mask)));
+        result.value = isBetter(candidate, result.value) ? candidate : result.value;
+        result.isEmpty = result.isEmpty && !matches;
+      }};
+    };
+    const auto finish = [](const Best &result) { return result.isEmpty ? std::optional<T>() : std::optional<T>(result.value); };
+    return fold([&] { return Best{worst, true}; }, makeFunction, finish);
   }
 
   /// Everything that has to be read to get the elements of this stream.
@@ -1510,13 +1587,22 @@ struct UBStream {
 
   template<typename Container>
   Container toSequence() {
-    const auto makeFunction = [](Container &result) {
-      return [&](auto &&element) {
+    if constexpr (std::is_same_v<Container, std::vector<T>> && detail::EndsWithFilter<Stage>::value && detail::FilteredElements<T>::IsSupported::value) {
+      using Result = detail::FilteredElements<T>;
+      const auto makeFunction = [](Result &result) {
+        return detail::ReductionFunction{[&result](const T &element, bool matches) { result.add(element, matches); }};
+      };
+      return fold([] { return Result(); }, makeFunction, [](Result &result) { return result.release(); });
+    } else {
+      // Without fold(), as compilers generate slower code for it here.
+      Container result;
+      dSourceData_->reset();
+      dStage_.run(*dSourceData_, [&](auto &&element) {
         result.emplace_back(std::forward<decltype(element)>(element));
         return true;
-      };
-    };
-    return fold([] { return Container(); }, makeFunction);
+      });
+      return result;
+    }
   }
 
   template<typename Container>

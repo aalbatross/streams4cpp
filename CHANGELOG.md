@@ -22,6 +22,9 @@ measurements.
 - Several `map`s in a row, and `map` before `filter`, no longer store the results in between if they are numbers.
 - Sums and other results of a `UBStream` after `filter`, `limit` or `takeWhile` are up to 15 times faster if the source is a
   vector, an array or a `range`.
+- `toVector()` of a `UBStream` right after `filter` is up to 7 times faster for shuffled numbers.
+- Sets of integers with few distinct values are collected about 20 times faster if the numbers are shuffled, also by `UBStream`.
+- `max()` and `min()` of integers in a `UBStream` after `filter` are 3 to 7 times faster for shuffled numbers.
 
 **Fixed**
 

@@ -124,6 +124,8 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:ace61fd633eea572618e95b2a076d1948"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae89766c9de91917db5734e72c039823a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#ae89766c9de91917db5734e72c039823a">reserveEntries</a> (std::size_t count)</td></tr>
 <tr class="separator:ae89766c9de91917db5734e72c039823a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa5b96c8618d03432ea45ea578e41c47f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#aa5b96c8618d03432ea45ea578e41c47f">reserveSlots</a> (std::size_t count)</td></tr>
+<tr class="separator:aa5b96c8618d03432ea45ea578e41c47f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a77adc1b66191d153b2097d7f039b1c5e"><td class="memTemplParams" colspan="2">template&lt;typename Key , typename Supplier &gt; </td></tr>
 <tr class="memitem:a77adc1b66191d153b2097d7f039b1c5e"><td class="memTemplItemLeft" align="right" valign="top">State &amp;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a77adc1b66191d153b2097d7f039b1c5e">stateFor</a> (Key &amp;&amp;key, const Supplier &amp;supplier)</td></tr>
 <tr class="memdesc:a77adc1b66191d153b2097d7f039b1c5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">state of the key, created by supplier the first time the key is seen. The reference is valid until the next call.  <br /></td></tr>
@@ -350,6 +352,35 @@ template&lt;typename K , typename State , typename Hash , typename KeyEqual , ty
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa5b96c8618d03432ea45ea578e41c47f" name="aa5b96c8618d03432ea45ea578e41c47f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5b96c8618d03432ea45ea578e41c47f">&#9670;&#160;</a></span>reserveSlots()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename K , typename State , typename Hash , typename KeyEqual , typename Allocator &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">aalbatross::utils::streams::GroupTable</a>&lt; K, State, Hash, KeyEqual, Allocator &gt;::reserveSlots </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>count</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Make room for so many keys in an empty table. This matters if they arrive in the order of their hashes: a table that is too small would get them all next to each other, and searching a free slot would take long. </p>
 
 </div>
 </div>

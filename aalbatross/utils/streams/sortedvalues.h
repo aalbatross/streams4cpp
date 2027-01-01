@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <iterator>
 #include <limits>
@@ -28,8 +29,18 @@ class SortedValues {
  public:
   template<typename Element>
   void add(Element &&element) {
+    if constexpr (std::is_integral_v<T>) {
+      if (!dRecent_.empty()) {
+        T &recent = dRecent_[slotOf(element)];
+        if (recent == element) {
+          return;
+        }
+        recent = element;
+      }
+    }
     if (dValues_.size() == dLimit_) {
       compact();
+      rememberRecent();
     }
     dValues_.emplace_back(std::forward<Element>(element));
   }
@@ -62,6 +73,19 @@ class SortedValues {
 
  private:
   static constexpr std::size_t MIN_UNSORTED = 64;
+  static constexpr unsigned RECENT_BITS = 12;
+
+  static std::size_t slotOf(T value) { return static_cast<std::size_t>((static_cast<std::uint64_t>(value) * 0x9E3779B97F4A7C15ULL) >> (64 - RECENT_BITS)); }
+
+  /// Start to skip integers that were added recently. Not done for few elements, as it takes memory.
+  void rememberRecent() {
+    if constexpr (std::is_integral_v<T>) {
+      if (dRecent_.empty()) {
+        dRecent_.resize(std::size_t{1} << RECENT_BITS);
+        dRecent_[0] = T{1};// 0 belongs to this slot and 1 to another, so no slot contains a value that was not added
+      }
+    }
+  }
 
   void compact() {
     const auto middle = dValues_.begin() + static_cast<std::ptrdiff_t>(dSorted_);
@@ -80,6 +104,7 @@ class SortedValues {
   }
 
   std::vector<T> dValues_;
+  std::vector<T> dRecent_; // at most one of the added values for every slot
   std::size_t dSorted_ = 0;// so many values at the front are sorted and distinct
   std::size_t dLimit_ = MIN_UNSORTED;
 };

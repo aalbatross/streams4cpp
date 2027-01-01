@@ -3,11 +3,16 @@
 #include <aalbatross/utils/streams/ub_stream.h>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <iterator>
+#include <limits>
 #include <list>
 #include <numeric>
 #include <optional>
 #include <random>
 #include <set>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include <gmock/gmock.h>
@@ -371,7 +376,7 @@ void checkResults(const MakeStream &makeStream, const std::vector<long> &expecte
   EXPECT_EQ(makeStream().count(), expected.size());
   EXPECT_EQ(makeStream().toVector(), expected);
   EXPECT_EQ(makeStream().toSet(), std::set<long>(expected.begin(), expected.end()));
-  EXPECT_EQ(makeStream().reduce(7, [](long left, long right) { return left * 3 + right; }), std::accumulate(expected.begin(), expected.end(), 7L, [](long left, long right) { return left * 3 + right; }));
+  EXPECT_EQ(makeStream().reduce(7, [](long left, long right) { return (left * 3 + right) % 1000003; }), std::accumulate(expected.begin(), expected.end(), 7L, [](long left, long right) { return (left * 3 + right) % 1000003; }));
   EXPECT_EQ(makeStream().collect(Results::summingLong([](long x) { return x; })), sum);
   EXPECT_EQ(makeStream().collect(Results::counting()), expected.size());
   const auto optional = [&](auto position) { return position == expected.end() ? std::optional<long>() : std::optional<long>(*position); };
@@ -439,4 +444,111 @@ TEST(UBStreamSources, maxAndMinKeepTheFirstNumber) {
   const std::vector<int> negative{-5, -3, -4};
   EXPECT_EQ(UBStream<int>(negative.begin(), negative.end()).max(), -3);
   EXPECT_EQ(UBStream<int>(negative.begin(), negative.end()).min(), -5);
+}
+
+// Filtered numbers are collected in blocks of 256.
+TEST(UBStreamSources, filteredVectorsAreCompleteAroundBlocks) {
+  using aalbatross::utils::streams::UBStream;
+  for (const int size : {0, 1, 255, 256, 257, 511, 512, 513, 5000}) {
+    std::vector<int> numbers(static_cast<size_t>(size));
+    std::iota(numbers.begin(), numbers.end(), 0);
+    const auto stream = [&] { return UBStream<int>(numbers.begin(), numbers.end()); };
+    EXPECT_EQ(stream().filter([](int) { return true; }).toVector(), numbers);
+    EXPECT_TRUE(stream().filter([](int) { return false; }).toVector().empty());
+    std::vector<int> expected;
+    std::copy_if(numbers.begin(), numbers.end(), std::back_inserter(expected), [](int x) { return x % 2 == 0 && x % 3 == 0; });
+    int calls = 0;
+    const auto isMultipleOf3 = [&calls](int x) {
+      ++calls;
+      return x % 3 == 0;
+    };
+    auto filtered = stream().filter([](int x) { return x % 2 == 0; }).filter(isMultipleOf3);
+    EXPECT_EQ(filtered.toVector(), expected);
+    EXPECT_EQ(calls, (size + 1) / 2);// only for elements that match the first filter
+    EXPECT_EQ(filtered.toVector(), expected);
+  }
+}
+
+TEST(UBStreamSources, filteredVectorsOfOtherTypes) {
+  using aalbatross::utils::streams::UBStream;
+  const std::vector<bool> flags{true, false, true};
+  EXPECT_EQ(UBStream<bool>(flags.begin(), flags.end()).filter([](bool x) { return x; }).toVector(), (std::vector<bool>{true, true}));
+  const std::vector<std::string> texts{"a", "bb", "cc"};
+  EXPECT_EQ(UBStream<std::string>(texts.begin(), texts.end()).filter([](const std::string &x) { return x.size() == 2; }).toVector(), (std::vector<std::string>{"bb", "cc"}));
+  const std::vector<std::pair<int, double>> pairs{{1, 2.0}, {2, 3.0}};
+  EXPECT_EQ((UBStream<std::pair<int, double>>(pairs.begin(), pairs.end()).filter([](const auto &x) { return x.first == 2; }).toVector()), (std::vector<std::pair<int, double>>{{2, 3.0}}));
+}
+
+template<typename T>
+void checkLimits() {
+  using aalbatross::utils::streams::UBStream;
+  constexpr T smallest = std::numeric_limits<T>::lowest();
+  constexpr T largest = std::numeric_limits<T>::max();
+  const std::vector<T> numbers{T(5), smallest, T(7), largest, T(6)};
+  const auto stream = [&] { return UBStream<T>(numbers.begin(), numbers.end()); };
+  EXPECT_EQ(stream().max(), largest);
+  EXPECT_EQ(stream().min(), smallest);
+  const auto between = [&] { return stream().filter([&](T x) { return x != smallest && x != largest; }); };
+  EXPECT_EQ(between().max(), T(7));
+  EXPECT_EQ(between().min(), T(5));
+  // the largest element may be the smallest number, which differs from no element at all
+  EXPECT_EQ(stream().filter([&](T x) { return x == smallest; }).max(), smallest);
+  EXPECT_EQ(stream().filter([&](T x) { return x == largest; }).min(), largest);
+  EXPECT_EQ(stream().filter([](T) { return false; }).max(), std::nullopt);
+  EXPECT_EQ(stream().filter([](T) { return false; }).min(), std::nullopt);
+}
+
+TEST(UBStreamSources, maxAndMinOfAllIntegers) {
+  checkLimits<signed char>();
+  checkLimits<unsigned char>();
+  checkLimits<char>();
+  checkLimits<short>();
+  checkLimits<int>();
+  checkLimits<unsigned>();
+  checkLimits<long>();
+  checkLimits<unsigned long>();
+  const std::vector<bool> flags{false, true, false};
+  using aalbatross::utils::streams::UBStream;
+  EXPECT_EQ(UBStream<bool>(flags.begin(), flags.end()).max(), true);
+  EXPECT_EQ(UBStream<bool>(flags.begin(), flags.end()).min(), false);
+}
+
+// Sets skip integers that were added recently.
+template<typename T>
+void checkSets() {
+  using aalbatross::utils::streams::Stream;
+  using aalbatross::utils::streams::UBStream;
+  std::mt19937_64 random(7);
+  for (const std::uint64_t distinct : {1, 2, 3, 100, 5000, 100000}) {
+    for (const size_t size : {1, 63, 64, 65, 66, 1000, 30000}) {
+      std::vector<T> numbers(size);
+      // also without 0 and 1, which the sets must not contain then
+      for (const std::uint64_t first : {std::uint64_t{0}, std::uint64_t{2}, ~std::uint64_t{0} - 50}) {
+        std::generate(numbers.begin(), numbers.end(), [&] { return static_cast<T>(first + random() % distinct); });
+        const std::set<T> expected(numbers.begin(), numbers.end());
+        EXPECT_EQ(Stream<T>(numbers.begin(), numbers.end()).toSet(), expected);
+        EXPECT_EQ(Stream<T>(numbers.begin(), numbers.end()).parallel(4).toSet(), expected);
+        EXPECT_EQ(UBStream<T>(numbers.begin(), numbers.end()).toSet(), expected);
+      }
+    }
+  }
+}
+
+TEST(UBStreamSources, setsOfAllIntegers) {
+  checkSets<signed char>();
+  checkSets<unsigned char>();
+  checkSets<char>();
+  checkSets<unsigned short>();
+  checkSets<int>();
+  checkSets<long>();
+  checkSets<unsigned long>();
+}
+
+TEST(UBStreamSources, setsOfStrings) {
+  using aalbatross::utils::streams::UBStream;
+  std::vector<std::string> texts;
+  for (int i = 0; i < 1000; i++) {
+    texts.push_back("text " + std::to_string(i * 7 % 300));
+  }
+  EXPECT_EQ(UBStream<std::string>(texts.begin(), texts.end()).toSet(), std::set<std::string>(texts.begin(), texts.end()));
 }

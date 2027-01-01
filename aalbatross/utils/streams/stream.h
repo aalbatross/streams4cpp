@@ -1511,8 +1511,13 @@ struct Stream {
       ++bits;
     }
     std::vector<std::optional<Groups>> partitions(size_t{1} << bits);
+    size_t groups = 0;// counts keys that several threads have seen more than once
+    for (const auto &partial : partials) {
+      groups += partial.has_value() ? partial->size() : 0;
+    }
     pool(dWorkers_).run(partitions.size(), dWorkers_.threads, [&](size_t index, const ThreadPool::Job &) {
       Groups combined = partials.front()->emptyPartition(bits);
+      combined.reserveSlots(groups >> bits);
       for (auto &partial : partials) {
         if (partial.has_value()) {
           accumulator.combine(combined, partial->takePartition(static_cast<std::uint32_t>(index), bits));

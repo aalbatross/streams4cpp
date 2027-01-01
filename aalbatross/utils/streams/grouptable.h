@@ -72,6 +72,15 @@ class GroupTable {
   }
   void reserveEntries(std::size_t count) { dEntries_.reserve(count); }
 
+  /// Make room for so many keys in an empty table. This matters if they arrive in the order of their hashes: a table that is too
+  /// small would get them all next to each other, and searching a free slot would take long.
+  void reserveSlots(std::size_t count) {
+    while (dSlots_.size() < count * 2 && dShift_ > 0) {
+      dSlots_.resize(dSlots_.size() * 2);
+      --dShift_;
+    }
+  }
+
   /**
    * \fn State &stateFor(Key &&key, const Supplier &supplier)
    * \brief state of the key, created by supplier the first time the key is seen.
