@@ -93,8 +93,8 @@ $(document).ready(function(){initNavTree('md_doc_2_benchmark.html',''); initResi
   <div class="headertitle"><div class="title">Benchmarks</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md8"></a>The streams4cpp benchmarks use the <a href="https://github.com/google/benchmark">Google Benchmark</a> suite. Every benchmark processes 1 million elements per iteration. The source is <a href="https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_collectors.b.cpp">benchmark_collectors.b.cpp</a>. See <a class="el" href="md_doc_2_comparison.html">Comparison</a> for how streams4cpp performs next to loops and C++ ranges.</p>
-<h1><a class="anchor" id="autotoc_md9"></a>
+<div class="textblock"><p><a class="anchor" id="autotoc_md9"></a>The streams4cpp benchmarks use the <a href="https://github.com/google/benchmark">Google Benchmark</a> suite. Every benchmark processes 1 million elements per iteration. The source is <a href="https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_collectors.b.cpp">benchmark_collectors.b.cpp</a>. See <a class="el" href="md_doc_2_comparison.html">Comparison</a> for how streams4cpp performs next to loops and C++ ranges.</p>
+<h1><a class="anchor" id="autotoc_md10"></a>
 Environment</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -110,7 +110,7 @@ Environment</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Date   </td><td class="markdownTableBodyNone">2026-12-31   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md10"></a>
+<h1><a class="anchor" id="autotoc_md11"></a>
 Collectors Benchmark Results</h1>
 <p>Times are CPU time per iteration, as the median of 5 runs. Lower is better.</p>
 <table class="markdownTable">
@@ -181,7 +181,7 @@ Collectors Benchmark Results</h1>
 </table>
 <p><code>counting</code> and <code>tail</code> have no meaningful throughput: for a <code>std::vector</code> source they do not have to visit the elements. The operations that stop reading the source early have none either.</p>
 <p>All sources here are vectors, which <code>Stream</code> reads in place. <code>map</code> and <code>filter</code> pass small chunks of elements down the chain, while <code>sorted</code>, <code>distinct</code> and <code>reverse</code> need all elements first. <code>UBStream</code> is meant for sources without an end, so it passes on every element as soon as it is read instead of waiting for a chunk to fill. The operations are part of the type of a stream, so the compiler can optimize a chain as a whole. Storing a chain as <code>Stream&lt;T, S&gt;</code> or <code>UBStream&lt;T, S, BASE&gt;</code> gives up some of that, see the <a class="el" href="md_doc_2_user_guide.html">User Guide</a>.</p>
-<h1><a class="anchor" id="autotoc_md11"></a>
+<h1><a class="anchor" id="autotoc_md12"></a>
 Results on Linux With GCC</h1>
 <p>The same benchmarks on an Intel Xeon Platinum 8173M with Ubuntu 26.04 and GCC 15.2, as the median of 5 runs.</p>
 <table class="markdownTable">
@@ -250,7 +250,7 @@ Results on Linux With GCC</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>UBStream</code>: <code>sliding(10)</code>, <code>map</code>, <code>toVector</code>   </td><td class="markdownTableBodyRight">11.48   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md12"></a>
+<h1><a class="anchor" id="autotoc_md13"></a>
 Operations of Stream and UBStream</h1>
 <p>Time in milliseconds for 1 million elements, as the median of 5 runs, on the two machines above. Almost all of them end with <code>sum</code>, so its row shows what remains without the operation.</p>
 <table class="markdownTable">
@@ -307,7 +307,7 @@ Operations of Stream and UBStream</h1>
 <li>The <code>buffer</code> operations only exist in <code>UBStream</code>.</li>
 <li>Results of the windows and buffers vary by up to 20% with GCC, depending on what else is in the same source file. <code>scan</code>, <code>index</code> and <code>takeUntil</code> of <code>UBStream</code> vary even more, up to a factor of two on the Mac.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md13"></a>
+<h1><a class="anchor" id="autotoc_md14"></a>
 Parallel Streams</h1>
 <p>Speedup of <code>parallel()</code> over the same stream without it, for 1 million elements. Times are elapsed time, as the median of 5 runs. The slow function takes about 12 milliseconds for 1 million elements on the Mac and 70 on the Xeon. The source is <a href="https://github.com/aalbatross/streams4cpp/blob/main/benchmark/benchmark_parallel.b.cpp">benchmark_parallel.b.cpp</a>.</p>
 <p>Apple M4 Pro, 14 cores of which 10 are fast:</p>
@@ -399,7 +399,7 @@ Parallel Streams</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Fast function, 100,000 elements   </td><td class="markdownTableBodyRight">22.8   </td><td class="markdownTableBodyRight">34.9   </td><td class="markdownTableBodyRight">115   </td><td class="markdownTableBodyRight">204   </td></tr>
 </table>
-<h1><a class="anchor" id="autotoc_md14"></a>
+<h1><a class="anchor" id="autotoc_md15"></a>
 Running the Benchmarks</h1>
 <p>Configure a Release build as described in the <a class="el" href="index.html#md__r_e_a_d_m_e">README</a>, then run: </p><div class="fragment"><div class="line">% cmake --build release/. --target streams4cpp.b</div>
 <div class="line">% ./release/benchmark/streams4cpp.b --benchmark_repetitions=5 --benchmark_report_aggregates_only=true</div>

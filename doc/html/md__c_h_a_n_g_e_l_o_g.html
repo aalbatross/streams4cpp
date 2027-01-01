@@ -95,6 +95,21 @@ $(document).ready(function(){initNavTree('md__c_h_a_n_g_e_l_o_g.html',''); initR
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="autotoc_md0"></a> What to know before you update. The <a href="https://github.com/aalbatross/streams4cpp/releases">releases</a> have more details and measurements.</p>
 <h1><a class="anchor" id="autotoc_md1"></a>
+Not released yet</h1>
+<p><b>Changed</b></p>
+<ul>
+<li>In a parallel stream, the function given to <code>sorted</code> is called from several threads at the same time, so it must not modify shared data.</li>
+</ul>
+<p><b>Faster</b></p>
+<ul>
+<li><code>sorted</code> uses several threads in a parallel stream.</li>
+<li>Several <code>map</code>s in a row, and <code>map</code> before <code>filter</code>, no longer store the results in between if they are numbers.</li>
+</ul>
+<p><b>Fixed</b></p>
+<ul>
+<li>The sum of a slow <code>map</code> with floating point numbers was up to three times slower with Clang on x86 since 0.2.4.</li>
+</ul>
+<h1><a class="anchor" id="autotoc_md2"></a>
 0.2.5 - 2027-01-01</h1>
 <p><b>Changed</b></p>
 <ul>
@@ -108,7 +123,7 @@ $(document).ready(function(){initNavTree('md__c_h_a_n_g_e_l_o_g.html',''); initR
 <ul>
 <li><code>sorted</code> calls the function directly, without <code>std::function</code>.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md2"></a>
+<h1><a class="anchor" id="autotoc_md3"></a>
 0.2.4 - 2026-12-31</h1>
 <p><b>This can change your results</b></p>
 <ul>
@@ -123,7 +138,7 @@ $(document).ready(function(){initNavTree('md__c_h_a_n_g_e_l_o_g.html',''); initR
 <li><code>view()</code> was empty if the stream had been used before.</li>
 <li><code>SMap</code> with its own order, <code>Iterator::forEachRemaining</code>, functions returning references in several operations, and streams made from iterators stored in variables did not compile.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md3"></a>
+<h1><a class="anchor" id="autotoc_md4"></a>
 0.2.3 - 2026-12-31</h1>
 <p><b>New</b></p>
 <ul>
@@ -133,7 +148,7 @@ $(document).ready(function(){initNavTree('md__c_h_a_n_g_e_l_o_g.html',''); initR
 <ul>
 <li><code><a class="el" href="ub__stream_8h.html">ub_stream.h</a></code>, <code><a class="el" href="utils_8h.html">utils.h</a></code> and the CMake target did not work outside of this repository.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md4"></a>
+<h1><a class="anchor" id="autotoc_md5"></a>
 0.2.2 - 2026-12-30</h1>
 <p><b>You may need to change your code</b></p>
 <ul>
@@ -143,7 +158,7 @@ $(document).ready(function(){initNavTree('md__c_h_a_n_g_e_l_o_g.html',''); initR
 <ul>
 <li>The compiler sees a whole chain and can optimize it as one.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md5"></a>
+<h1><a class="anchor" id="autotoc_md6"></a>
 0.2.1 - 2026-12-30</h1>
 <p><b>New</b></p>
 <ul>
@@ -155,7 +170,7 @@ $(document).ready(function(){initNavTree('md__c_h_a_n_g_e_l_o_g.html',''); initR
 <ul>
 <li>Busy thread pools kept entries of finished streams without limit.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md6"></a>
+<h1><a class="anchor" id="autotoc_md7"></a>
 0.2.0 - 2026-12-30</h1>
 <p><b>This can change your results</b></p>
 <ul>
@@ -166,7 +181,7 @@ $(document).ready(function(){initNavTree('md__c_h_a_n_g_e_l_o_g.html',''); initR
 <li><code>parallel()</code> runs a stream on several threads. Programs may have to be linked with the thread library.</li>
 <li>A <code>Collector</code> can have a fourth function that combines two partial results.</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md7"></a>
+<h1><a class="anchor" id="autotoc_md8"></a>
 0.1.0 - 2026-12-30</h1>
 <p><b>You may need to change your code</b></p>
 <ul>

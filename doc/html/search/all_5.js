@@ -9,5 +9,6 @@ var searchData=
   ['flatmapprocessor_6',['FlatMapProcessor',['../structaalbatross_1_1utils_1_1streams_1_1_flat_map_processor.html',1,'aalbatross::utils::streams::FlatMapProcessor&lt; Mapper, IN &gt;'],['../structaalbatross_1_1utils_1_1streams_1_1_flat_map_processor.html#a770b19ea1f4285a259631991a93f10a6',1,'aalbatross::utils::streams::FlatMapProcessor::FlatMapProcessor()']]],
   ['flatten_7',['flatten',['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#aafe273071fd3533b53b8dc70f09ddafa',1,'aalbatross::utils::streams::UBStream']]],
   ['foreach_8',['forEach',['../structaalbatross_1_1utils_1_1streams_1_1_stream.html#a76d38621982327f84b4d82b2e1380c0a',1,'aalbatross::utils::streams::Stream::forEach()'],['../structaalbatross_1_1utils_1_1streams_1_1_u_b_stream.html#ae1d815d1d4aa583e0ab336165dde7312',1,'aalbatross::utils::streams::UBStream::forEach()']]],
-  ['foreachremaining_9',['forEachRemaining',['../structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a237cec8f6a4012cbad1f235bb71e233f',1,'aalbatross::utils::iterators::Iterator']]]
+  ['foreachblock_9',['forEachBlock',['../namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#ae946d1bab7f500bf66014870a2dcef17',1,'aalbatross::utils::streams::detail']]],
+  ['foreachremaining_10',['forEachRemaining',['../structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a237cec8f6a4012cbad1f235bb71e233f',1,'aalbatross::utils::iterators::Iterator']]]
 ];

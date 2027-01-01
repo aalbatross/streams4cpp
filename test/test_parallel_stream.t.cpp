@@ -2,9 +2,11 @@
 #include "aalbatross/utils/streams/stream.h"
 #include "aalbatross/utils/streams/threadpool.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <functional>
 #include <future>
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -13,6 +15,7 @@
 #include <memory>
 #include <mutex>
 #include <numeric>
+#include <random>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -633,4 +636,78 @@ TEST(ParallelStream, otherStreamsMayBeParallelToo) {
   EXPECT_TRUE(stream.parallel(4).zipWith(parallel).allMatch([](const auto &x) { return x.second == x.first + 1; }));
   // sources that are calculated stay on the calling thread
   EXPECT_EQ(Stream<int>::range(0, 20000).parallel(4).map([](int x) { return x % 2; }).sum(), 10000);
+}
+
+namespace {
+template<typename T, typename Comparator>
+void compareSorting(const std::vector<T> &data, const Comparator &comparator) {
+  auto expected = data;
+  std::sort(expected.begin(), expected.end(), comparator);
+  for (const size_t threads : {2, 3, 4, 5, 7, 8, 16}) {
+    EXPECT_EQ(Stream<T>(data.begin(), data.end()).parallel(threads).sorted(comparator).toVector(), expected) << data.size() << " " << threads;
+  }
+}
+}// namespace
+
+TEST(ParallelSort, isTheSameAsSortingOnOneThread) {
+  for (const int size : {0, 1, 8191, 8192, 8193, 20001, 70000}) {
+    for (const int distinct : {1, 2, 1000, 1 << 30}) {
+      std::mt19937 random(size + distinct);
+      std::vector<int> data(size);
+      std::generate(data.begin(), data.end(), [&] { return static_cast<int>(random() % distinct); });
+      compareSorting(data, std::less<>());
+      compareSorting(data, std::greater<>());
+      compareSorting(data, std::function<int(int, int)>([](int left, int right) { return left < right ? 1 : 0; }));
+      std::sort(data.begin(), data.end());
+      compareSorting(data, std::less<>());
+      compareSorting(data, std::greater<>());
+    }
+  }
+}
+
+TEST(ParallelSort, comparatorsTakingValuesDoNotMoveFromTheElements) {
+  std::mt19937 random(1);
+  std::vector<std::string> data(20000);
+  std::generate(data.begin(), data.end(), [&] { return "a text that is allocated " + std::to_string(random()); });
+  compareSorting(data, [](auto left, auto right) { return left < right; });
+  compareSorting(data, [](std::string &left, std::string &right) { return right < left; });
+}
+
+TEST(ParallelSort, usesSeveralThreadsAlsoAfterOperationsThatDependOnTheOrder) {
+  ThreadPool pool(2);
+  auto input = numbers(20000);
+  for (const bool limited : {false, true}) {
+    Meeting meeting(3);
+    std::atomic<bool> met = false;
+    const auto compare = [&](int left, int right) {
+      if (!met) {
+        meeting.meet();
+        met = true;
+      }
+      return right < left;
+    };
+    auto stream = Stream<int>(input.begin(), input.end()).parallel(pool);
+    EXPECT_EQ(limited ? stream.limit(15000).sorted(compare).toVector().front() : stream.sorted(compare).toVector().front(), limited ? 14999 : 19999);
+    EXPECT_EQ(meeting.threads(), 3);
+  }
+}
+
+TEST(ParallelSort, otherTypesAndFailures) {
+  std::vector<bool> flags(20000);
+  for (size_t i = 0; i < flags.size(); i += 3) {
+    flags[i] = true;
+  }
+  EXPECT_EQ(Stream<bool>(flags.begin(), flags.end()).parallel(4).sorted().count(), flags.size());
+
+  auto input = numbers(40000);
+  auto stream = Stream<int>(input.begin(), input.end()).parallel(4);
+  EXPECT_THROW(stream.sorted([](int left, int right) {
+                       if (left == 30000 || right == 30000) {
+                         throw std::runtime_error("cannot compare");
+                       }
+                       return left < right;
+                     })
+                   .toVector(),
+               std::runtime_error);
+  EXPECT_EQ(stream.sorted(std::greater<>()).head(), 39999);
 }

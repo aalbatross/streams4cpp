@@ -3,6 +3,22 @@
 What to know before you update. The [releases](https://github.com/aalbatross/streams4cpp/releases) have more details and
 measurements.
 
+## Not released yet
+
+**Changed**
+
+- In a parallel stream, the function given to `sorted` is called from several threads at the same time, so it must not modify
+  shared data.
+
+**Faster**
+
+- `sorted` uses several threads in a parallel stream.
+- Several `map`s in a row, and `map` before `filter`, no longer store the results in between if they are numbers.
+
+**Fixed**
+
+- The sum of a slow `map` with floating point numbers was up to three times slower with Clang on x86 since 0.2.4.
+
 ## 0.2.5 - 2027-01-01
 
 **Changed**

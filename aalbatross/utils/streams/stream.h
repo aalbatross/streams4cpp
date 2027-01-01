@@ -5,6 +5,7 @@
 #include "aalbatross/utils/iterators/listiterator.h"
 #include "aalbatross/utils/iterators/listiterator_view.h"
 #include "collector.h"
+#include "parallelsort.h"
 #include "threadpool.h"
 
 #include <algorithm>
@@ -148,6 +149,7 @@ struct MappedChunk {
 
   Iterator begin() const { return Iterator{dElements_.begin(), &dMapper_}; }
   Iterator end() const { return Iterator{dElements_.end(), &dMapper_}; }
+  [[nodiscard]] size_t size() const { return dElements_.size(); }
 
  private:
   Elements &dElements_;
@@ -158,6 +160,26 @@ template<typename Elements>
 struct IsMappedChunk : std::false_type {};
 template<typename E, typename T, typename Elements, typename Mapper>
 struct IsMappedChunk<MappedChunk<E, T, Elements, Mapper>> : std::true_type {};
+
+/// Pass the results of a MappedChunk to the function in small chunks. Compilers can vectorize calculating them, even if they
+/// cannot vectorize what happens with the results.
+template<typename E, typename T, typename Elements, typename Mapper, typename Function>
+void forEachBlock(const MappedChunk<E, T, Elements, Mapper> &chunk, const Function &function) {
+  constexpr size_t BLOCK_SIZE = 32;
+  E block[BLOCK_SIZE];
+  auto from = chunk.begin();
+  size_t left = chunk.size();
+  for (; left >= BLOCK_SIZE; left -= BLOCK_SIZE) {
+    for (size_t i = 0; i < BLOCK_SIZE; i++, ++from) {
+      block[i] = *from;
+    }
+    function(Chunk<const E>(block, BLOCK_SIZE));
+  }
+  for (size_t i = 0; i < left; i++, ++from) {
+    block[i] = *from;
+  }
+  function(Chunk<const E>(block, left));
+}
 
 /// A sink of a reduction that reads every element once, in order. A map right before it passes a MappedChunk instead of storing
 /// its results first. If there is a function for matches, a filter right before it hands over the chunk with its predicate
@@ -186,6 +208,30 @@ template<typename Sink>
 struct IsReductionSink : std::false_type {};
 template<typename ReduceAll, typename ReduceMatching>
 struct IsReductionSink<ReductionSink<ReduceAll, ReduceMatching>> : std::true_type {};
+
+/// The sink that a filter or a map gives to the operations before it. Both also read every element once.
+template<typename Pass>
+struct OperationSink {
+  explicit OperationSink(Pass pass) : dPass_(std::move(pass)) {}
+
+  template<typename Elements>
+  bool operator()(Elements &chunk) const { return dPass_(chunk); }
+
+ private:
+  Pass dPass_;
+};
+/// Sinks that accept a MappedChunk, which saves a map before them from storing its results.
+template<typename Sink>
+struct ReadsOnce : IsReductionSink<Sink> {};
+template<typename Pass>
+struct ReadsOnce<OperationSink<Pass>> : std::true_type {};
+
+/// Whether reading the results of a map one at a time is faster than in blocks. This is so for 64-bit integers, where
+/// vectorizing gains little.
+template<typename Elements>
+struct IsReadDirectly : std::true_type {};
+template<typename E, typename T, typename Elements, typename Mapper>
+struct IsReadDirectly<MappedChunk<E, T, Elements, Mapper>> : std::bool_constant<std::is_integral_v<T> && std::is_integral_v<E> && sizeof(T) >= 8 && sizeof(E) >= 8> {};
 
 template<typename Sink>
 struct ReducesMatches : std::false_type {};
@@ -348,11 +394,11 @@ struct Stream {
    * \brief Returns a stream with the same elements that may process them on several threads. This applies to all operations of the stream, including the ones before this call.
    *
    * Results have the same order as without this call. The source must be a vector or an array, others are processed sequentially, as are streams using operations that depend on the order, such as limit, skip, scan or concatWith.
-   * With sorted, distinct and reverse only the operations before the first of them run in parallel.
+   * With sorted, distinct and reverse only the operations before the first of them run in parallel, and sorting itself.
    *
-   * Functions passed to map, filter, peek, reduce, find and the match operations are called from several threads at the same time, so they must not modify shared data without synchronization.
+   * Functions passed to map, filter, peek, sorted, reduce, find and the match operations are called from several threads at the same time, so they must not modify shared data without synchronization.
    * The same goes for the functions given to Collectors, and to a Collector that can combine its result containers.
-   * The functions passed to forEach and sorted are only called by the calling thread.
+   * The function passed to forEach is only called by the calling thread.
    * If functions throw, the calling thread receives the exception from the earliest part of the source that failed.
    * Distributing the work takes time: this helps with many elements or slow functions, and makes short computations slower.
    * @param threads maximum number of threads to use including the calling one, 0 to use what the hardware supports, 1 to process sequentially.
@@ -527,8 +573,8 @@ struct Stream {
     // mapper = mapper stores a pointer to a function. Clang 19 rejects the type of a function here.
     return with<E>(dSplittable_, [stage = dStage_, mapper = mapper](iterators::Iterator<S> &source, const auto &sink, const Workers &workers) {
       std::vector<E> result;
-      stage(source, [&](auto &chunk) {
-        if constexpr (std::is_arithmetic_v<E> && detail::IsReductionSink<std::decay_t<decltype(sink)>>::value) {
+      stage(source, detail::OperationSink([&](auto &chunk) {
+        if constexpr (std::is_arithmetic_v<E> && detail::ReadsOnce<std::decay_t<decltype(sink)>>::value) {
           detail::MappedChunk<E, T, std::remove_reference_t<decltype(chunk)>, std::decay_t<Fun>> results(chunk, mapper);
           return sink(results);
         } else if constexpr (std::is_arithmetic_v<E> && std::is_same_v<std::decay_t<decltype(chunk)>, detail::Chunk<E>>) {
@@ -545,10 +591,10 @@ struct Stream {
           if (result.size() < count) {
             result.resize(count);
           }
-          const auto from = chunk.begin();
+          auto from = chunk.begin();
           const auto to = result.begin();
-          for (size_t i = 0; i < count; i++) {
-            to[i] = mapper(T(std::move(from[i])));
+          for (size_t i = 0; i < count; i++, ++from) {
+            to[i] = mapper(T(std::move(*from)));
           }
           return detail::passFirst(result, count, sink);
         } else {
@@ -558,7 +604,7 @@ struct Stream {
             result.emplace_back(mapper(T(std::move(element))));
           }
           return sink(result);
-        } }, workers);
+        } }), workers);
     });
   }
 
@@ -572,7 +618,7 @@ struct Stream {
   auto filter(Predicate &&predicate) {
     return with<T>(dSplittable_, [stage = dStage_, predicate](iterators::Iterator<S> &source, const auto &sink, const Workers &workers) {
       std::vector<T> buffer;
-      stage(source, [&](auto &chunk) { return passMatching(chunk, buffer, predicate, sink); }, workers);
+      stage(source, detail::OperationSink([&](auto &chunk) { return passMatching(chunk, buffer, predicate, sink); }), workers);
     });
   }
 
@@ -917,7 +963,7 @@ struct Stream {
   auto sorted(Comparator comparator = Comparator()) {
     return with<T>(false, [*this, comparator = std::move(comparator)](iterators::Iterator<S> &source, const auto &sink, const Workers &workers) {
       auto elements = elementsOf(source, workers);
-      std::sort(elements.begin(), elements.end(), comparator);
+      detail::sortElements(elements, comparator, workers);
       sink(elements);
     });
   }
@@ -995,7 +1041,13 @@ struct Stream {
                 result = current;
               }));
         } else {
-          run(source, detail::ReductionSink(sumAll));
+          run(source, detail::ReductionSink([&](const auto &chunk) {
+                if constexpr (detail::IsMappedChunk<std::decay_t<decltype(chunk)>>::value) {
+                  detail::forEachBlock(chunk, sumAll);// the additions have to stay in order, so they are not vectorized
+                } else {
+                  sumAll(chunk);
+                }
+              }));
         }
         return std::optional<T>(result);
       };
@@ -1506,27 +1558,37 @@ struct Stream {
   template<typename Elements, typename Predicate, typename Sink>
   static bool passMatching(Elements &chunk, std::vector<T> &buffer, const Predicate &predicate, const Sink &sink) {
     if constexpr (detail::ReducesMatches<Sink>::value) {
-      return sink.matching(chunk, predicate);
+      if constexpr (detail::IsReadDirectly<Elements>::value) {
+        return sink.matching(chunk, predicate);
+      } else {
+        detail::forEachBlock(chunk, [&](const auto &block) { sink.matching(block, predicate); });
+        return true;
+      }
     } else if constexpr (std::is_trivially_copyable_v<T> && std::is_copy_assignable_v<T> && std::is_default_constructible_v<T> && sizeof(T) <= 2 * sizeof(void *)) {
       // always write, but only advance on a match: avoids branches the CPU cannot predict
       const size_t count = chunk.size();
-      const auto keep = [&](const auto from, const auto to) {
+      const auto keep = [&](auto from, const auto to, size_t size) {
         size_t kept = 0;
-        for (size_t i = 0; i < count; i++) {
-          const T element = from[i];
+        for (size_t i = 0; i < size; i++, ++from) {
+          const T element = *from;
           to[kept] = element;
           kept += predicate(element) ? 1 : 0;
         }
         return kept;
       };
-      if constexpr (std::is_same_v<Elements, detail::Chunk<const T>>) {
+      if constexpr (std::is_same_v<Elements, detail::Chunk<const T>> || detail::IsMappedChunk<Elements>::value) {
         if (buffer.size() < count) {
           buffer.resize(count);
         }
-        const size_t kept = keep(chunk.begin(), buffer.begin());
+        size_t kept = 0;
+        if constexpr (detail::IsReadDirectly<Elements>::value) {
+          kept = keep(chunk.begin(), buffer.begin(), count);
+        } else {
+          detail::forEachBlock(chunk, [&](const auto &block) { kept += keep(block.begin(), buffer.begin() + static_cast<std::ptrdiff_t>(kept), block.size()); });
+        }
         return kept == 0 || detail::passFirst(buffer, kept, sink);
       } else {
-        const size_t kept = keep(chunk.begin(), chunk.begin());
+        const size_t kept = keep(chunk.begin(), chunk.begin(), count);
         detail::keepFirst(chunk, kept);
         return kept == 0 || sink(chunk);
       }

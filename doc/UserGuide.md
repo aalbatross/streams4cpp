@@ -605,7 +605,8 @@ auto primes = streams::Stream<int>(candidates.begin(), candidates.end()).paralle
 |---|---|
 | `map`, `filter`, `peek` | On several threads |
 | `reduce`, `sum`, `count`, `min`, `max`, `head`, `tail`, `find`, matches | On several threads |
-| `sorted`, `distinct`, `reverse` | Only the operations before the first of them use several threads |
+| `sorted` | On several threads, as are the operations before it. Operations after it use the calling thread |
+| `distinct`, `reverse` | Only the operations before the first of them use several threads |
 | `collect` with `Collectors`, except `toContainer` | On several threads. Partial results are combined on the calling thread, sets and small groups also on the others |
 | `collect` with `toContainer`, `forEach`, `groupedBy`, conversions such as `toVector()` | `map` and `filter` use several threads, the rest the calling thread. The mapped elements are stored in between |
 | `limit`, `skip`, `takeWhile`, `takeUntil`, `skipWhile`, `scan`, `distinctUntilChanged`, `concatWith`, `startWith`, `zipWith`, `index`, `defaultIfEmpty`, `repeat` | Operations before them use the calling thread |
