@@ -100,7 +100,6 @@ $(document).ready(function(){initNavTree('namespaceaalbatross_1_1utils_1_1stream
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>AnyChunkStage</b></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Any operations, or none. This is what streams with a simple type have, at the cost of a few calls per chunk. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>AnyStage</b></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Any operations, or none. This is what streams with a simple type have, at the cost of a virtual call per element. <br /></td></tr>
@@ -115,6 +114,16 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>Direct</b></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keeps a function that has no state worth sharing, without allocating memory. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>Elements</b></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Elements of a source that are next to each other in memory. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>EndsWithFilter</b></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the last operation of a stage is a filter. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>EndsWithFilter&lt; Stage, std::void_t&lt; typename Stage::EndsWithFilter &gt; &gt;</b></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><b>FilteredElements</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>Filtering</b></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Operation of filter. <br /></td></tr>
@@ -135,9 +144,15 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>IsFiltering&lt; Filtering&lt; Predicate &gt; &gt;</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>IsGroupTable</b></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>IsGroupTable&lt; GroupTable&lt; K, State, Hash, KeyEqual, Allocator &gt; &gt;</b></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>IsMappedChunk</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>IsMappedChunk&lt; MappedChunk&lt; E, T, Elements, Mapper &gt; &gt;</b></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>IsReadDirectly</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>IsReductionFunction</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -146,6 +161,10 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>IsReductionSink</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>IsReductionSink&lt; ReductionSink&lt; ReduceAll, ReduceMatching &gt; &gt;</b></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>IsSortable</b></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>IsSortable&lt; std::basic_string&lt; Char, std::char_traits&lt; Char &gt;, Allocator &gt; &gt;</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>LimitStage</b></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stage that does not read its source if its limit is 0. <br /></td></tr>
@@ -157,11 +176,22 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>MaxCombinedByWorkers&lt; GroupTable&lt; K, State, Hash, KeyEqual, Allocator &gt; &gt;</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>MaxCombinedByWorkers&lt; SortedValues&lt; T &gt; &gt;</b></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>MaxCombinedByWorkers&lt; std::map&lt; K, State, Compare, Allocator &gt; &gt;</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>MaxCombinedByWorkers&lt; std::set&lt; T, Compare, Allocator &gt; &gt;</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>Merge</b></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Two neighbouring sorted ranges, and where to move their elements in sorted order. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>OperationSink</b></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The sink that a filter or a map gives to the operations before it. Both also read every element once. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>OperationStage</b></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>OtherSource</b></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A source of any other kind. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>Part</b></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Another stream that a stage reads. <br /></td></tr>
@@ -175,18 +205,26 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>Puller</b></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives access to the elements of a stream one at a time. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>ReadsOnce</b></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sinks that accept a MappedChunk, which saves a map before them from storing its results. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>ReadsOnce&lt; OperationSink&lt; Pass &gt; &gt;</b></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>ReadsOnlySource</b></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a stage passes on the elements of its source, whatever it does with them, without reading other streams. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>ReadsOnlySource&lt; Stage, std::void_t&lt; typename Stage::ReadsOnlySource &gt; &gt;</b></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>Receiver</b></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same without virtual functions, for operations known at compile time. <br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>ReducesMatches</b></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>ReducesMatches&lt; ReductionSink&lt; ReduceAll, ReduceMatching &gt; &gt;</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>ReductionFunction</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>ReductionSink</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>RepeatStage</b></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><b>SortedValues</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>SourcePuller</b></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the source of a stream. <br /></td></tr>
@@ -207,6 +245,18 @@ Functions</h2></td></tr>
 <tr class="memitem:a8def9cce6280638311e0864f0b0853a2"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a8def9cce6280638311e0864f0b0853a2">append</a> (std::vector&lt; T &gt; &amp;result, std::vector&lt; T &gt; &amp;elements)</td></tr>
 <tr class="memdesc:a8def9cce6280638311e0864f0b0853a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Move the elements to the end of result.  <br /></td></tr>
 <tr class="separator:a8def9cce6280638311e0864f0b0853a2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c3ea81d57910fb22cdff2daccf9b66b"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Comparator &gt; </td></tr>
+<tr class="memitem:a1c3ea81d57910fb22cdff2daccf9b66b"><td class="memTemplItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a1c3ea81d57910fb22cdff2daccf9b66b">countFromFirst</a> (T *first, std::size_t firstSize, T *second, std::size_t secondSize, std::size_t count, Comparator &amp;comparator)</td></tr>
+<tr class="memdesc:a1c3ea81d57910fb22cdff2daccf9b66b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of elements of the first range among the first count elements of both sorted ranges together.  <br /></td></tr>
+<tr class="separator:a1c3ea81d57910fb22cdff2daccf9b66b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a72fc6e467740fb7863aa3d01815dec00"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Comparator &gt; </td></tr>
+<tr class="memitem:a72fc6e467740fb7863aa3d01815dec00"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a72fc6e467740fb7863aa3d01815dec00">sortParts</a> (std::vector&lt; T &gt; &amp;elements, const Comparator &amp;comparator, <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">ThreadPool</a> &amp;pool, std::size_t threads, std::size_t parts)</td></tr>
+<tr class="memdesc:a72fc6e467740fb7863aa3d01815dec00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sort with several threads: each of them sorts a part, then neighbouring parts are merged until one is left.  <br /></td></tr>
+<tr class="separator:a72fc6e467740fb7863aa3d01815dec00"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae4a52a8491988a5d21faff96e32d0563"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Comparator &gt; </td></tr>
+<tr class="memitem:ae4a52a8491988a5d21faff96e32d0563"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#ae4a52a8491988a5d21faff96e32d0563">sortElements</a> (std::vector&lt; T &gt; &amp;elements, const Comparator &amp;comparator, const Workers &amp;workers)</td></tr>
+<tr class="memdesc:ae4a52a8491988a5d21faff96e32d0563"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sort the elements, using several threads if there are enough elements for them.  <br /></td></tr>
+<tr class="separator:ae4a52a8491988a5d21faff96e32d0563"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a131d00bf5f838e5d7a9a32052b49c5a0"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
 <tr class="memitem:a131d00bf5f838e5d7a9a32052b49c5a0"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a131d00bf5f838e5d7a9a32052b49c5a0">keepFirst</a> (Chunk&lt; T &gt; &amp;chunk, size_t count)</td></tr>
 <tr class="separator:a131d00bf5f838e5d7a9a32052b49c5a0"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -232,6 +282,9 @@ Functions</h2></td></tr>
 <tr class="memitem:af9039e68ffc378dcabd5b00d0275d392"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#af9039e68ffc378dcabd5b00d0275d392">readChunks</a> (<a class="el" href="structaalbatross_1_1utils_1_1iterators_1_1_iterator.html">iterators::Iterator</a>&lt; S &gt; &amp;source, const Sink &amp;sink)</td></tr>
 <tr class="memdesc:af9039e68ffc378dcabd5b00d0275d392"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pass the elements of the source to the sink, in place if possible.  <br /></td></tr>
 <tr class="separator:af9039e68ffc378dcabd5b00d0275d392"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae946d1bab7f500bf66014870a2dcef17"><td class="memTemplParams" colspan="2">template&lt;typename E , typename T , typename Elements , typename Mapper , typename Function &gt; </td></tr>
+<tr class="memitem:ae946d1bab7f500bf66014870a2dcef17"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#ae946d1bab7f500bf66014870a2dcef17">forEachBlock</a> (const MappedChunk&lt; E, T, Elements, Mapper &gt; &amp;chunk, const Function &amp;function)</td></tr>
+<tr class="separator:ae946d1bab7f500bf66014870a2dcef17"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8b0eca119080551b9e5f5f2799c39c4a"><td class="memTemplParams" colspan="2">template&lt;typename... Args, typename Function &gt; </td></tr>
 <tr class="memitem:a8b0eca119080551b9e5f5f2799c39c4a"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a8b0eca119080551b9e5f5f2799c39c4a">hold</a> (Function &amp;&amp;function)</td></tr>
 <tr class="memdesc:a8b0eca119080551b9e5f5f2799c39c4a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keep a function given to a stream. If calling it may change its state, all copies of the stream share it.  <br /></td></tr>
@@ -302,6 +355,93 @@ template&lt;typename T &gt; </div>
 </div><div class="memdoc">
 
 <p>Move the elements to the end of result. </p>
+
+</div>
+</div>
+<a id="a1c3ea81d57910fb22cdff2daccf9b66b" name="a1c3ea81d57910fb22cdff2daccf9b66b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c3ea81d57910fb22cdff2daccf9b66b">&#9670;&#160;</a></span>countFromFirst()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename Comparator &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t aalbatross::utils::streams::detail::countFromFirst </td>
+          <td>(</td>
+          <td class="paramtype">T *&#160;</td>
+          <td class="paramname"><em>first</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>firstSize</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">T *&#160;</td>
+          <td class="paramname"><em>second</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>secondSize</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>count</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Comparator &amp;&#160;</td>
+          <td class="paramname"><em>comparator</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Number of elements of the first range among the first count elements of both sorted ranges together. </p>
+
+</div>
+</div>
+<a id="ae946d1bab7f500bf66014870a2dcef17" name="ae946d1bab7f500bf66014870a2dcef17"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae946d1bab7f500bf66014870a2dcef17">&#9670;&#160;</a></span>forEachBlock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename E , typename T , typename Elements , typename Mapper , typename Function &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void aalbatross::utils::streams::detail::forEachBlock </td>
+          <td>(</td>
+          <td class="paramtype">const MappedChunk&lt; E, T, Elements, Mapper &gt; &amp;&#160;</td>
+          <td class="paramname"><em>chunk</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Function &amp;&#160;</td>
+          <td class="paramname"><em>function</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Pass the results of a MappedChunk to the function in small chunks. Compilers can vectorize calculating them, even if they cannot vectorize what happens with the results. </p>
 
 </div>
 </div>
@@ -548,6 +688,94 @@ template&lt;typename Add &gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae4a52a8491988a5d21faff96e32d0563" name="ae4a52a8491988a5d21faff96e32d0563"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4a52a8491988a5d21faff96e32d0563">&#9670;&#160;</a></span>sortElements()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename Comparator &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void aalbatross::utils::streams::detail::sortElements </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; T &gt; &amp;&#160;</td>
+          <td class="paramname"><em>elements</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Comparator &amp;&#160;</td>
+          <td class="paramname"><em>comparator</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Workers &amp;&#160;</td>
+          <td class="paramname"><em>workers</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sort the elements, using several threads if there are enough elements for them. </p>
+
+</div>
+</div>
+<a id="a72fc6e467740fb7863aa3d01815dec00" name="a72fc6e467740fb7863aa3d01815dec00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72fc6e467740fb7863aa3d01815dec00">&#9670;&#160;</a></span>sortParts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename Comparator &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void aalbatross::utils::streams::detail::sortParts </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; T &gt; &amp;&#160;</td>
+          <td class="paramname"><em>elements</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Comparator &amp;&#160;</td>
+          <td class="paramname"><em>comparator</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_thread_pool.html">ThreadPool</a> &amp;&#160;</td>
+          <td class="paramname"><em>pool</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>threads</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>parts</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sort with several threads: each of them sorts a part, then neighbouring parts are merged until one is left. </p>
 
 </div>
 </div>

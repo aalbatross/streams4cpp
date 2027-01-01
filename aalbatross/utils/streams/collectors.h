@@ -2,9 +2,11 @@
 #define INCLUDED_STREAMS4CPP_COLLECTORS_H_
 #include "collector.h"
 #include "grouptable.h"
+#include "sortedvalues.h"
 
 #include <algorithm>
 #include <array>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <numeric>
@@ -579,14 +581,24 @@ struct Collectors final {
   template<typename T, typename Compare = std::less<T>,
            typename Allocator = std::allocator<T>>
   static auto toSet(Compare cmp = Compare(), Allocator allocator = Allocator()) {
-    return streams::Collector{[cmp, allocator] { return std::set<T, Compare, Allocator>(cmp, allocator); },
-                              [](std::set<T, Compare, Allocator> &intermediate, const auto &element) {
-                                intermediate.emplace(element);
-                              },
-                              [](std::set<T, Compare, Allocator> &intermediate) {
-                                return std::move(intermediate);
-                              },
-                              [](std::set<T, Compare, Allocator> &intermediate, std::set<T, Compare, Allocator> &&later) { intermediate.merge(later); }};
+    if constexpr (detail::IsSortable<T, Compare>::value) {
+      return streams::Collector{[] { return detail::SortedValues<T>(); },
+                                [](detail::SortedValues<T> &intermediate, const auto &element) { intermediate.add(element); },
+                                [cmp, allocator](detail::SortedValues<T> &intermediate) {
+                                  auto &values = intermediate.values();
+                                  return std::set<T, Compare, Allocator>(std::make_move_iterator(values.begin()), std::make_move_iterator(values.end()), cmp, allocator);
+                                },
+                                [](detail::SortedValues<T> &intermediate, detail::SortedValues<T> &&later) { intermediate.merge(std::move(later)); }};
+    } else {
+      return streams::Collector{[cmp, allocator] { return std::set<T, Compare, Allocator>(cmp, allocator); },
+                                [](std::set<T, Compare, Allocator> &intermediate, const auto &element) {
+                                  intermediate.emplace(element);
+                                },
+                                [](std::set<T, Compare, Allocator> &intermediate) {
+                                  return std::move(intermediate);
+                                },
+                                [](std::set<T, Compare, Allocator> &intermediate, std::set<T, Compare, Allocator> &&later) { intermediate.merge(later); }};
+    }
   }
 
   /**

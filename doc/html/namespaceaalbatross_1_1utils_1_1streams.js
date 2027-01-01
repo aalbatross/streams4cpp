@@ -3,6 +3,8 @@ var namespaceaalbatross_1_1utils_1_1streams =
     [ "detail", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html", [
       [ "append", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a641f813fbd378b5c2c7a4509132385fa", null ],
       [ "append", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a8def9cce6280638311e0864f0b0853a2", null ],
+      [ "countFromFirst", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a1c3ea81d57910fb22cdff2daccf9b66b", null ],
+      [ "forEachBlock", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#ae946d1bab7f500bf66014870a2dcef17", null ],
       [ "hold", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a8b0eca119080551b9e5f5f2799c39c4a", null ],
       [ "keepFirst", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a131d00bf5f838e5d7a9a32052b49c5a0", null ],
       [ "keepFirst", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a49d4f53ee61c109c0b2d205bb9708e53", null ],
@@ -10,7 +12,9 @@ var namespaceaalbatross_1_1utils_1_1streams =
       [ "passAfter", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a69b7f9047370dc2b15501215597c15aa", null ],
       [ "passFirst", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#ad40e5c0f479901be3a6059c42c183547", null ],
       [ "readChunks", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#af9039e68ffc378dcabd5b00d0275d392", null ],
-      [ "ReductionFunction", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#aeb48da030ee48b8afbba8a63fd3b4954", null ]
+      [ "ReductionFunction", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#aeb48da030ee48b8afbba8a63fd3b4954", null ],
+      [ "sortElements", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#ae4a52a8491988a5d21faff96e32d0563", null ],
+      [ "sortParts", "namespaceaalbatross_1_1utils_1_1streams_1_1detail.html#a72fc6e467740fb7863aa3d01815dec00", null ]
     ] ],
     [ "Collector", "classaalbatross_1_1utils_1_1streams_1_1_collector.html", "classaalbatross_1_1utils_1_1streams_1_1_collector" ],
     [ "Collectors", "structaalbatross_1_1utils_1_1streams_1_1_collectors.html", null ],

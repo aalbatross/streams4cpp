@@ -3,6 +3,33 @@
 What to know before you update. The [releases](https://github.com/aalbatross/streams4cpp/releases) have more details and
 measurements.
 
+## Not released yet
+
+**Changed**
+
+- In a parallel stream, the functions given to `sorted` and `groupedBy` are called from several threads at the same time, so they
+  must not modify shared data.
+- The `supplier()` of `Collectors::toSet` returns another type for integers and strings. This only affects code that calls it
+  directly.
+
+**Faster**
+
+- `sorted`, `groupedBy`, `toSet()` and `toUnorderedSet()` use several threads in a parallel stream. So does `distinct` with
+  integers and strings.
+- Several threads combine the results of `Collectors::groupingBy` if there are many groups.
+- Sets and `distinct` of integers and strings are sorted instead of searched, which is up to ten times faster, also without
+  `parallel()`.
+- Several `map`s in a row, and `map` before `filter`, no longer store the results in between if they are numbers.
+- Sums and other results of a `UBStream` after `filter`, `limit` or `takeWhile` are up to 15 times faster if the source is a
+  vector, an array or a `range`.
+- `toVector()` of a `UBStream` right after `filter` is up to 7 times faster for shuffled numbers.
+- Sets of integers with few distinct values are collected about 20 times faster if the numbers are shuffled, also by `UBStream`.
+- `max()` and `min()` of integers in a `UBStream` after `filter` are 3 to 7 times faster for shuffled numbers.
+
+**Fixed**
+
+- The sum of a slow `map` with floating point numbers was up to three times slower with Clang on x86 since 0.2.4.
+
 ## 0.2.5 - 2027-01-01
 
 **Changed**

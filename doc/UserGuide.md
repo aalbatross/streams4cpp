@@ -605,9 +605,12 @@ auto primes = streams::Stream<int>(candidates.begin(), candidates.end()).paralle
 |---|---|
 | `map`, `filter`, `peek` | On several threads |
 | `reduce`, `sum`, `count`, `min`, `max`, `head`, `tail`, `find`, matches | On several threads |
-| `sorted`, `distinct`, `reverse` | Only the operations before the first of them use several threads |
-| `collect` with `Collectors`, except `toContainer` | On several threads. Partial results are combined on the calling thread, sets and small groups also on the others |
-| `collect` with `toContainer`, `forEach`, `groupedBy`, conversions such as `toVector()` | `map` and `filter` use several threads, the rest the calling thread. The mapped elements are stored in between |
+| `sorted` | On several threads, as are the operations before it. Operations after it use the calling thread |
+| `distinct` | Like `sorted` for integers and strings. Otherwise only the operations before it use several threads |
+| `reverse` | Only the operations before it use several threads |
+| `collect` with `Collectors`, except `toContainer` | On several threads. They also combine the partial results of sets and groups, other results are combined on the calling thread |
+| `groupedBy`, `toSet()`, `toUnorderedSet()` | Like the collectors |
+| `collect` with `toContainer`, `forEach`, `toVector()`, `toList()`, `toDeque()` | `map` and `filter` use several threads, the rest the calling thread. The mapped elements are stored in between |
 | `limit`, `skip`, `takeWhile`, `takeUntil`, `skipWhile`, `scan`, `distinctUntilChanged`, `concatWith`, `startWith`, `zipWith`, `index`, `defaultIfEmpty`, `repeat` | Operations before them use the calling thread |
 
 Only vectors and arrays can be divided. Other sources work, but use the calling thread. To process them in parallel, copy
@@ -620,13 +623,14 @@ auto sum = copy.stream().parallel().map([](int element) { return element * eleme
 // sum: 55
 ```
 
-Grouping gains the most when there are few groups. With about as many groups as elements, combining them takes as long as
-grouping on one thread. The same goes for `toSet`: it gains with many duplicates, but with 100,000 distinct values among a
-million elements it was up to 3.4 times slower than without `parallel()`.
+Grouping and sets gain the most when there are few groups or many duplicates. With as many groups or distinct values as
+elements, filling the resulting map or set takes most of the time, which only one thread can do. `parallel()` then helps
+little, or not at all.
 
 ### Writing safe functions
-Functions passed to `map`, `filter`, `peek`, `reduce`, `find`, the matches and `Collectors` run on several threads at the same time.
-They must not modify shared data without synchronization. Often a collector does the same without shared data:
+Functions passed to `map`, `filter`, `peek`, `sorted`, `groupedBy`, `reduce`, `find`, the matches and `Collectors` run on several
+threads at the same time. They must not modify shared data without synchronization. Often a collector does the same without
+shared data:
 
 ```c++
 collection::SVector words{"apple", "boy", "avocado", "cat", "banana"};

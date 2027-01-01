@@ -323,3 +323,63 @@ TEST(UBRange, knowsItsPositionAfterStopping) {
   EXPECT_EQ(UBStream<signed char>::range(-128).count(), 256);
   EXPECT_EQ(UBStream<signed char>::range(100).sum(), static_cast<signed char>(3178));
 }
+
+// maps before a map or a filter do not store their results either
+TYPED_TEST(FilteredReduction, chainsOfMapsAndFiltersAreTheSameAsALoop) {
+  const auto add = [](TypeParam element) { return static_cast<TypeParam>(element + 1); };
+  const auto half = [](TypeParam element) { return static_cast<double>(element) / 2; };
+  const auto shorten = [](double element) { return static_cast<short>(element * 3); };
+  const auto isOdd = [](auto element) { return static_cast<int>(element) % 2 != 0; };
+  // around the size of a block and of a chunk
+  for (const size_t size : {0, 1, 31, 32, 33, 64, 65, 2047, 2048, 2049, 5000}) {
+    const auto data = randomNumbers<TypeParam>(size);
+    std::vector<TypeParam> added;
+    std::vector<short> shortened;
+    std::vector<double> halvesOfOdd;
+    double sumOfHalves = 0;
+    for (const TypeParam element : data) {
+      added.push_back(add(add(element)));
+      shortened.push_back(shorten(half(element)));
+      sumOfHalves += half(element);
+      if (isOdd(add(element))) {
+        halvesOfOdd.push_back(half(add(element)));
+      }
+    }
+    const auto oddShorts = static_cast<size_t>(std::count_if(shortened.begin(), shortened.end(), isOdd));
+    for (const size_t threads : {1, 3}) {
+      const auto stream = streamOf(data).parallel(threads);
+      EXPECT_EQ(Stream<TypeParam>(stream).map(add).map(add).toVector(), added) << size;
+      EXPECT_EQ(Stream<TypeParam>(stream).map(half).map(shorten).toVector(), shortened) << size;
+      EXPECT_EQ(Stream<TypeParam>(stream).map(half).map(shorten).filter(isOdd).count(), oddShorts) << size;
+      EXPECT_EQ(Stream<TypeParam>(stream).map(add).filter(isOdd).map(half).toVector(), halvesOfOdd) << size;
+      EXPECT_EQ(Stream<TypeParam>(stream).map(half).sum(), sumOfHalves) << size;// exact for halves of small numbers
+    }
+  }
+}
+
+TEST(MappedChunks, functionsAreCalledOncePerElementAndOnlyForMatches) {
+  const auto data = randomNumbers<std::int64_t>(5000);
+  const auto matches = std::count_if(data.begin(), data.end(), [](auto element) { return element >= 50; });
+  size_t first = 0;
+  size_t second = 0;
+  size_t tested = 0;
+  size_t last = 0;
+  auto stream = streamOf(data)
+                    .map([&](std::int64_t element) { ++first; return element; })
+                    .map([&](std::int64_t element) { ++second; return static_cast<double>(element); })
+                    .filter([&](double element) { ++tested; return element >= 50; })
+                    .map([&](double element) { ++last; return element; });
+  for (size_t use = 1; use <= 3; use++) {
+    if (use == 1) {
+      stream.sum();
+    } else if (use == 2) {
+      EXPECT_EQ(stream.count(), matches);
+    } else {
+      EXPECT_EQ(stream.toVector().size(), matches);
+    }
+    EXPECT_EQ(first, use * data.size());
+    EXPECT_EQ(second, use * data.size());
+    EXPECT_EQ(tested, use * data.size());
+    EXPECT_EQ(last, use * matches);
+  }
+}

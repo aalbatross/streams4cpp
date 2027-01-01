@@ -329,6 +329,14 @@ static void BM_UBStreamToVector(benchmark::State &state) {
   state.SetItemsProcessed(state.iterations() * MAX);
 }
 
+static void BM_UBStreamFilterShuffledToVector(benchmark::State &state) {
+  auto data = shuffled(MAX);
+  UBStream<size_t> stream(data.begin(), data.end());
+  for (auto _ : state)
+    benchmark::DoNotOptimize(stream.filter([](size_t element) { return element % 2 == 0; }).toVector());
+  state.SetItemsProcessed(state.iterations() * MAX);
+}
+
 static void BM_UBStreamMapFilterMapSumming(benchmark::State &state) {
   auto data = shuffled(MAX);
   UBStream<size_t> stream(data.begin(), data.end());
@@ -594,6 +602,7 @@ BENCHMARK(BM_StreamTail)->Unit(benchmark::kMillisecond);
 BENCHMARK(BM_StreamMax)->Unit(benchmark::kMillisecond);
 BENCHMARK(BM_StreamMin)->Unit(benchmark::kMillisecond);
 BENCHMARK(BM_UBStreamToVector)->Unit(benchmark::kMillisecond);
+BENCHMARK(BM_UBStreamFilterShuffledToVector)->Unit(benchmark::kMillisecond);
 BENCHMARK(BM_UBStreamMapFilterMapSumming)->Unit(benchmark::kMillisecond);
 BENCHMARK(BM_UBStreamMapLimit)->Unit(benchmark::kMillisecond);
 BENCHMARK(BM_UBStreamFixedWindowSumming)->Unit(benchmark::kMillisecond);

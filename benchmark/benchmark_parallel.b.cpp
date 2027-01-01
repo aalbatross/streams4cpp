@@ -38,6 +38,11 @@ const auto collectFewGroups = [](auto stream) { return stream.collect(Collectors
 const auto collectGroupsOfElements = [](auto stream) { return stream.collect(Collectors::groupingBy<int>([](int x) { return x % 10; })); };
 const auto collectManyGroups = [](auto stream) { return stream.collect(Collectors::groupingBy<int>([](int x) { return x; }, Collectors::averaging([](int x) { return x; }))); };
 
+/// Puts the numbers 1 to 1,000,000 out of order.
+int mixed(int x) { return static_cast<int>(x * std::int64_t{7919} % 1000003); }
+const auto sortNumbers = [](auto stream) { return stream.map([](int x) { return mixed(x); }).sorted().toVector(); };
+const auto distinctNumbers = [](auto stream) { return stream.map([](int x) { return mixed(x) % 100000; }).distinct().toVector(); };
+
 /// Arguments: number of elements, threads. 0 threads leaves out the call to parallel().
 template<typename Operation>
 void run(benchmark::State &state, const Operation &operation) {
@@ -82,5 +87,7 @@ BENCHMARK_CAPTURE(run, collect_large_set, collectLargeSet)->Apply(threadCounts);
 BENCHMARK_CAPTURE(run, collect_10_groups, collectFewGroups)->Apply(threadCounts);
 BENCHMARK_CAPTURE(run, collect_10_groups_of_elements, collectGroupsOfElements)->Apply(threadCounts);
 BENCHMARK_CAPTURE(run, collect_1M_groups, collectManyGroups)->Apply(threadCounts);
+BENCHMARK_CAPTURE(run, sorted, sortNumbers)->Apply(threadCounts);
+BENCHMARK_CAPTURE(run, distinct, distinctNumbers)->Apply(threadCounts);
 BENCHMARK_CAPTURE(run, slow_sum_sizes, slowSum)->Apply(sizes);
 BENCHMARK_CAPTURE(run, cheap_sum_sizes, cheapSum)->Apply(sizes);

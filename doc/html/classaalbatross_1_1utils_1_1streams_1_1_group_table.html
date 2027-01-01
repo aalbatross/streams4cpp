@@ -113,6 +113,19 @@ Public Types</h2></td></tr>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a633d28ce5c4ca4adead68fe49b887f28"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a633d28ce5c4ca4adead68fe49b887f28">GroupTable</a> (const Hash &amp;hash, const KeyEqual &amp;keyEqual, const Allocator &amp;allocator)</td></tr>
 <tr class="separator:a633d28ce5c4ca4adead68fe49b887f28"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a81df0bef38f159ee231b63f966dc352a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a81df0bef38f159ee231b63f966dc352a">takePartition</a> (std::uint32_t partition, unsigned bits)</td></tr>
+<tr class="memdesc:a81df0bef38f159ee231b63f966dc352a"><td class="mdescLeft">&#160;</td><td class="mdescRight">moves the entries of one of 2^bits partitions to a new table. Several threads may take different partitions at the same time. The new table is meant for keys of this partition only. This one must not be used any more, except for taking other partitions.  <br /></td></tr>
+<tr class="separator:a81df0bef38f159ee231b63f966dc352a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8b573a70a51bd424fc9b82acc30304b6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a8b573a70a51bd424fc9b82acc30304b6">emptyPartition</a> (unsigned bits) const</td></tr>
+<tr class="memdesc:a8b573a70a51bd424fc9b82acc30304b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">A table without entries for the keys of one of 2^bits partitions.  <br /></td></tr>
+<tr class="separator:a8b573a70a51bd424fc9b82acc30304b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ace61fd633eea572618e95b2a076d1948"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#ace61fd633eea572618e95b2a076d1948">appendEntries</a> (<a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a> &amp;other)</td></tr>
+<tr class="memdesc:ace61fd633eea572618e95b2a076d1948"><td class="mdescLeft">&#160;</td><td class="mdescRight">Move the entries of a table with other keys to the end of this one, which can only be read from then on.  <br /></td></tr>
+<tr class="separator:ace61fd633eea572618e95b2a076d1948"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae89766c9de91917db5734e72c039823a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#ae89766c9de91917db5734e72c039823a">reserveEntries</a> (std::size_t count)</td></tr>
+<tr class="separator:ae89766c9de91917db5734e72c039823a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa5b96c8618d03432ea45ea578e41c47f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#aa5b96c8618d03432ea45ea578e41c47f">reserveSlots</a> (std::size_t count)</td></tr>
+<tr class="separator:aa5b96c8618d03432ea45ea578e41c47f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a77adc1b66191d153b2097d7f039b1c5e"><td class="memTemplParams" colspan="2">template&lt;typename Key , typename Supplier &gt; </td></tr>
 <tr class="memitem:a77adc1b66191d153b2097d7f039b1c5e"><td class="memTemplItemLeft" align="right" valign="top">State &amp;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a77adc1b66191d153b2097d7f039b1c5e">stateFor</a> (Key &amp;&amp;key, const Supplier &amp;supplier)</td></tr>
 <tr class="memdesc:a77adc1b66191d153b2097d7f039b1c5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">state of the key, created by supplier the first time the key is seen. The reference is valid until the next call.  <br /></td></tr>
@@ -200,6 +213,36 @@ template&lt;typename K , typename State , typename Hash , typename KeyEqual , ty
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="ace61fd633eea572618e95b2a076d1948" name="ace61fd633eea572618e95b2a076d1948"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace61fd633eea572618e95b2a076d1948">&#9670;&#160;</a></span>appendEntries()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename K , typename State , typename Hash , typename KeyEqual , typename Allocator &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">aalbatross::utils::streams::GroupTable</a>&lt; K, State, Hash, KeyEqual, Allocator &gt;::appendEntries </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a>&lt; K, State, Hash, KeyEqual, Allocator &gt; &amp;&#160;</td>
+          <td class="paramname"><em>other</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Move the entries of a table with other keys to the end of this one, which can only be read from then on. </p>
+
+</div>
+</div>
 <a id="a52f5267518cd58ff502ad7606eb7e176" name="a52f5267518cd58ff502ad7606eb7e176"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a52f5267518cd58ff502ad7606eb7e176">&#9670;&#160;</a></span>begin()</h2>
 
@@ -227,6 +270,36 @@ template&lt;typename K , typename State , typename Hash , typename KeyEqual , ty
 
 </div>
 </div>
+<a id="a8b573a70a51bd424fc9b82acc30304b6" name="a8b573a70a51bd424fc9b82acc30304b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b573a70a51bd424fc9b82acc30304b6">&#9670;&#160;</a></span>emptyPartition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename K , typename State , typename Hash , typename KeyEqual , typename Allocator &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a> <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">aalbatross::utils::streams::GroupTable</a>&lt; K, State, Hash, KeyEqual, Allocator &gt;::emptyPartition </td>
+          <td>(</td>
+          <td class="paramtype">unsigned&#160;</td>
+          <td class="paramname"><em>bits</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A table without entries for the keys of one of 2^bits partitions. </p>
+
+</div>
+</div>
 <a id="a78237e3af46068108f5b1f8b895d87f9" name="a78237e3af46068108f5b1f8b895d87f9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a78237e3af46068108f5b1f8b895d87f9">&#9670;&#160;</a></span>end()</h2>
 
@@ -251,6 +324,63 @@ template&lt;typename K , typename State , typename Hash , typename KeyEqual , ty
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae89766c9de91917db5734e72c039823a" name="ae89766c9de91917db5734e72c039823a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae89766c9de91917db5734e72c039823a">&#9670;&#160;</a></span>reserveEntries()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename K , typename State , typename Hash , typename KeyEqual , typename Allocator &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">aalbatross::utils::streams::GroupTable</a>&lt; K, State, Hash, KeyEqual, Allocator &gt;::reserveEntries </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>count</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa5b96c8618d03432ea45ea578e41c47f" name="aa5b96c8618d03432ea45ea578e41c47f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5b96c8618d03432ea45ea578e41c47f">&#9670;&#160;</a></span>reserveSlots()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename K , typename State , typename Hash , typename KeyEqual , typename Allocator &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">aalbatross::utils::streams::GroupTable</a>&lt; K, State, Hash, KeyEqual, Allocator &gt;::reserveSlots </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>count</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Make room for so many keys in an empty table. This matters if they arrive in the order of their hashes: a table that is too small would get them all next to each other, and searching a free slot would take long. </p>
 
 </div>
 </div>
@@ -320,6 +450,46 @@ template&lt;typename Key , typename Supplier &gt; </div>
 </div><div class="memdoc">
 
 <p>state of the key, created by supplier the first time the key is seen. The reference is valid until the next call. </p>
+
+</div>
+</div>
+<a id="a81df0bef38f159ee231b63f966dc352a" name="a81df0bef38f159ee231b63f966dc352a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a81df0bef38f159ee231b63f966dc352a">&#9670;&#160;</a></span>takePartition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename K , typename State , typename Hash , typename KeyEqual , typename Allocator &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a> <a class="el" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">aalbatross::utils::streams::GroupTable</a>&lt; K, State, Hash, KeyEqual, Allocator &gt;::takePartition </td>
+          <td>(</td>
+          <td class="paramtype">std::uint32_t&#160;</td>
+          <td class="paramname"><em>partition</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned&#160;</td>
+          <td class="paramname"><em>bits</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>moves the entries of one of 2^bits partitions to a new table. Several threads may take different partitions at the same time. The new table is meant for keys of this partition only. This one must not be used any more, except for taking other partitions. </p>
 
 </div>
 </div>

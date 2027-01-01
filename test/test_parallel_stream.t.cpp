@@ -2,9 +2,12 @@
 #include "aalbatross/utils/streams/stream.h"
 #include "aalbatross/utils/streams/threadpool.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <cstdint>
+#include <functional>
 #include <future>
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -13,10 +16,14 @@
 #include <memory>
 #include <mutex>
 #include <numeric>
+#include <random>
 #include <set>
 #include <stdexcept>
 #include <string>
 #include <thread>
+#include <type_traits>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 using namespace aalbatross::utils::streams;
@@ -633,4 +640,208 @@ TEST(ParallelStream, otherStreamsMayBeParallelToo) {
   EXPECT_TRUE(stream.parallel(4).zipWith(parallel).allMatch([](const auto &x) { return x.second == x.first + 1; }));
   // sources that are calculated stay on the calling thread
   EXPECT_EQ(Stream<int>::range(0, 20000).parallel(4).map([](int x) { return x % 2; }).sum(), 10000);
+}
+
+namespace {
+template<typename T, typename Comparator>
+void compareSorting(const std::vector<T> &data, const Comparator &comparator) {
+  auto expected = data;
+  std::sort(expected.begin(), expected.end(), comparator);
+  for (const size_t threads : {2, 3, 4, 5, 7, 8, 16}) {
+    EXPECT_EQ(Stream<T>(data.begin(), data.end()).parallel(threads).sorted(comparator).toVector(), expected) << data.size() << " " << threads;
+  }
+}
+}// namespace
+
+TEST(ParallelSort, isTheSameAsSortingOnOneThread) {
+  for (const int size : {0, 1, 8191, 8192, 8193, 20001, 70000}) {
+    for (const int distinct : {1, 2, 1000, 1 << 30}) {
+      std::mt19937 random(size + distinct);
+      std::vector<int> data(size);
+      std::generate(data.begin(), data.end(), [&] { return static_cast<int>(random() % distinct); });
+      compareSorting(data, std::less<>());
+      compareSorting(data, std::greater<>());
+      compareSorting(data, std::function<int(int, int)>([](int left, int right) { return left < right ? 1 : 0; }));
+      std::sort(data.begin(), data.end());
+      compareSorting(data, std::less<>());
+      compareSorting(data, std::greater<>());
+    }
+  }
+}
+
+TEST(ParallelSort, comparatorsTakingValuesDoNotMoveFromTheElements) {
+  std::mt19937 random(1);
+  std::vector<std::string> data(20000);
+  std::generate(data.begin(), data.end(), [&] { return "a text that is allocated " + std::to_string(random()); });
+  compareSorting(data, [](auto left, auto right) { return left < right; });
+  compareSorting(data, [](std::string &left, std::string &right) { return right < left; });
+}
+
+TEST(ParallelSort, usesSeveralThreadsAlsoAfterOperationsThatDependOnTheOrder) {
+  ThreadPool pool(2);
+  auto input = numbers(20000);
+  for (const bool limited : {false, true}) {
+    Meeting meeting(3);
+    std::atomic<bool> met = false;
+    const auto compare = [&](int left, int right) {
+      if (!met) {
+        meeting.meet();
+        met = true;
+      }
+      return right < left;
+    };
+    auto stream = Stream<int>(input.begin(), input.end()).parallel(pool);
+    EXPECT_EQ(limited ? stream.limit(15000).sorted(compare).toVector().front() : stream.sorted(compare).toVector().front(), limited ? 14999 : 19999);
+    EXPECT_EQ(meeting.threads(), 3);
+  }
+}
+
+TEST(ParallelSort, otherTypesAndFailures) {
+  std::vector<bool> flags(20000);
+  for (size_t i = 0; i < flags.size(); i += 3) {
+    flags[i] = true;
+  }
+  EXPECT_EQ(Stream<bool>(flags.begin(), flags.end()).parallel(4).sorted().count(), flags.size());
+
+  auto input = numbers(40000);
+  auto stream = Stream<int>(input.begin(), input.end()).parallel(4);
+  EXPECT_THROW(stream.sorted([](int left, int right) {
+                       if (left == 30000 || right == 30000) {
+                         throw std::runtime_error("cannot compare");
+                       }
+                       return left < right;
+                     })
+                   .toVector(),
+               std::runtime_error);
+  EXPECT_EQ(stream.sorted(std::greater<>()).head(), 39999);
+}
+
+namespace {
+template<typename T>
+std::vector<T> withDuplicates(int size, int distinct) {
+  std::mt19937 random(size + distinct);
+  std::vector<T> result;
+  for (int i = 0; i < size; i++) {
+    const int value = static_cast<int>(random() % distinct) - distinct / 2;
+    if constexpr (std::is_same_v<T, std::string>) {
+      result.push_back("a text that is allocated " + std::to_string(value));
+    } else {
+      result.push_back(static_cast<T>(value));
+    }
+  }
+  return result;
+}
+
+/// Equal to others with the same key, but different.
+struct Keyed {
+  int key;
+  int position;
+  bool operator<(const Keyed &other) const { return key < other.key; }
+  bool operator==(const Keyed &other) const { return key == other.key && position == other.position; }
+};
+
+/// A hash that puts many keys in the same slots and partitions.
+struct PoorHash {
+  size_t operator()(int value) const { return static_cast<size_t>(value % 7); }
+};
+}// namespace
+
+template<typename T>
+class ParallelSets : public Test {};
+using SetElements = Types<signed char, int, std::uint64_t, double, std::string>;
+TYPED_TEST_SUITE(ParallelSets, SetElements);
+
+TYPED_TEST(ParallelSets, containTheSameAsSetsFilledOneByOne) {
+  for (const int size : {0, 1, 63, 64, 65, 66, 1000, 30000}) {
+    for (const int distinct : {1, 50, 5000, 1000000}) {
+      auto data = withDuplicates<TypeParam>(size, distinct);
+      for (const bool inOrder : {false, true}) {
+        if (inOrder) {
+          std::sort(data.begin(), data.end());
+        }
+        const std::set<TypeParam> expected(data.begin(), data.end());
+        const std::unordered_set<TypeParam> unordered(data.begin(), data.end());
+        for (const size_t threads : {1, 2, 5}) {
+          const auto stream = Stream<TypeParam>(data.begin(), data.end()).parallel(threads);
+          const auto copy = [](const TypeParam &element) { return element; };
+          EXPECT_EQ(Stream<TypeParam>(stream).toSet(), expected);
+          EXPECT_EQ(Stream<TypeParam>(stream).map(copy).toSet(), expected);
+          EXPECT_EQ(Stream<TypeParam>(stream).toUnorderedSet(), unordered);
+          EXPECT_EQ(Stream<TypeParam>(stream).map(copy).toUnorderedSet(), unordered);
+          EXPECT_EQ(Stream<TypeParam>(stream).collect(Collectors::toSet<TypeParam>()), expected);
+          EXPECT_THAT(Stream<TypeParam>(stream).distinct().toVector(), ElementsAreArray(expected));
+        }
+      }
+    }
+  }
+}
+
+TEST(ParallelSet, keepsTheFirstOfSeveralEqualElements) {
+  std::vector<Keyed> data;
+  for (int i = 0; i < 20000; i++) {
+    data.push_back({i * 7919 % 100, i});
+  }
+  const std::set<Keyed> expected(data.begin(), data.end());
+  for (const size_t threads : {1, 4}) {
+    const auto stream = Stream<Keyed>(data.begin(), data.end()).parallel(threads);
+    EXPECT_EQ(Stream<Keyed>(stream).toSet(), expected);
+    EXPECT_EQ(Stream<Keyed>(stream).collect(Collectors::toSet<Keyed>()), expected);
+    EXPECT_THAT(Stream<Keyed>(stream).distinct().toVector(), ElementsAreArray(expected));
+  }
+}
+
+TEST(ParallelSet, elementsThatCanOnlyBeMoved) {
+  const auto positive = [] { return Stream<int>::range(1, 5000).map([](int x) { return std::make_unique<int>(x); }); };
+  EXPECT_EQ(positive().toSet().size(), 4999);
+  EXPECT_EQ(positive().toUnorderedSet().size(), 4999);
+}
+
+TEST(ParallelGroups, manyGroupsAreTheSameAsOnOneThread) {
+  for (const int distinct : {3, 5000, 20000, 1000000}) {
+    const auto data = withDuplicates<int>(60000, distinct);
+    std::unordered_map<int, std::vector<int>> positions;
+    std::unordered_map<std::string, long> sums;
+    std::unordered_map<int, std::vector<int>> poor;
+    for (size_t i = 0; i < data.size(); i++) {
+      positions[data[i]].push_back(static_cast<int>(i));
+      sums["key " + std::to_string(data[i])] += static_cast<long>(i);
+      poor[data[i] % 300].push_back(static_cast<int>(i));
+    }
+    const auto indices = numbers(60000);
+    const auto keyOf = [&](int i) { return data[i]; };
+    const auto poorKeyOf = [&](int i) { return data[i] % 300; };
+    for (const size_t threads : {1, 2, 3, 16, 100}) {
+      const auto stream = Stream<int>(indices.begin(), indices.end()).parallel(threads);
+      EXPECT_EQ(Stream<int>(stream).groupedBy(keyOf), positions) << distinct << " " << threads;
+      EXPECT_EQ(Stream<int>(stream).collect(Collectors::groupingBy<int>(keyOf)), positions) << distinct << " " << threads;
+      EXPECT_EQ(Stream<int>(stream).collect(Collectors::groupingBy<int>([&](int i) { return "key " + std::to_string(data[i]); }, Collectors::summingLong([](int i) { return i; }))), sums) << distinct << " " << threads;
+      const auto groups = Stream<int>(stream).collect(Collectors::groupingBy<int, decltype(poorKeyOf) &, int, PoorHash>(poorKeyOf));
+      EXPECT_EQ(groups.size(), poor.size());
+      for (const auto &[key, group] : poor) {
+        EXPECT_EQ(groups.at(key), group) << distinct << " " << threads;
+      }
+    }
+  }
+}
+
+TEST(ParallelGroups, resultsThatCannotBeAssigned) {
+  auto input = numbers(40000);
+  const auto greater = [](int left, int right) { return right < left; };
+  auto stream = Stream<int>(input.begin(), input.end());
+  for (const size_t threads : {1, 4}) {
+    const auto groups = stream.parallel(threads).collect(Collectors::groupingBy<int>([](int x) { return x % 20000; }, Collectors::toSet<int, decltype(greater)>(greater)));
+    ASSERT_EQ(groups.size(), 20000);
+    EXPECT_THAT(groups.at(5), ElementsAre(20005, 5));
+  }
+}
+
+TEST(ParallelGroups, failuresWhileCombiningReachTheCaller) {
+  auto input = numbers(40000);
+  const auto failing = [] {
+    return Collector{[] { return 0; }, [](int &sum, int) { ++sum; }, [](int &sum) { return sum; },
+                     [](int &, int &&) { throw std::runtime_error("cannot combine"); }};
+  };
+  auto stream = Stream<int>(input.begin(), input.end()).parallel(4);
+  EXPECT_THROW(stream.collect(Collectors::groupingBy<int>([](int x) { return x % 20000; }, failing())), std::runtime_error);
+  EXPECT_EQ(stream.count(), 40000);
 }
