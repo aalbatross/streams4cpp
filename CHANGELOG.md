@@ -3,7 +3,7 @@
 What to know before you update. The [releases](https://github.com/aalbatross/streams4cpp/releases) have more details and
 measurements.
 
-## Not released yet
+## 0.2.5 - 2027-01-01
 
 **Changed**
 
