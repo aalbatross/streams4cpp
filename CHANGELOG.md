@@ -20,6 +20,8 @@ measurements.
 - Sets and `distinct` of integers and strings are sorted instead of searched, which is up to ten times faster, also without
   `parallel()`.
 - Several `map`s in a row, and `map` before `filter`, no longer store the results in between if they are numbers.
+- Sums and other results of a `UBStream` after `filter`, `limit` or `takeWhile` are up to 15 times faster if the source is a
+  vector, an array or a `range`.
 
 **Fixed**
 

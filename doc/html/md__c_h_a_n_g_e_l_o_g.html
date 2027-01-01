@@ -107,6 +107,7 @@ Not released yet</h1>
 <li>Several threads combine the results of <code>Collectors::groupingBy</code> if there are many groups.</li>
 <li>Sets and <code>distinct</code> of integers and strings are sorted instead of searched, which is up to ten times faster, also without <code>parallel()</code>.</li>
 <li>Several <code>map</code>s in a row, and <code>map</code> before <code>filter</code>, no longer store the results in between if they are numbers.</li>
+<li>Sums and other results of a <code>UBStream</code> after <code>filter</code>, <code>limit</code> or <code>takeWhile</code> are up to 15 times faster if the source is a vector, an array or a <code>range</code>.</li>
 </ul>
 <p><b>Fixed</b></p>
 <ul>

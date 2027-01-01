@@ -163,6 +163,25 @@ struct IsFiltering : std::false_type {};
 template<typename Predicate>
 struct IsFiltering<Filtering<Predicate>> : std::true_type {};
 
+/// Elements of a source that are next to each other in memory.
+template<typename T>
+struct Elements {
+  const T *first;
+  size_t count;
+};
+
+/// A source of any other kind.
+template<typename T>
+struct OtherSource {
+  iterators::Iterator<T> &iterator;
+};
+
+/// Whether a stage passes on the elements of its source, whatever it does with them, without reading other streams.
+template<typename Stage, typename = void>
+struct ReadsOnlySource : std::false_type {};
+template<typename Stage>
+struct ReadsOnlySource<Stage, std::void_t<typename Stage::ReadsOnlySource>> : Stage::ReadsOnlySource {};
+
 // A stage is the operations of a stream. It has no state, so that a stream can be used again, and two functions:
 // - run(source, function) pushes the elements of the source, one at a time, through the operations into the function,
 //   until that returns false
@@ -173,6 +192,7 @@ struct IsFiltering<Filtering<Predicate>> : std::true_type {};
 template<typename T, typename BASE>
 struct AnyStage {
   using Source = iterators::Iterator<BASE>;
+  using ReadsOnlySource = std::is_same<T, BASE>;
 
   AnyStage() = default;
   template<typename Stage>
@@ -204,6 +224,29 @@ struct AnyStage {
     FunctionVisitor<T, std::remove_reference_t<Function>> visitor(function);
     dStage_->run(source, visitor);
   }
+
+  /// The same for sources known at compile time, if there is no operation.
+  template<typename Function>
+  void run(const Elements<BASE> &source, Function &&function) const {
+    for (const BASE *element = source.first; element != source.first + source.count && function(*element); ++element) {}
+  }
+  template<typename Integer, typename Function>
+  void run(iterators::RangeIterator<Integer> &source, Function &&function) const { source.passRemaining(function); }
+
+  template<typename Function>
+  void run(const OtherSource<BASE> &source, Function &&function) const {
+    FunctionVisitor<T, std::remove_reference_t<Function>> visitor(function);
+    if constexpr (std::is_same_v<T, BASE>) {
+      if (!dStage_) {
+        source.iterator.visitRemaining(visitor);
+        return;
+      }
+    }
+    dStage_->run(source.iterator, visitor);
+  }
+
+  /// Whether there is no operation whose type is unknown.
+  bool isKnown() const { return !dStage_; }
 
   std::unique_ptr<Puller<T>> pull(const std::shared_ptr<Source> &source) const {
     if constexpr (std::is_same_v<T, BASE>) {
@@ -263,11 +306,12 @@ template<typename From, typename T, typename BASE, typename Previous, typename M
 struct OperationStage {
   using Source = iterators::Iterator<BASE>;
   using Operation = std::invoke_result_t<const MakeOperation &>;
+  using ReadsOnlySource = detail::ReadsOnlySource<Previous>;
 
   OperationStage(Previous previous, MakeOperation makeOperation) : dPrevious_(std::move(previous)), dMakeOperation_(std::move(makeOperation)) {}
 
-  template<typename Function>
-  void run(Source &source, Function &&function) const {
+  template<typename Input, typename Function>
+  void run(Input &source, Function &&function) const {
     Receiver<T, std::remove_reference_t<Function>> next{function};
     Operation operation = dMakeOperation_();
     if constexpr (IsFiltering<Operation>::value && IsReductionFunction<std::remove_reference_t<Function>>::value) {
@@ -287,6 +331,8 @@ struct OperationStage {
       dPrevious_.run(source, [&](auto &&element) { return operation(next, std::forward<decltype(element)>(element)); });
     }
   }
+
+  bool isKnown() const { return dPrevious_.isKnown(); }
 
   std::unique_ptr<Puller<T>> pull(const std::shared_ptr<Source> &source) const { return std::make_unique<Pulled>(dPrevious_.pull(source), dMakeOperation_()); }
 
@@ -328,13 +374,16 @@ struct OperationStage {
 template<typename T, typename BASE, typename Limited>
 struct LimitStage {
   using Source = iterators::Iterator<BASE>;
+  using ReadsOnlySource = detail::ReadsOnlySource<Limited>;
 
-  template<typename Function>
-  void run(Source &source, Function &&function) const {
+  template<typename Input, typename Function>
+  void run(Input &source, Function &&function) const {
     if (!isEmpty) {
       limited.run(source, function);
     }
   }
+  bool isKnown() const { return limited.isKnown(); }
+
   std::unique_ptr<Puller<T>> pull(const std::shared_ptr<Source> &source) const {
     if (isEmpty) {
       return std::make_unique<Empty>();
@@ -1060,12 +1109,13 @@ struct UBStream {
    */
   template<typename Predicate>
   bool anyMatch(Predicate &&predicate) {
-    bool found = false;
-    start([&](auto &&element) {
-      found = static_cast<bool>(predicate(std::as_const(element)));
-      return !found;
-    });
-    return found;
+    const auto makeFunction = [&](bool &found) {
+      return [&](auto &&element) {
+        found = static_cast<bool>(predicate(std::as_const(element)));
+        return !found;
+      };
+    };
+    return fold([] { return false; }, makeFunction);
   }
 
   /**
@@ -1094,12 +1144,13 @@ struct UBStream {
    * @return an Optional describing the last element of this stream, or an empty Optional if the stream is empty
    */
   std::optional<T> tail() {
-    std::optional<T> result;
-    start([&](auto &&element) {
-      result.emplace(std::forward<decltype(element)>(element));
-      return true;
-    });
-    return result;
+    const auto makeFunction = [](std::optional<T> &result) {
+      return [&](auto &&element) {
+        result.emplace(std::forward<decltype(element)>(element));
+        return true;
+      };
+    };
+    return fold([] { return std::optional<T>(); }, makeFunction);
   }
 
   /**
@@ -1110,14 +1161,15 @@ struct UBStream {
    */
   template<typename Predicate>
   std::optional<T> find(Predicate &&predicate) {
-    std::optional<T> result;
-    start([&](auto &&element) {
-      if (predicate(std::as_const(element))) {
-        result.emplace(std::forward<decltype(element)>(element));
-      }
-      return !result.has_value();
-    });
-    return result;
+    const auto makeFunction = [&](std::optional<T> &result) {
+      return [&](auto &&element) {
+        if (predicate(std::as_const(element))) {
+          result.emplace(std::forward<decltype(element)>(element));
+        }
+        return !result.has_value();
+      };
+    };
+    return fold([] { return std::optional<T>(); }, makeFunction);
   }
 
   /**
@@ -1126,14 +1178,7 @@ struct UBStream {
    * @return Optionally max element if the stream is non empty else empty optional.
    */
   std::optional<T> max() {
-    std::optional<T> result;
-    start([&](auto &&element) {
-      if (!result.has_value() || *result < element) {
-        result.emplace(std::forward<decltype(element)>(element));
-      }
-      return true;
-    });
-    return result;
+    return best([](const T &candidate, const T &current) { return current < candidate; });
   }
 
   /**
@@ -1142,14 +1187,7 @@ struct UBStream {
    * @return Optionally min element if the stream is non empty else empty optional.
    */
   std::optional<T> min() {
-    std::optional<T> result;
-    start([&](auto &&element) {
-      if (!result.has_value() || element < *result) {
-        result.emplace(std::forward<decltype(element)>(element));
-      }
-      return true;
-    });
-    return result;
+    return best([](const T &candidate, const T &current) { return candidate < current; });
   }
 
   /**
@@ -1160,7 +1198,8 @@ struct UBStream {
    */
   template<typename Consumer>
   void forEach(Consumer &&consumer) {
-    start([&](auto &&element) {
+    dSourceData_->reset();
+    dStage_.run(*dSourceData_, [&](auto &&element) {
       consumer(std::as_const(element));
       return true;
     });
@@ -1172,9 +1211,10 @@ struct UBStream {
    * @return number of elements
    */
   size_t count() {
-    size_t result = 0;
-    start(detail::ReductionFunction{[&result](const T &, bool matches) { result += matches ? 1 : 0; }});
-    return result;
+    const auto makeFunction = [](size_t &result) {
+      return detail::ReductionFunction{[&result](const T &, bool matches) { result += matches ? 1 : 0; }};
+    };
+    return fold([] { return size_t{0}; }, makeFunction);
   }
 
   /**
@@ -1185,9 +1225,10 @@ struct UBStream {
    */
   T sum() {
     if constexpr (std::is_integral_v<T>) {
-      T result{};
-      start(detail::ReductionFunction{[&result](const T &element, bool matches) { result = static_cast<T>(result + (matches ? element : T{})); }});
-      return result;
+      const auto makeFunction = [](T &result) {
+        return detail::ReductionFunction{[&result](const T &element, bool matches) { result = static_cast<T>(result + (matches ? element : T{})); }};
+      };
+      return fold([] { return T{}; }, makeFunction);
     } else {
       return reduce(T{}, [](const auto &x_1, const auto &y_1) { return x_1 + y_1; });
     }
@@ -1202,12 +1243,13 @@ struct UBStream {
    */
   template<typename BinaryAccumulator>
   T reduce(T identity, BinaryAccumulator &&binaryAccumulator) {
-    T output = std::move(identity);
-    start([&](auto &&element) {
-      output = binaryAccumulator(output, std::forward<decltype(element)>(element));
-      return true;
-    });
-    return output;
+    const auto makeFunction = [&](T &output) {
+      return [&](auto &&element) {
+        output = binaryAccumulator(output, std::forward<decltype(element)>(element));
+        return true;
+      };
+    };
+    return fold([&] { return T(std::move(identity)); }, makeFunction);
   }
 
   /**
@@ -1259,14 +1301,15 @@ struct UBStream {
     if constexpr (detail::IsCounting<Accumulator>::value) {
       size_t result = count();
       return collector.finisher()(result);
+    } else {
+      const auto makeFunction = [accumulate = collector.accumulator()](auto &container) {
+        return [&](auto &&element) {
+          accumulate(container, element);
+          return true;
+        };
+      };
+      return fold(collector.supplier(), makeFunction, collector.finisher());
     }
-    const auto accumulate = collector.accumulator();
-    auto container = collector.supplier()();
-    start([&](auto &&element) {
-      accumulate(container, element);
-      return true;
-    });
-    return collector.finisher()(container);
   }
 
  private:
@@ -1376,10 +1419,77 @@ struct UBStream {
     return with<E>(detail::OperationStage<T, E, BASE, Stage, MakeOperation>(dStage_, std::move(makeOperation)), dOtherSources_);
   }
 
-  template<typename Function>
-  void start(Function &&function) const {
+  /**
+   * Pass all elements to a function that changes a state.
+   * Every kind of source gets a state of its own. If they shared one, virtual functions of some sources could access it. So
+   * compilers would have to keep it in memory for all of them, which makes a sum after a filter much slower.
+   * @param makeState returns the initial state, called once
+   * @param makeFunction returns the function for a state. That is called with an element, and returns false to stop
+   * @param finish returns the result for the last state
+   */
+  template<typename MakeState, typename MakeFunction, typename Finish>
+  auto fold(const MakeState &makeState, const MakeFunction &makeFunction, const Finish &finish) const {
     dSourceData_->reset();
-    dStage_.run(*dSourceData_, function);
+    const auto read = [&](auto &source) {
+      auto state = makeState();
+      auto function = makeFunction(state);
+      dStage_.run(source, function);
+      return finish(state);
+    };
+    if constexpr (detail::ReadsOnlySource<Stage>::value) {
+      if (dStage_.isKnown()) {
+        if (const auto [first, count] = dSourceData_->remainingSpan(); first != nullptr) {
+          const detail::Elements<BASE> elements{first, count};
+          return read(elements);
+        }
+        if constexpr (std::is_integral_v<BASE> && !std::is_same_v<BASE, bool>) {
+          if (auto *range = dynamic_cast<iterators::RangeIterator<BASE> *>(dSourceData_.get())) {
+            return read(*range);
+          }
+        }
+      }
+      const detail::OtherSource<BASE> other{*dSourceData_};
+      return read(other);
+    } else {
+      return read(*dSourceData_);
+    }
+  }
+
+  template<typename MakeState, typename MakeFunction>
+  auto fold(const MakeState &makeState, const MakeFunction &makeFunction) const {
+    return fold(makeState, makeFunction, [](auto &state) { return std::move(state); });
+  }
+
+  /// First element that no other element is better than.
+  template<typename Better>
+  std::optional<T> best(const Better &isBetter) const {
+    if constexpr (std::is_integral_v<T>) {
+      struct Best {
+        T value{};
+        bool isEmpty = true;
+      };
+      const auto makeFunction = [&](Best &result) {
+        return [&](const T &element) {
+          // always assigns, as the CPU often cannot predict which elements are better
+          result.value = result.isEmpty || isBetter(element, result.value) ? element : result.value;
+          result.isEmpty = false;
+          return true;
+        };
+      };
+      const auto finish = [](const Best &result) { return result.isEmpty ? std::optional<T>() : std::optional<T>(result.value); };
+      return fold([] { return Best(); }, makeFunction, finish);
+    } else {
+      // Without fold(), GCC keeps the branch. It is easy to predict here, and faster than always assigning decimal numbers.
+      std::optional<T> result;
+      dSourceData_->reset();
+      dStage_.run(*dSourceData_, [&](auto &&element) {
+        if (!result.has_value() || isBetter(element, *result)) {
+          result.emplace(std::forward<decltype(element)>(element));
+        }
+        return true;
+      });
+      return result;
+    }
   }
 
   /// Everything that has to be read to get the elements of this stream.
@@ -1400,22 +1510,24 @@ struct UBStream {
 
   template<typename Container>
   Container toSequence() {
-    Container result;
-    start([&](auto &&element) {
-      result.emplace_back(std::forward<decltype(element)>(element));
-      return true;
-    });
-    return result;
+    const auto makeFunction = [](Container &result) {
+      return [&](auto &&element) {
+        result.emplace_back(std::forward<decltype(element)>(element));
+        return true;
+      };
+    };
+    return fold([] { return Container(); }, makeFunction);
   }
 
   template<typename Container>
   Container toUnique() {
-    Container result;
-    start([&](auto &&element) {
-      result.insert(std::forward<decltype(element)>(element));
-      return true;
-    });
-    return result;
+    const auto makeFunction = [](Container &result) {
+      return [&](auto &&element) {
+        result.insert(std::forward<decltype(element)>(element));
+        return true;
+      };
+    };
+    return fold([] { return Container(); }, makeFunction);
   }
 
   Stage dStage_;

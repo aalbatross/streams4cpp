@@ -1,6 +1,14 @@
 #include <aalbatross/utils/streams/collectors.h>
 #include <aalbatross/utils/streams/stream.h>
 #include <aalbatross/utils/streams/ub_stream.h>
+#include <algorithm>
+#include <cmath>
+#include <list>
+#include <numeric>
+#include <optional>
+#include <random>
+#include <set>
+#include <vector>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -352,3 +360,83 @@ TEST(UBStreamTestFixture, CustomProcessors) {
 }
 
 }// namespace aalbatross::utils::test
+
+// Vectors, ranges and other sources are read in different ways, which all have to give the same results.
+namespace {
+template<typename MakeStream>
+void checkResults(const MakeStream &makeStream, const std::vector<long> &expected) {
+  using Results = aalbatross::utils::streams::Collectors;
+  const auto sum = std::accumulate(expected.begin(), expected.end(), 0L);
+  EXPECT_EQ(makeStream().sum(), sum);
+  EXPECT_EQ(makeStream().count(), expected.size());
+  EXPECT_EQ(makeStream().toVector(), expected);
+  EXPECT_EQ(makeStream().toSet(), std::set<long>(expected.begin(), expected.end()));
+  EXPECT_EQ(makeStream().reduce(7, [](long left, long right) { return left * 3 + right; }), std::accumulate(expected.begin(), expected.end(), 7L, [](long left, long right) { return left * 3 + right; }));
+  EXPECT_EQ(makeStream().collect(Results::summingLong([](long x) { return x; })), sum);
+  EXPECT_EQ(makeStream().collect(Results::counting()), expected.size());
+  const auto optional = [&](auto position) { return position == expected.end() ? std::optional<long>() : std::optional<long>(*position); };
+  EXPECT_EQ(makeStream().max(), optional(std::max_element(expected.begin(), expected.end())));
+  EXPECT_EQ(makeStream().min(), optional(std::min_element(expected.begin(), expected.end())));
+  EXPECT_EQ(makeStream().head(), optional(expected.begin()));
+  EXPECT_EQ(makeStream().tail(), expected.empty() ? std::optional<long>() : std::optional<long>(expected.back()));
+  EXPECT_EQ(makeStream().find([](long x) { return x > 20; }), optional(std::find_if(expected.begin(), expected.end(), [](long x) { return x > 20; })));
+  EXPECT_EQ(makeStream().anyMatch([](long x) { return x == 30; }), std::find(expected.begin(), expected.end(), 30) != expected.end());
+  std::vector<long> visited;
+  makeStream().forEach([&](long x) { visited.push_back(x); });
+  EXPECT_EQ(visited, expected);
+}
+
+template<typename Source>
+void checkOperations(const Source &source, const std::vector<long> &elements) {
+  using aalbatross::utils::streams::UBStream;
+  const auto triple = [](long x) { return x * 3; };
+  const auto isEven = [](long x) { return x % 2 == 0; };
+  std::vector<long> expected;
+  for (const long element : elements) {
+    if (isEven(triple(element))) {
+      expected.push_back(triple(element) + 1);
+    }
+  }
+  checkResults(source, elements);
+  checkResults([&] { return source().map(triple).filter(isEven).map([](long x) { return x + 1; }); }, expected);
+  checkResults([&] { return UBStream<long>(source().map(triple).filter(isEven)).map([](long x) { return x + 1; }); }, expected);
+  checkResults([&] { return source().limit(0); }, {});
+  const auto few = static_cast<std::ptrdiff_t>(std::min<size_t>(5, elements.size()));
+  checkResults([&] { return source().limit(5); }, std::vector<long>(elements.begin(), elements.begin() + few));
+  checkResults([&] { return source().skip(5); }, std::vector<long>(elements.begin() + few, elements.end()));
+  checkResults([&] { return source().takeWhile([&](long x) { return x != 9; }); }, std::vector<long>(elements.begin(), std::find(elements.begin(), elements.end(), 9)));
+  auto twice = elements;
+  twice.insert(twice.end(), elements.begin(), elements.end());
+  checkResults([&] { return source().concatWith(source()); }, twice);
+  checkResults([&] { return source().repeat(1); }, twice);
+  // a stream can be used again, also after stopping early
+  auto stream = source().filter(isEven);
+  const auto count = stream.count();
+  stream.head();
+  EXPECT_EQ(stream.count(), count);
+}
+}// namespace
+
+TEST(UBStreamSources, giveTheSameResults) {
+  using aalbatross::utils::streams::UBStream;
+  for (const long size : {0, 1, 2, 9, 10, 1000}) {
+    std::vector<long> ascending(static_cast<size_t>(size));
+    std::iota(ascending.begin(), ascending.end(), 0L);
+    checkOperations([&] { return UBStream<long>::range(0, size); }, ascending);
+    auto shuffled = ascending;
+    std::shuffle(shuffled.begin(), shuffled.end(), std::mt19937(1));
+    checkOperations([&] { return UBStream<long>(shuffled.begin(), shuffled.end()); }, shuffled);
+    const std::list<long> list(shuffled.begin(), shuffled.end());
+    checkOperations([&] { return UBStream<long>(list.begin(), list.end()); }, shuffled);
+  }
+}
+
+TEST(UBStreamSources, maxAndMinKeepTheFirstNumber) {
+  using aalbatross::utils::streams::UBStream;
+  const std::vector<double> zeros{0.0, -0.0};
+  EXPECT_FALSE(std::signbit(*UBStream<double>(zeros.begin(), zeros.end()).max()));
+  EXPECT_FALSE(std::signbit(*UBStream<double>(zeros.begin(), zeros.end()).min()));
+  const std::vector<int> negative{-5, -3, -4};
+  EXPECT_EQ(UBStream<int>(negative.begin(), negative.end()).max(), -3);
+  EXPECT_EQ(UBStream<int>(negative.begin(), negative.end()).min(), -5);
+}
