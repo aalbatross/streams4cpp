@@ -29,18 +29,22 @@ var NAVTREE =
       [ "Introduction", "index.html#autotoc_md105", null ],
       [ "Features", "index.html#autotoc_md106", null ],
       [ "Quick Start", "index.html#autotoc_md107", null ],
-      [ "Documentation", "index.html#autotoc_md108", null ],
-      [ "Illustrative Examples", "index.html#autotoc_md109", [
-        [ "Word Count in a File", "index.html#autotoc_md110", null ],
-        [ "Moving average on stream", "index.html#autotoc_md111", null ],
-        [ "Using several threads", "index.html#autotoc_md112", null ],
-        [ "Reading CSV file line by line to POD(Plain Old data)", "index.html#autotoc_md113", null ]
+      [ "Quick Comparison", "index.html#autotoc_md108", [
+        [ "1 Million Elements, <tt>-O3</tt> Release Build, in Milliseconds", "index.html#autotoc_md109", null ],
+        [ "What Makes It Fast", "index.html#autotoc_md110", null ]
       ] ],
-      [ "Installation Guide", "index.html#autotoc_md114", [
-        [ "Install It", "index.html#autotoc_md115", null ],
-        [ "Build the Tests and Benchmarks", "index.html#autotoc_md116", null ]
+      [ "Documentation", "index.html#autotoc_md111", null ],
+      [ "Illustrative Examples", "index.html#autotoc_md112", [
+        [ "Word Count in a File", "index.html#autotoc_md113", null ],
+        [ "Moving average on stream", "index.html#autotoc_md114", null ],
+        [ "Using several threads", "index.html#autotoc_md115", null ],
+        [ "Reading CSV file line by line to POD(Plain Old data)", "index.html#autotoc_md116", null ]
       ] ],
-      [ "Not released yet", "md__c_h_a_n_g_e_l_o_g.html#autotoc_md1", null ],
+      [ "Installation Guide", "index.html#autotoc_md117", [
+        [ "Install It", "index.html#autotoc_md118", null ],
+        [ "Build the Tests and Benchmarks", "index.html#autotoc_md119", null ]
+      ] ],
+      [ "0.2.6 - 2027-01-01", "md__c_h_a_n_g_e_l_o_g.html#autotoc_md1", null ],
       [ "0.2.5 - 2027-01-01", "md__c_h_a_n_g_e_l_o_g.html#autotoc_md2", null ],
       [ "0.2.4 - 2026-12-31", "md__c_h_a_n_g_e_l_o_g.html#autotoc_md3", null ],
       [ "0.2.3 - 2026-12-31", "md__c_h_a_n_g_e_l_o_g.html#autotoc_md4", null ],
@@ -186,9 +190,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"md_doc_2_user_guide.html#autotoc_md70",
-"structaalbatross_1_1utils_1_1iterators_1_1_iterator.html",
-"structaalbatross_1_1utils_1_1streams_1_1_stream.html#a76d38621982327f84b4d82b2e1380c0a"
+"md_doc_2_user_guide.html#autotoc_md67",
+"structaalbatross_1_1utils_1_1iterators_1_1_generator_iterator.html#aa543c889fa9fd135593f45c8e3cf313f",
+"structaalbatross_1_1utils_1_1streams_1_1_stream.html#a723c3abc65b11cf0769d9e026aa56b1f"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

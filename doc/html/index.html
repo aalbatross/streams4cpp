@@ -145,13 +145,67 @@ Quick Start</h2>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html">aalbatross::utils::streams::Stream</a></div><div class="ttdoc">A sequence of elements supporting sequential and parallel aggregate operations on bound container.</div><div class="ttdef"><b>Definition</b> stream.h:340</div></div>
 <div class="ttc" id="astructaalbatross_1_1utils_1_1streams_1_1_stream_html_a723c3abc65b11cf0769d9e026aa56b1f"><div class="ttname"><a href="structaalbatross_1_1utils_1_1streams_1_1_stream.html#a723c3abc65b11cf0769d9e026aa56b1f">aalbatross::utils::streams::Stream::filter</a></div><div class="ttdeci">auto filter(Predicate &amp;&amp;predicate)</div><div class="ttdoc">Selects all elements of this stream which satisfy a predicate.</div><div class="ttdef"><b>Definition</b> stream.h:630</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md108"></a>
+Quick Comparison</h2>
+<p>The same task as a <code>for</code> loop, with C++20 ranges and with streams4cpp: </p><div class="fragment"><div class="line"> ++</div>
+<div class="line"><span class="comment">// for loop</span></div>
+<div class="line"><span class="keywordtype">size_t</span> sum = 0;</div>
+<div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> element : data) {</div>
+<div class="line">  <span class="keyword">const</span> <span class="keywordtype">size_t</span> tripled = element * 3;</div>
+<div class="line">  <span class="keywordflow">if</span> (tripled % 2 == 0) {</div>
+<div class="line">    sum += tripled + 1;</div>
+<div class="line">  }</div>
+<div class="line">}</div>
+<div class="line"> </div>
+<div class="line"><span class="comment">// C++20 ranges</span></div>
+<div class="line"><span class="keywordtype">size_t</span> sum = 0;</div>
+<div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> element : data | std::views::transform(triple) | std::views::filter(isEven) | std::views::transform(increment)) {</div>
+<div class="line">  sum += element;</div>
+<div class="line">}</div>
+<div class="line"> </div>
+<div class="line"><span class="comment">// streams4cpp, with C++17</span></div>
+<div class="line"><span class="keywordtype">size_t</span> sum = Stream&lt;size_t&gt;(data.begin(), data.end()).map(triple).filter(isEven).map(increment).sum();</div>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md109"></a>
+1 Million Elements, &lt;tt&gt;-O3&lt;/tt&gt; Release Build, in Milliseconds</h3>
+<p>Numbers in random order, on one thread of an Apple M4 Pro. Everything was compiled with Apple clang 21 as a Release build (<code>-O3 -DNDEBUG</code>). Lower is better, and the fastest (within 5%) are in bold.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Task   </th><th class="markdownTableHeadRight"><code>for</code> loop (ms)   </th><th class="markdownTableHeadRight">C++20 ranges (ms)   </th><th class="markdownTableHeadRight">streams4cpp (ms)    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, <code>map</code>, sum   </td><td class="markdownTableBodyRight"><b>0.21</b>   </td><td class="markdownTableBodyRight">2.44   </td><td class="markdownTableBodyRight">0.30    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>map</code>, <code>filter</code>, collect into a vector   </td><td class="markdownTableBodyRight">2.70   </td><td class="markdownTableBodyRight">2.56   </td><td class="markdownTableBodyRight"><b>0.37</b>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>filter</code>, sum   </td><td class="markdownTableBodyRight">0.12   </td><td class="markdownTableBodyRight">2.44   </td><td class="markdownTableBodyRight"><b>0.09</b>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Largest element   </td><td class="markdownTableBodyRight"><b>0.12</b>   </td><td class="markdownTableBodyRight"><b>0.12</b>   </td><td class="markdownTableBodyRight"><b>0.12</b>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Convert to string, <code>filter</code>, join   </td><td class="markdownTableBodyRight"><b>8.11</b>   </td><td class="markdownTableBodyRight">13.16   </td><td class="markdownTableBodyRight">11.18    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Average per key, 10 keys   </td><td class="markdownTableBodyRight">1.97   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>1.54</b>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Average per key, 1M unique keys   </td><td class="markdownTableBodyRight">128.09   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight"><b>26.78</b>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Sum of every 10 neighbours (<code>UBStream</code>)   </td><td class="markdownTableBodyRight"><b>2.02</b>   </td><td class="markdownTableBodyRight">n/a   </td><td class="markdownTableBodyRight">4.97   </td></tr>
+</table>
+<p>C++20 ranges have no counterpart for grouping and sliding windows. They are much faster at filtering if the numbers are in order.</p>
+<h3><a class="anchor" id="autotoc_md110"></a>
+What Makes It Fast</h3>
+<ul>
+<li><b>No guessing in filters:</b> numbers are filtered without branches, so the CPU loses no time on wrong guesses when the data is in random order.</li>
+<li><b>Several numbers at once:</b> <code>sum</code>, <code>count</code>, <code>min</code> and <code>max</code> are written so that the compiler can use SIMD instructions.</li>
+<li><b>Compact grouping:</b> groups are collected in a hash table that keeps them next to each other in memory, without allocating memory for each key.</li>
+<li><b>Several threads:</b> add <code>.parallel()</code> to a <code>Stream</code>, and the work is split for you.</li>
+</ul>
+<p>Loops still win some tasks, such as joining texts and sliding windows.</p>
+<p><a class="el" href="md_doc_2_comparison.html">The full comparison</a> has more tasks, data in order, several threads, results on Linux with GCC, and the pitfalls of each style.</p>
+<h2><a class="anchor" id="autotoc_md111"></a>
 Documentation</h2>
 <p>See <a class="el" href="md_doc_2_user_guide.html">the user guide</a> for all operations with examples, and <a class="el" href="md__c_h_a_n_g_e_l_o_g.html">the changelog</a> for what changed in each version.</p>
 <p>Refer <a href="https://aalbatross.github.io/streams4cpp/doc/html/index.html">documentation</a> for detailed API review.</p>
 <p>See <a class="el" href="md_doc_2_comparison.html">the comparison with loops and C++ ranges</a> for when to use streams4cpp, and <a class="el" href="md_doc_2_benchmark.html">the benchmarks</a> for its performance.</p>
-<h2><a class="anchor" id="autotoc_md109"></a>
+<h2><a class="anchor" id="autotoc_md112"></a>
 Illustrative Examples</h2>
-<h3><a class="anchor" id="autotoc_md110"></a>
+<h3><a class="anchor" id="autotoc_md113"></a>
 Word Count in a File</h3>
 <p>Counting frequency of each word in the file. </p><div class="fragment"><div class="line"> ++</div>
 <div class="line">std::ifstream file(<span class="stringliteral">&quot;story.txt&quot;</span>);</div>
@@ -168,7 +222,7 @@ Word Count in a File</h3>
 <div class="line">  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; word: wordCount) {</div>
 <div class="line">    std::cout &lt;&lt; word.first &lt;&lt; <span class="stringliteral">&quot; -&gt; &quot;</span> &lt;&lt; word.second &lt;&lt; std::endl;</div>
 <div class="line">  }</div>
-</div><!-- fragment --> <h3><a class="anchor" id="autotoc_md111"></a>
+</div><!-- fragment --> <h3><a class="anchor" id="autotoc_md114"></a>
 Moving average on stream</h3>
 <p>Calculating moving average from prices in sliding window of 2. </p><div class="fragment"><div class="line"> ++</div>
 <div class="line">std::vector&lt;double&gt; prices{110.0, 213.90, 311.69, 412.23, 512.1, 610.03, 1000.0, 2102.12};</div>
@@ -177,7 +231,7 @@ Moving average on stream</h3>
 <div class="line">                              .sliding(2)</div>
 <div class="line">                              .map([](<span class="keyword">auto</span> window) { <span class="keywordflow">return</span> window.stream().collect(Collectors::averaging()); });</div>
 <div class="line"><span class="keyword">auto</span> movingAverage = movingAverageStream.toVector();</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md112"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md115"></a>
 Using several threads</h3>
 <p>Counting the prime numbers up to 1 million. <code>parallel()</code> is all it takes to use every core. </p><div class="fragment"><div class="line"> ++</div>
 <div class="line">std::vector&lt;int&gt; candidates(1000000);</div>
@@ -192,7 +246,7 @@ Using several threads</h3>
 <div class="line">};</div>
 <div class="line"><span class="keywordtype">size_t</span> primes = streams::Stream&lt;int&gt;(candidates.begin(), candidates.end()).parallel().filter(isPrime).count();</div>
 <div class="line"><span class="comment">// 78498</span></div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md113"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md116"></a>
 Reading CSV file line by line to POD(Plain Old data)</h3>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">struct </span>Employee {</div>
@@ -259,10 +313,10 @@ Reading CSV file line by line to POD(Plain Old data)</h3>
 <div class="line"><span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;employee : employees) {</div>
 <div class="line">  std::cout &lt;&lt; employee &lt;&lt; std::endl;</div>
 <div class="line">}</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md114"></a>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md117"></a>
 Installation Guide</h2>
 <p>The library is header only. It needs CMake 3.25 and a compiler with C++17, such as GCC 12 or Apple Clang 14.</p>
-<h3><a class="anchor" id="autotoc_md115"></a>
+<h3><a class="anchor" id="autotoc_md118"></a>
 Install It</h3>
 <p>See <a class="el" href="index.html#quick-start">Quick Start</a> for using the library without installing it. To install it instead:</p>
 <div class="fragment"><div class="line">% git clone https://github.com/aalbatross/streams4cpp.git</div>
@@ -273,7 +327,7 @@ Install It</h3>
 <div class="fragment"><div class="line">find_package(streams4cpp 0.2 REQUIRED)</div>
 <div class="line">target_link_libraries(your_target PRIVATE streams4cpp::streams4cpp)</div>
 </div><!-- fragment --><p>Without CMake, copy the folder <code>aalbatross</code> into your include path. On Linux, parallel streams may need <code>-pthread</code>.</p>
-<h3><a class="anchor" id="autotoc_md116"></a>
+<h3><a class="anchor" id="autotoc_md119"></a>
 Build the Tests and Benchmarks</h3>
 <p>This also needs conan 2 and <a href="https://ninja-build.org">ninja</a>. Without ninja, leave out <code>-G Ninja</code>. doxygen 1.9.6, clang-format and clang-tidy are optional. If you have not used conan before, create its default profile once:</p>
 <div class="fragment"><div class="line">% conan profile detect</div>

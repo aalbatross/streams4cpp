@@ -65,6 +65,58 @@ int main() {
 }
 ```
 
+## Quick Comparison
+The same task as a `for` loop, with C++20 ranges and with streams4cpp:
+```c++
+// for loop
+size_t sum = 0;
+for (size_t element : data) {
+  const size_t tripled = element * 3;
+  if (tripled % 2 == 0) {
+    sum += tripled + 1;
+  }
+}
+
+// C++20 ranges
+size_t sum = 0;
+for (size_t element : data | std::views::transform(triple) | std::views::filter(isEven) | std::views::transform(increment)) {
+  sum += element;
+}
+
+// streams4cpp, with C++17
+size_t sum = Stream<size_t>(data.begin(), data.end()).map(triple).filter(isEven).map(increment).sum();
+```
+
+### 1 Million Elements, `-O3` Release Build, in Milliseconds
+Numbers in random order, on one thread of an Apple M4 Pro. Everything was compiled with Apple clang 21 as a Release build
+(`-O3 -DNDEBUG`). Lower is better, and the fastest (within 5%) are in bold.
+
+| Task | `for` loop (ms) | C++20 ranges (ms) | streams4cpp (ms) |
+|---|---:|---:|---:|
+| `map`, `filter`, `map`, sum | **0.21** | 2.44 | 0.30 |
+| `map`, `filter`, collect into a vector | 2.70 | 2.56 | **0.37** |
+| `filter`, sum | 0.12 | 2.44 | **0.09** |
+| Largest element | **0.12** | **0.12** | **0.12** |
+| Convert to string, `filter`, join | **8.11** | 13.16 | 11.18 |
+| Average per key, 10 keys | 1.97 | n/a | **1.54** |
+| Average per key, 1M unique keys | 128.09 | n/a | **26.78** |
+| Sum of every 10 neighbours (`UBStream`) | **2.02** | n/a | 4.97 |
+
+C++20 ranges have no counterpart for grouping and sliding windows. They are much faster at filtering if the numbers are in order.
+
+### What Makes It Fast
+- **No guessing in filters:** numbers are filtered without branches, so the CPU loses no time on wrong guesses when the data is in
+  random order.
+- **Several numbers at once:** `sum`, `count`, `min` and `max` are written so that the compiler can use SIMD instructions.
+- **Compact grouping:** groups are collected in a hash table that keeps them next to each other in memory, without allocating memory
+  for each key.
+- **Several threads:** add `.parallel()` to a `Stream`, and the work is split for you.
+
+Loops still win some tasks, such as joining texts and sliding windows.
+
+[The full comparison](doc/Comparison.md) has more tasks, data in order, several threads, results on Linux with GCC, and the pitfalls of
+each style.
+
 ## Documentation
 See [the user guide](doc/UserGuide.md) for all operations with examples, and [the changelog](CHANGELOG.md) for what changed
 in each version.
