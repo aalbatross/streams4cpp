@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.2.5</span>
+   <div id="projectname">streams4cpp<span id="projectnumber">&#160;0.2.6</span>
    </div>
    <div id="projectbrief">Functional streaming in C++.</div>
   </td>
@@ -117,14 +117,14 @@ Features</h2>
 <h2><a class="anchor" id="autotoc_md107"></a>
 Quick Start</h2>
 <p>Add this to your <code>CMakeLists.txt</code>. </p><div class="fragment"><div class="line">include(FetchContent)</div>
-<div class="line">FetchContent_Declare(streams4cpp GIT_REPOSITORY https://github.com/aalbatross/streams4cpp.git GIT_TAG v0.2.5)</div>
+<div class="line">FetchContent_Declare(streams4cpp GIT_REPOSITORY https://github.com/aalbatross/streams4cpp.git GIT_TAG v0.2.6)</div>
 <div class="line">FetchContent_MakeAvailable(streams4cpp)</div>
 <div class="line"> </div>
 <div class="line">target_link_libraries(your_target PRIVATE streams4cpp::streams4cpp)</div>
 </div><!-- fragment --><p>Or with <a href="https://github.com/cpm-cmake/CPM.cmake">CPM.cmake</a>:</p>
 <div class="fragment"><div class="line">file(DOWNLOAD https://github.com/cpm-cmake/CPM.cmake/releases/download/v0.43.2/CPM.cmake ${CMAKE_BINARY_DIR}/CPM.cmake)</div>
 <div class="line">include(${CMAKE_BINARY_DIR}/CPM.cmake)</div>
-<div class="line">CPMAddPackage(&quot;gh:aalbatross/streams4cpp@0.2.5&quot;)</div>
+<div class="line">CPMAddPackage(&quot;gh:aalbatross/streams4cpp@0.2.6&quot;)</div>
 <div class="line"> </div>
 <div class="line">target_link_libraries(your_target PRIVATE streams4cpp::streams4cpp)</div>
 </div><!-- fragment --><p>Then use it:</p>
