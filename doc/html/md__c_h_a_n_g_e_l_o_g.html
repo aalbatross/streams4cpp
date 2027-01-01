@@ -98,11 +98,14 @@ $(document).ready(function(){initNavTree('md__c_h_a_n_g_e_l_o_g.html',''); initR
 Not released yet</h1>
 <p><b>Changed</b></p>
 <ul>
-<li>In a parallel stream, the function given to <code>sorted</code> is called from several threads at the same time, so it must not modify shared data.</li>
+<li>In a parallel stream, the functions given to <code>sorted</code> and <code>groupedBy</code> are called from several threads at the same time, so they must not modify shared data.</li>
+<li>The <code>supplier()</code> of <code>Collectors::toSet</code> returns another type for integers and strings. This only affects code that calls it directly.</li>
 </ul>
 <p><b>Faster</b></p>
 <ul>
-<li><code>sorted</code> uses several threads in a parallel stream.</li>
+<li><code>sorted</code>, <code>groupedBy</code>, <code>toSet()</code> and <code>toUnorderedSet()</code> use several threads in a parallel stream. So does <code>distinct</code> with integers and strings.</li>
+<li>Several threads combine the results of <code>Collectors::groupingBy</code> if there are many groups.</li>
+<li>Sets and <code>distinct</code> of integers and strings are sorted instead of searched, which is up to ten times faster, also without <code>parallel()</code>.</li>
 <li>Several <code>map</code>s in a row, and <code>map</code> before <code>filter</code>, no longer store the results in between if they are numbers.</li>
 </ul>
 <p><b>Fixed</b></p>

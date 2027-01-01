@@ -186,9 +186,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"md_doc_2_user_guide.html#autotoc_md80",
-"structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a5b00aa2f4994df8aaa45479e5ccedf28",
-"structaalbatross_1_1utils_1_1streams_1_1_stream.html#aa56a2ec15a2d0f631f2627e6822edd9d"
+"md_doc_2_user_guide.html#autotoc_md72",
+"structaalbatross_1_1utils_1_1iterators_1_1_iterator.html#a237cec8f6a4012cbad1f235bb71e233f",
+"structaalbatross_1_1utils_1_1streams_1_1_stream.html#a7dea02bdd3fbabe52f5eee8e0eab3c46"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

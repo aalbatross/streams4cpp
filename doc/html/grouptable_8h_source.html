@@ -115,84 +115,130 @@ $(document).ready(function(){initNavTree('grouptable_8h_source.html',''); initRe
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a633d28ce5c4ca4adead68fe49b887f28">   32</a></span>  <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a633d28ce5c4ca4adead68fe49b887f28">GroupTable</a>(<span class="keyword">const</span> Hash &amp;hash, <span class="keyword">const</span> KeyEqual &amp;keyEqual, <span class="keyword">const</span> Allocator &amp;allocator)</div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>      : dHash_(hash), dKeyEqual_(keyEqual), dEntries_(EntryAllocator(allocator)), dSlots_(std::size_t{1} &lt;&lt; INITIAL_BITS) {}</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span> </div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Key, <span class="keyword">typename</span> Supplier&gt;</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a77adc1b66191d153b2097d7f039b1c5e">   41</a></span>  State &amp;<a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a77adc1b66191d153b2097d7f039b1c5e">stateFor</a>(Key &amp;&amp;key, <span class="keyword">const</span> Supplier &amp;supplier) {</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keyword">const</span> std::uint32_t hash = spread(dHash_(key));</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    std::size_t position = hash &gt;&gt; dShift_;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keywordflow">while</span> (dSlots_[position].entry != 0) {</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>      <span class="keyword">const</span> Slot &amp;slot = dSlots_[position];</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>      <span class="keywordflow">if</span> (slot.hash == hash &amp;&amp; dKeyEqual_(dEntries_[slot.entry - 1].first, key)) {</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        <span class="keywordflow">return</span> dEntries_[slot.entry - 1].second;</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>      }</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>      position = (position + 1) &amp; (dSlots_.size() - 1);</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    }</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keywordflow">if</span> (dEntries_.size() &gt;= MAX_ENTRIES) {</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>      <span class="keywordflow">throw</span> std::length_error(<span class="stringliteral">&quot;GroupTable: too many groups&quot;</span>);</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    }</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    dEntries_.emplace_back(std::forward&lt;Key&gt;(key), supplier());</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    dSlots_[position] = Slot{hash, <span class="keyword">static_cast&lt;</span>std::uint32_t<span class="keyword">&gt;</span>(dEntries_.size())};</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <span class="keywordflow">if</span> (dEntries_.size() * 2 &gt; dSlots_.size()) {</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>      grow();</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    }</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keywordflow">return</span> dEntries_.back().second;</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  }</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a593c1de5abba07a1962fea5efc134e67">   62</a></span>  std::size_t <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a593c1de5abba07a1962fea5efc134e67">size</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> dEntries_.size(); }</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a52f5267518cd58ff502ad7606eb7e176">   63</a></span>  <span class="keyword">auto</span> <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a52f5267518cd58ff502ad7606eb7e176">begin</a>() { <span class="keywordflow">return</span> dEntries_.begin(); }</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a78237e3af46068108f5b1f8b895d87f9">   64</a></span>  <span class="keyword">auto</span> <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a78237e3af46068108f5b1f8b895d87f9">end</a>() { <span class="keywordflow">return</span> dEntries_.end(); }</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>  <span class="keyword">using </span>EntryAllocator = <span class="keyword">typename</span> std::allocator_traits&lt;Allocator&gt;::template rebind_alloc&lt;Entry&gt;;</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  <span class="keyword">struct </span>Slot {</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    std::uint32_t hash = 0;</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    std::uint32_t entry = 0;<span class="comment">// one-based position in dEntries_, 0 if the slot is free</span></div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  };</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">unsigned</span> INITIAL_BITS = 4;</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t MAX_ENTRIES = std::size_t{1} &lt;&lt; 30;</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>  <span class="comment">// std::hash is often the identity for integers: multiply so that every bit affects the slot</span></div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>  <span class="keyword">static</span> std::uint32_t spread(std::size_t hash) {</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>std::uint32_t<span class="keyword">&gt;</span>((<span class="keyword">static_cast&lt;</span>std::uint64_t<span class="keyword">&gt;</span>(hash) * 0x9E3779B97F4A7C15ULL) &gt;&gt; 32);</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  }</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  <span class="keywordtype">void</span> grow() {</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    std::vector&lt;Slot&gt; slots(dSlots_.size() * 2);</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    --dShift_;</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> Slot &amp;slot : dSlots_) {</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>      <span class="keywordflow">if</span> (slot.entry != 0) {</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        std::size_t position = slot.hash &gt;&gt; dShift_;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>        <span class="keywordflow">while</span> (slots[position].entry != 0) {</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>          position = (position + 1) &amp; (slots.size() - 1);</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>        }</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>        slots[position] = slot;</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>      }</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a81df0bef38f159ee231b63f966dc352a">   40</a></span>  <a class="code hl_class" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a> <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a81df0bef38f159ee231b63f966dc352a">takePartition</a>(std::uint32_t partition, <span class="keywordtype">unsigned</span> bits) {</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <a class="code hl_class" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a> result = <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a8b573a70a51bd424fc9b82acc30304b6">emptyPartition</a>(bits);</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keyword">const</span> std::size_t mask = dSlots_.size() - 1;</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="comment">// entries are in the order of their hashes, except that they may have moved on to the next free slot</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keyword">const</span> std::size_t partitionSize = dSlots_.size() &gt;&gt; bits;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="keyword">const</span> std::size_t first = partitionSize * partition;</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keyword">const</span> std::size_t count = partitionSize == 0 ? dSlots_.size() : partitionSize;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; dSlots_.size() &amp;&amp; (i &lt; count || dSlots_[(first + i) &amp; mask].entry != 0); i++) {</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>      <span class="keyword">const</span> Slot &amp;slot = dSlots_[(first + i) &amp; mask];</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>      <span class="keywordflow">if</span> (slot.entry != 0 &amp;&amp; slot.hash &gt;&gt; (HASH_BITS - bits) == partition) {</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        result.dEntries_.push_back(std::move(dEntries_[slot.entry - 1]));</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>      }</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    }</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <span class="keywordflow">return</span> result;<span class="comment">// its entries are only read, so they need no slots</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  }</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a8b573a70a51bd424fc9b82acc30304b6">   57</a></span>  <a class="code hl_class" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a> <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a8b573a70a51bd424fc9b82acc30304b6">emptyPartition</a>(<span class="keywordtype">unsigned</span> bits)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <a class="code hl_class" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a> result(dHash_, dKeyEqual_, Allocator(dEntries_.get_allocator()));</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    result.dPartitionBits_ = bits;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  }</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#ace61fd633eea572618e95b2a076d1948">   64</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#ace61fd633eea572618e95b2a076d1948">appendEntries</a>(<a class="code hl_class" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">GroupTable</a> &amp;other) {</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <span class="keywordflow">if</span> (dEntries_.empty()) {</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>      dEntries_.swap(other.dEntries_);</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>      <span class="keywordflow">for</span> (<a class="code hl_typedef" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#aac7158ed87d447a99bc70f02d504027d">Entry</a> &amp;entry : other.dEntries_) {<span class="comment">// insert() would need entries that can be assigned</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        dEntries_.push_back(std::move(entry));</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>      }</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    }</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  }</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#ae89766c9de91917db5734e72c039823a">   73</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#ae89766c9de91917db5734e72c039823a">reserveEntries</a>(std::size_t count) { dEntries_.reserve(count); }</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Key, <span class="keyword">typename</span> Supplier&gt;</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a77adc1b66191d153b2097d7f039b1c5e">   81</a></span>  State &amp;<a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a77adc1b66191d153b2097d7f039b1c5e">stateFor</a>(Key &amp;&amp;key, <span class="keyword">const</span> Supplier &amp;supplier) {</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    <span class="keyword">const</span> std::uint32_t hash = spread(dHash_(key));</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    std::size_t position = positionOf(hash);</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="keywordflow">while</span> (dSlots_[position].entry != 0) {</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>      <span class="keyword">const</span> Slot &amp;slot = dSlots_[position];</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>      <span class="keywordflow">if</span> (slot.hash == hash &amp;&amp; dKeyEqual_(dEntries_[slot.entry - 1].first, key)) {</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        <span class="keywordflow">return</span> dEntries_[slot.entry - 1].second;</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>      }</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>      position = (position + 1) &amp; (dSlots_.size() - 1);</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    }</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    <span class="keywordflow">if</span> (dEntries_.size() &gt;= MAX_ENTRIES) {</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>      <span class="keywordflow">throw</span> std::length_error(<span class="stringliteral">&quot;GroupTable: too many groups&quot;</span>);</div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    }</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    dSlots_ = std::move(slots);</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  }</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>  Hash dHash_;</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>  KeyEqual dKeyEqual_;</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>  std::vector&lt;Entry, EntryAllocator&gt; dEntries_;</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  std::vector&lt;Slot&gt; dSlots_;</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  <span class="keywordtype">unsigned</span> dShift_ = 32 - INITIAL_BITS;</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>};</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span> </div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><span class="keyword">namespace </span>detail {</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="keyword">template</span>&lt;<span class="keyword">typename</span> K, <span class="keyword">typename</span> State, <span class="keyword">typename</span> Hash, <span class="keyword">typename</span> KeyEqual, <span class="keyword">typename</span> Allocator&gt;</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span><span class="keyword">struct </span>MaxCombinedByWorkers&lt;GroupTable&lt;K, State, Hash, KeyEqual, Allocator&gt;&gt;</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    : std::integral_constant&lt;std::size_t, std::is_trivially_destructible_v&lt;State&gt; ? 4096 : 0&gt; {};</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>}<span class="comment">// namespace detail</span></div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>}<span class="comment">// namespace aalbatross::utils::streams</span></div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span><span class="preprocessor">#endif</span><span class="comment">// INCLUDED_STREAMS4CPP_GROUPTABLE_H_</span></div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    dEntries_.emplace_back(std::forward&lt;Key&gt;(key), supplier());</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    dSlots_[position] = Slot{hash, <span class="keyword">static_cast&lt;</span>std::uint32_t<span class="keyword">&gt;</span>(dEntries_.size())};</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    <span class="keywordflow">if</span> (dEntries_.size() * 2 &gt; dSlots_.size()) {</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>      grow();</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    }</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    <span class="keywordflow">return</span> dEntries_.back().second;</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  }</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span> </div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a593c1de5abba07a1962fea5efc134e67">  102</a></span>  std::size_t <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a593c1de5abba07a1962fea5efc134e67">size</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> dEntries_.size(); }</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a52f5267518cd58ff502ad7606eb7e176">  103</a></span>  <span class="keyword">auto</span> <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a52f5267518cd58ff502ad7606eb7e176">begin</a>() { <span class="keywordflow">return</span> dEntries_.begin(); }</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno"><a class="line" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a78237e3af46068108f5b1f8b895d87f9">  104</a></span>  <span class="keyword">auto</span> <a class="code hl_function" href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a78237e3af46068108f5b1f8b895d87f9">end</a>() { <span class="keywordflow">return</span> dEntries_.end(); }</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span> </div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span> <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>  <span class="keyword">using </span>EntryAllocator = <span class="keyword">typename</span> std::allocator_traits&lt;Allocator&gt;::template rebind_alloc&lt;Entry&gt;;</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span> </div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>  <span class="keyword">struct </span>Slot {</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    std::uint32_t hash = 0;</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    std::uint32_t entry = 0;<span class="comment">// one-based position in dEntries_, 0 if the slot is free</span></div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>  };</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span> </div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">unsigned</span> INITIAL_BITS = 4;</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">unsigned</span> HASH_BITS = 32;</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t MAX_ENTRIES = std::size_t{1} &lt;&lt; 30;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span> </div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>  <span class="comment">// std::hash is often the identity for integers: multiply so that every bit affects the slot</span></div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>  <span class="keyword">static</span> std::uint32_t spread(std::size_t hash) {</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>std::uint32_t<span class="keyword">&gt;</span>((<span class="keyword">static_cast&lt;</span>std::uint64_t<span class="keyword">&gt;</span>(hash) * 0x9E3779B97F4A7C15ULL) &gt;&gt; 32);</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>  }</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span> </div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>  std::size_t positionOf(std::uint32_t hash)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>std::uint32_t<span class="keyword">&gt;</span>(hash &lt;&lt; dPartitionBits_) &gt;&gt; dShift_; }</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span> </div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>  <span class="keywordtype">void</span> grow() {</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    std::vector&lt;Slot&gt; slots(dSlots_.size() * 2);</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    --dShift_;</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> Slot &amp;slot : dSlots_) {</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>      <span class="keywordflow">if</span> (slot.entry != 0) {</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>        std::size_t position = positionOf(slot.hash);</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>        <span class="keywordflow">while</span> (slots[position].entry != 0) {</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>          position = (position + 1) &amp; (slots.size() - 1);</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>        }</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>        slots[position] = slot;</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>      }</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    }</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    dSlots_ = std::move(slots);</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>  }</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span> </div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>  Hash dHash_;</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>  KeyEqual dKeyEqual_;</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>  std::vector&lt;Entry, EntryAllocator&gt; dEntries_;</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>  std::vector&lt;Slot&gt; dSlots_;</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>  <span class="keywordtype">unsigned</span> dShift_ = HASH_BITS - INITIAL_BITS;</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>  <span class="keywordtype">unsigned</span> dPartitionBits_ = 0;</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>};</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span> </div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span><span class="keyword">namespace </span>detail {</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span><span class="keyword">template</span>&lt;<span class="keyword">typename</span> K, <span class="keyword">typename</span> State, <span class="keyword">typename</span> Hash, <span class="keyword">typename</span> KeyEqual, <span class="keyword">typename</span> Allocator&gt;</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span><span class="keyword">struct </span>MaxCombinedByWorkers&lt;GroupTable&lt;K, State, Hash, KeyEqual, Allocator&gt;&gt;</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    : std::integral_constant&lt;std::size_t, std::is_trivially_destructible_v&lt;State&gt; ? 4096 : 0&gt; {};</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span> </div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span><span class="keyword">template</span>&lt;<span class="keyword">typename</span> State&gt;</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span><span class="keyword">struct </span>IsGroupTable : std::false_type {};</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span><span class="keyword">template</span>&lt;<span class="keyword">typename</span> K, <span class="keyword">typename</span> State, <span class="keyword">typename</span> Hash, <span class="keyword">typename</span> KeyEqual, <span class="keyword">typename</span> Allocator&gt;</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span><span class="keyword">struct </span>IsGroupTable&lt;GroupTable&lt;K, State, Hash, KeyEqual, Allocator&gt;&gt; : std::true_type {};</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>}<span class="comment">// namespace detail</span></div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>}<span class="comment">// namespace aalbatross::utils::streams</span></div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span><span class="preprocessor">#endif</span><span class="comment">// INCLUDED_STREAMS4CPP_GROUPTABLE_H_</span></div>
 <div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html">aalbatross::utils::streams::GroupTable</a></div><div class="ttdoc">Insert-only hash table used to accumulate one state per key while grouping.</div><div class="ttdef"><b>Definition</b> grouptable.h:28</div></div>
-<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_a52f5267518cd58ff502ad7606eb7e176"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a52f5267518cd58ff502ad7606eb7e176">aalbatross::utils::streams::GroupTable::begin</a></div><div class="ttdeci">auto begin()</div><div class="ttdef"><b>Definition</b> grouptable.h:63</div></div>
-<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_a593c1de5abba07a1962fea5efc134e67"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a593c1de5abba07a1962fea5efc134e67">aalbatross::utils::streams::GroupTable::size</a></div><div class="ttdeci">std::size_t size() const</div><div class="ttdef"><b>Definition</b> grouptable.h:62</div></div>
+<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_a52f5267518cd58ff502ad7606eb7e176"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a52f5267518cd58ff502ad7606eb7e176">aalbatross::utils::streams::GroupTable::begin</a></div><div class="ttdeci">auto begin()</div><div class="ttdef"><b>Definition</b> grouptable.h:103</div></div>
+<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_a593c1de5abba07a1962fea5efc134e67"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a593c1de5abba07a1962fea5efc134e67">aalbatross::utils::streams::GroupTable::size</a></div><div class="ttdeci">std::size_t size() const</div><div class="ttdef"><b>Definition</b> grouptable.h:102</div></div>
 <div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_a633d28ce5c4ca4adead68fe49b887f28"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a633d28ce5c4ca4adead68fe49b887f28">aalbatross::utils::streams::GroupTable::GroupTable</a></div><div class="ttdeci">GroupTable(const Hash &amp;hash, const KeyEqual &amp;keyEqual, const Allocator &amp;allocator)</div><div class="ttdef"><b>Definition</b> grouptable.h:32</div></div>
-<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_a77adc1b66191d153b2097d7f039b1c5e"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a77adc1b66191d153b2097d7f039b1c5e">aalbatross::utils::streams::GroupTable::stateFor</a></div><div class="ttdeci">State &amp; stateFor(Key &amp;&amp;key, const Supplier &amp;supplier)</div><div class="ttdoc">state of the key, created by supplier the first time the key is seen. The reference is valid until th...</div><div class="ttdef"><b>Definition</b> grouptable.h:41</div></div>
-<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_a78237e3af46068108f5b1f8b895d87f9"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a78237e3af46068108f5b1f8b895d87f9">aalbatross::utils::streams::GroupTable::end</a></div><div class="ttdeci">auto end()</div><div class="ttdef"><b>Definition</b> grouptable.h:64</div></div>
+<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_a77adc1b66191d153b2097d7f039b1c5e"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a77adc1b66191d153b2097d7f039b1c5e">aalbatross::utils::streams::GroupTable::stateFor</a></div><div class="ttdeci">State &amp; stateFor(Key &amp;&amp;key, const Supplier &amp;supplier)</div><div class="ttdoc">state of the key, created by supplier the first time the key is seen. The reference is valid until th...</div><div class="ttdef"><b>Definition</b> grouptable.h:81</div></div>
+<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_a78237e3af46068108f5b1f8b895d87f9"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a78237e3af46068108f5b1f8b895d87f9">aalbatross::utils::streams::GroupTable::end</a></div><div class="ttdeci">auto end()</div><div class="ttdef"><b>Definition</b> grouptable.h:104</div></div>
+<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_a81df0bef38f159ee231b63f966dc352a"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a81df0bef38f159ee231b63f966dc352a">aalbatross::utils::streams::GroupTable::takePartition</a></div><div class="ttdeci">GroupTable takePartition(std::uint32_t partition, unsigned bits)</div><div class="ttdoc">moves the entries of one of 2^bits partitions to a new table. Several threads may take different part...</div><div class="ttdef"><b>Definition</b> grouptable.h:40</div></div>
+<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_a8b573a70a51bd424fc9b82acc30304b6"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#a8b573a70a51bd424fc9b82acc30304b6">aalbatross::utils::streams::GroupTable::emptyPartition</a></div><div class="ttdeci">GroupTable emptyPartition(unsigned bits) const</div><div class="ttdoc">A table without entries for the keys of one of 2^bits partitions.</div><div class="ttdef"><b>Definition</b> grouptable.h:57</div></div>
 <div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_aac7158ed87d447a99bc70f02d504027d"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#aac7158ed87d447a99bc70f02d504027d">aalbatross::utils::streams::GroupTable::Entry</a></div><div class="ttdeci">std::pair&lt; K, State &gt; Entry</div><div class="ttdef"><b>Definition</b> grouptable.h:30</div></div>
+<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_ace61fd633eea572618e95b2a076d1948"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#ace61fd633eea572618e95b2a076d1948">aalbatross::utils::streams::GroupTable::appendEntries</a></div><div class="ttdeci">void appendEntries(GroupTable &amp;other)</div><div class="ttdoc">Move the entries of a table with other keys to the end of this one, which can only be read from then ...</div><div class="ttdef"><b>Definition</b> grouptable.h:64</div></div>
+<div class="ttc" id="aclassaalbatross_1_1utils_1_1streams_1_1_group_table_html_ae89766c9de91917db5734e72c039823a"><div class="ttname"><a href="classaalbatross_1_1utils_1_1streams_1_1_group_table.html#ae89766c9de91917db5734e72c039823a">aalbatross::utils::streams::GroupTable::reserveEntries</a></div><div class="ttdeci">void reserveEntries(std::size_t count)</div><div class="ttdef"><b>Definition</b> grouptable.h:73</div></div>
 <div class="ttc" id="acollector_8h_html"><div class="ttname"><a href="collector_8h.html">collector.h</a></div></div>
 <div class="ttc" id="anamespaceaalbatross_1_1utils_1_1streams_html"><div class="ttname"><a href="namespaceaalbatross_1_1utils_1_1streams.html">aalbatross::utils::streams</a></div><div class="ttdoc">Classes to support functional-style operations on streams of elements, such as map-reduce transformat...</div><div class="ttdef"><b>Definition</b> collector.h:12</div></div>
 </div><!-- fragment --></div><!-- contents -->

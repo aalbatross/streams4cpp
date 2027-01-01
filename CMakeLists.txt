@@ -29,6 +29,7 @@ add_library(${PROJECT_NAME} INTERFACE
         aalbatross/utils/streams/grouptable.h
         aalbatross/utils/streams/parallelsort.h
         aalbatross/utils/streams/processor.h
+        aalbatross/utils/streams/sortedvalues.h
         aalbatross/utils/streams/threadpool.h
         aalbatross/utils/streams/ub_stream.h )
 

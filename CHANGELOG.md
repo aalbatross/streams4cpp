@@ -7,12 +7,18 @@ measurements.
 
 **Changed**
 
-- In a parallel stream, the function given to `sorted` is called from several threads at the same time, so it must not modify
-  shared data.
+- In a parallel stream, the functions given to `sorted` and `groupedBy` are called from several threads at the same time, so they
+  must not modify shared data.
+- The `supplier()` of `Collectors::toSet` returns another type for integers and strings. This only affects code that calls it
+  directly.
 
 **Faster**
 
-- `sorted` uses several threads in a parallel stream.
+- `sorted`, `groupedBy`, `toSet()` and `toUnorderedSet()` use several threads in a parallel stream. So does `distinct` with
+  integers and strings.
+- Several threads combine the results of `Collectors::groupingBy` if there are many groups.
+- Sets and `distinct` of integers and strings are sorted instead of searched, which is up to ten times faster, also without
+  `parallel()`.
 - Several `map`s in a row, and `map` before `filter`, no longer store the results in between if they are numbers.
 
 **Fixed**
