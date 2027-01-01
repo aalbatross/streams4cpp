@@ -40,7 +40,7 @@ var NAVTREE =
         [ "Install It", "index.html#autotoc_md114", null ],
         [ "Build the Tests and Benchmarks", "index.html#autotoc_md115", null ]
       ] ],
-      [ "Not released yet", "md__c_h_a_n_g_e_l_o_g.html#autotoc_md1", null ],
+      [ "0.2.5 - 2027-01-01", "md__c_h_a_n_g_e_l_o_g.html#autotoc_md1", null ],
       [ "0.2.4 - 2026-12-31", "md__c_h_a_n_g_e_l_o_g.html#autotoc_md2", null ],
       [ "0.2.3 - 2026-12-31", "md__c_h_a_n_g_e_l_o_g.html#autotoc_md3", null ],
       [ "0.2.2 - 2026-12-30", "md__c_h_a_n_g_e_l_o_g.html#autotoc_md4", null ],

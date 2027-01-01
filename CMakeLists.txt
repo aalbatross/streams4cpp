@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(streams4cpp VERSION 0.2.4 LANGUAGES CXX)
+project(streams4cpp VERSION 0.2.5 LANGUAGES CXX)
 
 include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
